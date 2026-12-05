@@ -220,7 +220,8 @@ class OrderRepositoryImpl(
             val reference = firestore.collection(COLLECTION).document(orderId)
             val snapshot = transaction.get(reference)
             if (!snapshot.exists()) throw OrderNotFoundException(orderId)
-            val existing = (snapshot.get("timeline") as? List<*>)?.toMutableList().orEmpty()
+            val existing: MutableList<Any?> =
+                (snapshot.get("timeline") as? List<*>)?.toMutableList() ?: mutableListOf()
             existing.add(event.toMap())
             transaction.update(
                 reference,
@@ -298,7 +299,8 @@ class OrderRepositoryImpl(
             if (requireAssignedCaptain != null && snapshot.getString("captainId") != requireAssignedCaptain) {
                 throw NotAssignedException()
             }
-            val existing = (snapshot.get("timeline") as? List<*>)?.toMutableList().orEmpty()
+            val existing: MutableList<Any?> =
+                (snapshot.get("timeline") as? List<*>)?.toMutableList() ?: mutableListOf()
             existing.add(
                 OrderTimelineEvent(status = next, actorRole = actorRole).toMap()
             )
