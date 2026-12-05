@@ -2,101 +2,150 @@ package com.example.data.repository
 
 import com.example.core.result.DrovaError
 import com.example.core.result.DrovaResult
-import com.example.data.local.source.OrderLocalDataSource
-import com.example.data.local.source.OrderLocalDataSourceImpl
 import com.example.data.pickupproof.PickupProofService
-import com.example.data.remote.dto.*
-import com.example.data.remote.source.OrderRemoteDataSource
 import com.example.domain.model.Order
+import com.example.domain.model.OrderCoordinates
+import com.example.domain.model.OrderItem
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.OrderTimelineEvent
+import com.example.domain.model.PaymentMethod
+import com.example.domain.model.PaymentStatus
+import com.example.domain.model.PickupProof
+import com.example.domain.model.PickupProofConfirmation
 import com.example.domain.model.UserRole
 import com.example.domain.repository.OrderRepository
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.tasks.await
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Firestore-backed order pipeline: customer creates -> restaurant confirms/prepares/ready ->
+ * captain accepts -> proof-gated pickup -> delivery -> completion.
+ *
+ * Every transition below matches the published security rules, which enforce the same state
+ * machine per actor, so an illegal transition fails in the rules even if it slips through here.
+ */
 class OrderRepositoryImpl(
-    private val localDataSource: OrderLocalDataSource = OrderLocalDataSourceImpl(),
-    private val remoteDataSource: OrderRemoteDataSource? = null,
+    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
     private val pickupProofService: PickupProofService? = null
 ) : OrderRepository {
 
-    override val allOrders: StateFlow<List<Order>> = localDataSource.ordersFlow
+    private val _orders = MutableStateFlow<List<Order>>(emptyList())
+    override val allOrders: StateFlow<List<Order>> = _orders.asStateFlow()
 
-    override fun getCustomerOrders(customerId: String): List<Order> {
-        return localDataSource.getAllOrders().filter { it.customerId == customerId || customerId.isEmpty() }
-    }
-
-    override fun getRestaurantOrders(restaurantId: String): List<Order> {
-        return localDataSource.getAllOrders().filter { it.restaurantId == restaurantId || restaurantId.isEmpty() }
-    }
-
-    override fun getCaptainOrders(captainId: String): List<Order> {
-        return localDataSource.getAllOrders().filter { it.captainId == captainId }
-    }
-
-    override fun getAvailableOrdersForCaptains(): List<Order> {
-        return localDataSource.getAllOrders().filter { 
-            it.status == OrderStatus.READY_FOR_PICKUP && it.captainId == null 
+    private val registration: ListenerRegistration = firestore.collection(COLLECTION)
+        .addSnapshotListener { snapshot, error ->
+            if (error != null) return@addSnapshotListener
+            _orders.value = snapshot?.documents.orEmpty().mapNotNull { it.toOrder() }
         }
-    }
 
-    override fun getOrderById(orderId: String): Order? {
-        return localDataSource.getOrderById(orderId)
-    }
+    // ---- queries ----
 
-    /**
-     * Canonical lifecycle transition rules across the 9 stages + terminal cancellation/rejection
-     */
-    fun isValidTransition(current: OrderStatus, next: OrderStatus): Boolean {
-        return when (current) {
-            OrderStatus.CREATED -> next == OrderStatus.RESTAURANT_CONFIRMED || next == OrderStatus.CANCELLED || next == OrderStatus.REJECTED
-            OrderStatus.RESTAURANT_CONFIRMED -> next == OrderStatus.PREPARING || next == OrderStatus.CANCELLED || next == OrderStatus.REJECTED
-            OrderStatus.PREPARING -> next == OrderStatus.READY_FOR_PICKUP || next == OrderStatus.CANCELLED
-            OrderStatus.READY_FOR_PICKUP -> next == OrderStatus.CAPTAIN_ASSIGNED || next == OrderStatus.CANCELLED
-            OrderStatus.CAPTAIN_ASSIGNED -> next == OrderStatus.PICKED_UP
-            OrderStatus.PICKED_UP -> next == OrderStatus.ON_THE_WAY
-            OrderStatus.ON_THE_WAY -> next == OrderStatus.DELIVERED
-            OrderStatus.DELIVERED -> next == OrderStatus.COMPLETED
-            OrderStatus.COMPLETED, OrderStatus.CANCELLED, OrderStatus.REJECTED -> false
+    override fun getCustomerOrders(customerId: String): List<Order> =
+        _orders.value.filter { customerId.isEmpty() || it.customerId == customerId }
+
+    override fun getRestaurantOrders(restaurantId: String): List<Order> =
+        _orders.value.filter { restaurantId.isEmpty() || it.restaurantId == restaurantId }
+
+    override fun getCaptainOrders(captainId: String): List<Order> =
+        _orders.value.filter { it.captainId == captainId }
+
+    override fun getAvailableOrdersForCaptains(): List<Order> =
+        _orders.value.filter { it.status == OrderStatus.READY_FOR_PICKUP && it.captainId == null }
+
+    override fun getOrderById(orderId: String): Order? =
+        _orders.value.firstOrNull { it.id == orderId }
+
+    // ---- creation ----
+
+    override suspend fun createNewOrder(order: Order): String =
+        (createOrder(order) as? DrovaResult.Success)?.data.orEmpty()
+
+    override suspend fun createOrder(order: Order): DrovaResult<String> {
+        val uid = auth.currentUser?.uid
+            ?: return error(DrovaError.Network.Unauthorized(), "لازم تسجل دخول الأول.", "You must be signed in first.")
+        if (order.restaurantId.isBlank() || order.items.isEmpty()) {
+            return error(
+                DrovaError.Domain.ValidationFailed("order", "missing restaurant or items"),
+                "الطلب ناقص بيانات.",
+                "The order is missing required data."
+            )
         }
-    }
-
-    private fun getActorRoleForStatus(status: OrderStatus): UserRole {
-        return when (status) {
-            OrderStatus.CREATED -> UserRole.CUSTOMER
-            OrderStatus.RESTAURANT_CONFIRMED,
-            OrderStatus.PREPARING,
-            OrderStatus.READY_FOR_PICKUP,
-            OrderStatus.REJECTED -> UserRole.RESTAURANT
-            OrderStatus.CAPTAIN_ASSIGNED,
-            OrderStatus.PICKED_UP,
-            OrderStatus.ON_THE_WAY,
-            OrderStatus.DELIVERED -> UserRole.CAPTAIN
-            OrderStatus.COMPLETED,
-            OrderStatus.CANCELLED -> UserRole.CUSTOMER
-        }
-    }
-
-    private fun getCurrentFormattedTime(): String {
+        val document = firestore.collection(COLLECTION).document()
+        val payload = order.copy(
+            id = document.id,
+            customerId = uid,
+            status = OrderStatus.CREATED
+        ).toMap() + mapOf(
+            "createdAt" to FieldValue.serverTimestamp(),
+            "updatedAt" to FieldValue.serverTimestamp()
+        )
         return try {
-            val formatter = SimpleDateFormat("hh:mm a", Locale.getDefault())
-            "اليوم، " + formatter.format(Date())
-        } catch (e: Exception) {
-            "الآن"
+            document.set(payload).await()
+            DrovaResult.Success(document.id)
+        } catch (t: Exception) {
+            error(DrovaError.Network.Unknown(t.message), "تعذر إنشاء الطلب.", "The order could not be created.", t)
         }
     }
 
-    // ==========================================
-    // Backward-Compatible Direct Mutators
-    // ==========================================
+    // ---- reads ----
 
-    override suspend fun advanceOrderStatus(orderId: String, newStatus: OrderStatus): Boolean {
-        val result = updateOrderStatus(orderId, newStatus)
-        return result is DrovaResult.Success && result.data
+    override suspend fun getOrder(orderId: String): DrovaResult<Order?> {
+        val cached = getOrderById(orderId)
+        if (cached != null) return DrovaResult.Success(cached)
+        return try {
+            val snapshot = firestore.collection(COLLECTION).document(orderId).get().await()
+            DrovaResult.Success(snapshot.takeIf { it.exists() }?.toOrder())
+        } catch (t: Exception) {
+            error(DrovaError.Network.Unknown(t.message), "تعذر تحميل الطلب.", "The order could not be loaded.", t)
+        }
+    }
+
+    override suspend fun fetchCustomerOrders(customerId: String): DrovaResult<List<Order>> =
+        DrovaResult.Success(getCustomerOrders(customerId))
+
+    override suspend fun fetchRestaurantOrders(restaurantId: String): DrovaResult<List<Order>> =
+        DrovaResult.Success(getRestaurantOrders(restaurantId))
+
+    override suspend fun fetchCaptainOrders(captainId: String): DrovaResult<List<Order>> =
+        DrovaResult.Success(getCaptainOrders(captainId))
+
+    // ---- transitions ----
+
+    override suspend fun advanceOrderStatus(orderId: String, newStatus: OrderStatus): Boolean =
+        (updateOrderStatus(orderId, newStatus) as? DrovaResult.Success)?.data == true
+
+    override suspend fun updateOrderStatus(orderId: String, newStatus: OrderStatus): DrovaResult<Boolean> {
+        val current = getOrderById(orderId)
+            ?: return error(
+                DrovaError.Domain.OrderNotFound(orderId),
+                "الطلب رقم $orderId غير موجود",
+                "Order $orderId not found"
+            )
+        if (!isValidTransition(current.status, newStatus)) {
+            return error(
+                DrovaError.Domain.InvalidStateTransition(current.status.name, newStatus.name),
+                "مش مسموح تنقل الطلب من ${current.status.name} إلى ${newStatus.name}.",
+                "Transition from ${current.status.name} to ${newStatus.name} is not allowed."
+            )
+        }
+        val extra = when (newStatus) {
+            OrderStatus.REJECTED -> mapOf("rejectionReason" to (current.rejectionReason ?: ""))
+            OrderStatus.CANCELLED -> mapOf("cancellationReason" to (current.cancellationReason ?: ""))
+            else -> emptyMap()
+        }
+        return applyTransition(orderId, setOf(current.status), newStatus, extra, actorFor(newStatus))
     }
 
     override suspend fun assignCaptainToOrder(
@@ -104,283 +153,7 @@ class OrderRepositoryImpl(
         captainId: String,
         captainName: String,
         captainPhone: String
-    ): Boolean {
-        val result = assignCaptain(orderId, captainId, captainName, captainPhone)
-        return result is DrovaResult.Success && result.data
-    }
-
-    override suspend fun cancelOrder(orderId: String, reason: String): Boolean {
-        val result = cancelOrderWithResult(orderId, reason)
-        return result is DrovaResult.Success && result.data
-    }
-
-    override suspend fun rejectOrder(orderId: String, reason: String): Boolean {
-        val result = rejectOrderWithResult(orderId, reason)
-        return result is DrovaResult.Success && result.data
-    }
-
-    override suspend fun createNewOrder(order: Order): String {
-        val result = createOrder(order)
-        return when (result) {
-            is DrovaResult.Success -> result.data
-            else -> order.id
-        }
-    }
-
-    // ==========================================
-    // Enhanced DrovaResult Operations
-    // ==========================================
-
-    override suspend fun createOrder(order: Order): DrovaResult<String> {
-        val initialTimeline = if (order.timeline.isEmpty()) {
-            listOf(
-                OrderTimelineEvent(
-                    status = order.status,
-                    timestampMillis = order.createdAtMillis,
-                    formattedTime = order.createdAtFormatted,
-                    titleAr = "تم استلام طلبك بنجاح",
-                    titleEn = "Order Created Successfully",
-                    noteAr = "تم إرسال الطلب للمطعم للمراجعة والتأكيد",
-                    noteEn = "Order sent to restaurant for confirmation",
-                    actorRole = UserRole.CUSTOMER
-                )
-            )
-        } else {
-            order.timeline
-        }
-
-        val finalizedOrder = order.copy(timeline = initialTimeline)
-
-        // Restaurant delivery requests reuse the canonical order endpoint. They must not
-        // report success unless the current shared order channel accepts the write.
-        if (finalizedOrder.requestType == "RESTAURANT_DELIVERY") {
-            val remote = remoteDataSource
-                ?: return DrovaResult.Error(
-                    DrovaError.Network.Unknown("Order remote channel unavailable"),
-                    "تعذر إرسال طلب الكابتن لأن قناة الطلبات غير متاحة.",
-                    "Captain request could not be sent because the order channel is unavailable."
-                )
-            return when (val remoteResult = try {
-                remote.createOrder(CreateOrderRequestDto(finalizedOrder.toDto()))
-            } catch (error: Exception) {
-                DrovaResult.Error(
-                    DrovaError.Network.Unknown(error.message),
-                    "تعذر إرسال طلب الكابتن: ${error.message ?: "فشل الاتصال"}",
-                    "Captain request could not be sent: ${error.message ?: "connection failed"}",
-                    error
-                )
-            }) {
-                is DrovaResult.Success -> {
-                    localDataSource.saveOrder(finalizedOrder)
-                    DrovaResult.Success(finalizedOrder.id)
-                }
-                is DrovaResult.Error -> DrovaResult.Error(
-                    remoteResult.error,
-                    "تعذر إرسال طلب الكابتن عبر نظام الطلبات الحالي: ${remoteResult.messageAr}",
-                    "Captain request failed through the current order system: ${remoteResult.messageEn}",
-                    remoteResult.cause
-                )
-                DrovaResult.Loading -> DrovaResult.Loading
-            }
-        }
-
-        localDataSource.saveOrder(finalizedOrder)
-
-        // Standard customer orders remain local-first with best-effort remote sync.
-        remoteDataSource?.let { remote ->
-            try {
-                remote.createOrder(CreateOrderRequestDto(finalizedOrder.toDto()))
-            } catch (_: Exception) {
-                // Remote sync is non-blocking for the existing customer order flow.
-            }
-        }
-
-        return DrovaResult.Success(finalizedOrder.id)
-    }
-
-    override suspend fun getOrder(orderId: String): DrovaResult<Order?> {
-        val localOrder = localDataSource.getOrderById(orderId)
-        if (localOrder != null) {
-            return DrovaResult.Success(localOrder)
-        }
-
-        remoteDataSource?.let { remote ->
-            when (val remoteResult = remote.getOrderById(orderId)) {
-                is DrovaResult.Success -> {
-                    val order = remoteResult.data.toDomain()
-                    localDataSource.saveOrder(order)
-                    return DrovaResult.Success(order)
-                }
-                is DrovaResult.Error -> {
-                    // Fall back to null if not found
-                }
-                DrovaResult.Loading -> {}
-            }
-        }
-
-        return DrovaResult.Success(null)
-    }
-
-    override suspend fun fetchCustomerOrders(customerId: String): DrovaResult<List<Order>> {
-        val local = getCustomerOrders(customerId)
-        return DrovaResult.Success(local)
-    }
-
-    override suspend fun fetchRestaurantOrders(restaurantId: String): DrovaResult<List<Order>> {
-        val local = getRestaurantOrders(restaurantId)
-        return DrovaResult.Success(local)
-    }
-
-    override suspend fun fetchCaptainOrders(captainId: String): DrovaResult<List<Order>> {
-        val local = getCaptainOrders(captainId)
-        return DrovaResult.Success(local)
-    }
-
-    override suspend fun updateOrderStatus(orderId: String, newStatus: OrderStatus): DrovaResult<Boolean> {
-        if (newStatus == OrderStatus.PICKED_UP) {
-            return DrovaResult.Error(
-                error = DrovaError.Domain.InvalidStateTransition(OrderStatus.CAPTAIN_ASSIGNED.name, newStatus.name),
-                messageAr = "لا يمكن تأكيد الاستلام بدون إثبات مصور صالح من الكابتن المسند",
-                messageEn = "Pickup requires valid proof from the assigned captain"
-            )
-        }
-
-        val existingOrder = localDataSource.getOrderById(orderId)
-            ?: return DrovaResult.Error(
-                error = DrovaError.Domain.OrderNotFound(orderId),
-                messageAr = "الطلب رقم $orderId غير موجود",
-                messageEn = "Order $orderId not found"
-            )
-
-        if (!isValidTransition(existingOrder.status, newStatus)) {
-            return DrovaResult.Error(
-                error = DrovaError.Domain.InvalidStateTransition(existingOrder.status.name, newStatus.name),
-                messageAr = "لا يمكن الانتقال من حالة ${existingOrder.status.titleAr} إلى ${newStatus.titleAr}",
-                messageEn = "Cannot transition from ${existingOrder.status.name} to ${newStatus.name}"
-            )
-        }
-
-        val formattedTime = getCurrentFormattedTime()
-        val actorRole = getActorRoleForStatus(newStatus)
-
-        val newEvent = OrderTimelineEvent(
-            status = newStatus,
-            timestampMillis = System.currentTimeMillis(),
-            formattedTime = formattedTime,
-            titleAr = newStatus.titleAr,
-            titleEn = newStatus.titleEn,
-            noteAr = newStatus.descriptionAr,
-            noteEn = newStatus.descriptionEn,
-            actorRole = actorRole
-        )
-
-        val updatedOrder = existingOrder.copy(
-            status = newStatus,
-            timeline = existingOrder.timeline + newEvent
-        )
-
-        localDataSource.updateOrder(updatedOrder)
-
-        // Non-blocking remote sync
-        remoteDataSource?.let { remote ->
-            try {
-                remote.updateOrderStatus(
-                    orderId,
-                    UpdateOrderStatusRequestDto(
-                        orderId = orderId,
-                        newStatus = newStatus.name,
-                        actorRole = actorRole.name
-                    )
-                )
-            } catch (e: Exception) {
-                // Non-blocking fallback
-            }
-        }
-
-        return DrovaResult.Success(true)
-    }
-
-    override suspend fun confirmPickupWithProof(
-        orderId: String,
-        captainId: String,
-        imageFile: File
-    ): com.example.domain.model.PickupProofConfirmation {
-        val order = localDataSource.getOrderById(orderId)
-            ?: return com.example.domain.model.PickupProofConfirmation.Failure(
-                com.example.domain.model.PickupProofFailure.UNKNOWN,
-                "الطلب غير موجود.",
-                "Order not found."
-            )
-        val service = pickupProofService
-            ?: return com.example.domain.model.PickupProofConfirmation.Failure(
-                com.example.domain.model.PickupProofFailure.NETWORK_ERROR,
-                "خدمة إثبات الاستلام غير مهيأة.",
-                "Pickup proof service is not configured."
-            )
-        return service.confirmPickup(order, captainId, imageFile)
-    }
-
-    override suspend fun applyValidatedPickupProof(
-        orderId: String,
-        captainId: String,
-        proof: com.example.domain.model.PickupProof
-    ): DrovaResult<Boolean> {
-        val existingOrder = localDataSource.getOrderById(orderId)
-            ?: return DrovaResult.Error(
-                error = DrovaError.Domain.OrderNotFound(orderId),
-                messageAr = "الطلب غير موجود.",
-                messageEn = "Order not found."
-            )
-        if (existingOrder.status != OrderStatus.CAPTAIN_ASSIGNED || existingOrder.captainId != captainId) {
-            return DrovaResult.Error(
-                error = DrovaError.Domain.InvalidStateTransition(existingOrder.status.name, OrderStatus.PICKED_UP.name),
-                messageAr = "الطلب غير مسند للكابتن أو لم يعد في حالة التعيين.",
-                messageEn = "The order is not assigned to this captain or is no longer assigned."
-            )
-        }
-        if (existingOrder.pickupProof != null || proof.orderId != orderId || proof.captainId != captainId ||
-            proof.validationStatus != com.example.domain.model.PickupProofValidationStatus.VALIDATED) {
-            return DrovaResult.Error(
-                error = DrovaError.Domain.InvalidStateTransition(existingOrder.status.name, OrderStatus.PICKED_UP.name),
-                messageAr = "إثبات الاستلام غير صالح أو تم تأكيده مسبقاً.",
-                messageEn = "The pickup proof is invalid or has already been confirmed."
-            )
-        }
-
-        val newEvent = OrderTimelineEvent(
-            status = OrderStatus.PICKED_UP,
-            timestampMillis = System.currentTimeMillis(),
-            formattedTime = getCurrentFormattedTime(),
-            titleAr = "تم التحقق من إثبات الاستلام",
-            titleEn = "Pickup Proof Verified",
-            noteAr = "تم تأكيد استلام الطلب من المطعم بواسطة الكابتن المسند",
-            noteEn = "Pickup was confirmed by the assigned captain",
-            actorRole = UserRole.CAPTAIN
-        )
-        localDataSource.updateOrder(
-            existingOrder.copy(
-                status = OrderStatus.PICKED_UP,
-                pickupProof = proof,
-                timeline = existingOrder.timeline + newEvent
-            )
-        )
-        remoteDataSource?.let { remote ->
-            try {
-                remote.updateOrderStatus(
-                    orderId,
-                    UpdateOrderStatusRequestDto(
-                        orderId = orderId,
-                        newStatus = OrderStatus.PICKED_UP.name,
-                        actorRole = UserRole.CAPTAIN.name,
-                        note = "pickup_proof:${proof.proofId}"
-                    )
-                )
-            } catch (_: Exception) {
-                // Firestore remains the authoritative proof-gated state source.
-            }
-        }
-        return DrovaResult.Success(true)
-    }
+    ): Boolean = (assignCaptain(orderId, captainId, captainName, captainPhone) as? DrovaResult.Success)?.data == true
 
     override suspend fun assignCaptain(
         orderId: String,
@@ -388,151 +161,379 @@ class OrderRepositoryImpl(
         captainName: String,
         captainPhone: String
     ): DrovaResult<Boolean> {
-        val existingOrder = localDataSource.getOrderById(orderId)
-            ?: return DrovaResult.Error(
-                error = DrovaError.Domain.OrderNotFound(orderId),
-                messageAr = "الطلب رقم $orderId غير موجود",
-                messageEn = "Order $orderId not found"
-            )
-
-        // Captain assignment is valid from READY_FOR_PICKUP
-        if (existingOrder.status != OrderStatus.READY_FOR_PICKUP) {
-            return DrovaResult.Error(
-                error = DrovaError.Domain.InvalidStateTransition(existingOrder.status.name, OrderStatus.CAPTAIN_ASSIGNED.name),
-                messageAr = "لا يمكن تعيين كابتن إلا عندما يكون الطلب جاهزاً للاستلام",
-                messageEn = "Captain can only be assigned when order is READY_FOR_PICKUP"
+        val current = getOrderById(orderId)
+            ?: return error(DrovaError.Domain.OrderNotFound(orderId), "الطلب رقم $orderId غير موجود", "Order $orderId not found")
+        if (current.status != OrderStatus.READY_FOR_PICKUP) {
+            return error(
+                DrovaError.Domain.InvalidStateTransition(current.status.name, OrderStatus.CAPTAIN_ASSIGNED.name),
+                "لا يمكن تعيين كابتن إلا عندما يكون الطلب جاهزاً للاستلام",
+                "Captain can only be assigned when order is READY_FOR_PICKUP"
             )
         }
+        val uid = auth.currentUser?.uid.orEmpty()
+        if (uid.isNotEmpty() && captainId != uid) {
+            return error(
+                DrovaError.Domain.UnauthorizedRole("CAPTAIN", "OTHER"),
+                "الكابتن يقدر يستلم الطلب بنفسه بس.",
+                "A captain can only accept the order for themselves."
+            )
+        }
+        return applyTransition(
+            orderId,
+            setOf(OrderStatus.READY_FOR_PICKUP),
+            OrderStatus.CAPTAIN_ASSIGNED,
+            mapOf(
+                "captainId" to captainId,
+                "captainName" to captainName,
+                "captainPhone" to captainPhone
+            ),
+            UserRole.CAPTAIN
+        )
+    }
 
-        val formattedTime = getCurrentFormattedTime()
-        val newEvent = OrderTimelineEvent(
-            status = OrderStatus.CAPTAIN_ASSIGNED,
-            timestampMillis = System.currentTimeMillis(),
-            formattedTime = formattedTime,
-            titleAr = "تم تعيين الكابتن وتأكيد الاستلام",
-            titleEn = "Captain Assigned & Confirmed",
-            noteAr = "الكابتن $captainName قبل الطلب ويتوجه للمطعم لاستلامه",
-            noteEn = "Captain $captainName accepted the order and heading to restaurant",
-            actorRole = UserRole.CAPTAIN
+    override suspend fun cancelOrder(orderId: String, reason: String): Boolean =
+        (cancelOrderWithResult(orderId, reason) as? DrovaResult.Success)?.data == true
+
+    override suspend fun cancelOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean> =
+        applyTransition(
+            orderId,
+            setOf(OrderStatus.CREATED),
+            OrderStatus.CANCELLED,
+            mapOf("cancellationReason" to reason),
+            UserRole.CUSTOMER
         )
 
-        val updatedOrder = existingOrder.copy(
-            captainId = captainId,
-            captainName = captainName,
-            captainPhone = captainPhone,
-            status = OrderStatus.CAPTAIN_ASSIGNED,
-            timeline = existingOrder.timeline + newEvent
+    override suspend fun rejectOrder(orderId: String, reason: String): Boolean =
+        (rejectOrderWithResult(orderId, reason) as? DrovaResult.Success)?.data == true
+
+    override suspend fun rejectOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean> =
+        applyTransition(
+            orderId,
+            setOf(OrderStatus.CREATED),
+            OrderStatus.REJECTED,
+            mapOf("rejectionReason" to reason),
+            UserRole.RESTAURANT
         )
 
-        localDataSource.updateOrder(updatedOrder)
-
-        remoteDataSource?.let { remote ->
-            try {
-                remote.assignCaptain(
-                    orderId,
-                    AssignCaptainRequestDto(
-                        orderId = orderId,
-                        captainId = captainId,
-                        captainName = captainName,
-                        captainPhone = captainPhone
-                    )
+    override suspend fun addTimelineEvent(orderId: String, event: OrderTimelineEvent): DrovaResult<Boolean> = try {
+        firestore.runTransaction { transaction ->
+            val reference = firestore.collection(COLLECTION).document(orderId)
+            val snapshot = transaction.get(reference)
+            if (!snapshot.exists()) throw OrderNotFoundException(orderId)
+            val existing = (snapshot.get("timeline") as? List<*>)?.toMutableList().orEmpty()
+            existing.add(event.toMap())
+            transaction.update(
+                reference,
+                mapOf(
+                    "timeline" to existing,
+                    "updatedAt" to FieldValue.serverTimestamp()
                 )
-            } catch (e: Exception) {
-                // Non-blocking fallback
+            )
+            null
+        }.await()
+        DrovaResult.Success(true)
+    } catch (t: OrderNotFoundException) {
+        error(DrovaError.Domain.OrderNotFound(orderId), "الطلب رقم $orderId غير موجود", "Order $orderId not found", t)
+    } catch (t: Exception) {
+        error(DrovaError.Network.Unknown(t.message), "تعذر تحديث سجل الطلب.", "The order timeline could not be updated.", t)
+    }
+
+    // ---- pickup proof ----
+
+    override suspend fun confirmPickupWithProof(
+        orderId: String,
+        captainId: String,
+        imageFile: File
+    ): PickupProofConfirmation {
+        val service = pickupProofService
+            ?: return PickupProofConfirmation.Failure(
+                com.example.domain.model.PickupProofFailure.UNKNOWN,
+                "خدمة إثبات الاستلام غير متاحة.",
+                "Pickup proof service is not available."
+            )
+        val order = getOrderById(orderId)
+            ?: return PickupProofConfirmation.Failure(
+                com.example.domain.model.PickupProofFailure.ORDER_NOT_IN_ASSIGNED_STATE,
+                "الطلب غير موجود.",
+                "The order does not exist."
+            )
+        return service.confirmPickup(order, captainId, imageFile)
+    }
+
+    override suspend fun applyValidatedPickupProof(
+        orderId: String,
+        captainId: String,
+        proof: PickupProof
+    ): DrovaResult<Boolean> = applyTransition(
+        orderId,
+        setOf(OrderStatus.CAPTAIN_ASSIGNED),
+        OrderStatus.PICKED_UP,
+        mapOf(
+            "pickupProofId" to proof.proofId,
+            "pickupProof" to proof.toMap()
+        ),
+        UserRole.CAPTAIN,
+        requireAssignedCaptain = captainId
+    )
+
+    // ---- helpers ----
+
+    private suspend fun applyTransition(
+        orderId: String,
+        expectedFrom: Set<OrderStatus>,
+        next: OrderStatus,
+        extra: Map<String, Any>,
+        actorRole: UserRole,
+        requireAssignedCaptain: String? = null
+    ): DrovaResult<Boolean> = try {
+        firestore.runTransaction { transaction ->
+            val reference = firestore.collection(COLLECTION).document(orderId)
+            val snapshot = transaction.get(reference)
+            if (!snapshot.exists()) throw OrderNotFoundException(orderId)
+            val currentStatus = snapshot.getString("status")?.let { runCatching { OrderStatus.valueOf(it) }.getOrNull() }
+                ?: throw InvalidTransitionException("UNKNOWN", next.name)
+            if (currentStatus !in expectedFrom) {
+                throw InvalidTransitionException(currentStatus.name, next.name)
             }
-        }
-
-        return DrovaResult.Success(true)
+            if (requireAssignedCaptain != null && snapshot.getString("captainId") != requireAssignedCaptain) {
+                throw NotAssignedException()
+            }
+            val existing = (snapshot.get("timeline") as? List<*>)?.toMutableList().orEmpty()
+            existing.add(
+                OrderTimelineEvent(status = next, actorRole = actorRole).toMap()
+            )
+            transaction.update(
+                reference,
+                extra + mapOf(
+                    "status" to next.name,
+                    "timeline" to existing,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
+            null
+        }.await()
+        DrovaResult.Success(true)
+    } catch (t: OrderNotFoundException) {
+        error(DrovaError.Domain.OrderNotFound(orderId), "الطلب رقم $orderId غير موجود", "Order $orderId not found", t)
+    } catch (t: InvalidTransitionException) {
+        error(
+            DrovaError.Domain.InvalidStateTransition(t.from, t.to),
+            "مش مسموح تنقل الطلب من ${t.from} إلى ${t.to}.",
+            "Transition from ${t.from} to ${t.to} is not allowed.",
+            t
+        )
+    } catch (t: NotAssignedException) {
+        error(
+            DrovaError.Domain.UnauthorizedRole("CAPTAIN", "OTHER"),
+            "هذا الطلب غير مسند للكابتن الحالي.",
+            "This order is not assigned to the current captain.",
+            t
+        )
+    } catch (t: Exception) {
+        error(DrovaError.Network.Unknown(t.message), "تعذر تحديث حالة الطلب.", "The order status could not be updated.", t)
     }
 
-    override suspend fun cancelOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean> {
-        val existingOrder = localDataSource.getOrderById(orderId)
-            ?: return DrovaResult.Error(
-                error = DrovaError.Domain.OrderNotFound(orderId),
-                messageAr = "الطلب غير موجود",
-                messageEn = "Order not found"
-            )
-
-        if (!isValidTransition(existingOrder.status, OrderStatus.CANCELLED)) {
-            return DrovaResult.Error(
-                error = DrovaError.Domain.InvalidStateTransition(existingOrder.status.name, OrderStatus.CANCELLED.name),
-                messageAr = "لا يمكن إلغاء الطلب في هذه المرحلة",
-                messageEn = "Order cannot be cancelled at this stage"
-            )
-        }
-
-        val formattedTime = getCurrentFormattedTime()
-        val cancelEvent = OrderTimelineEvent(
-            status = OrderStatus.CANCELLED,
-            timestampMillis = System.currentTimeMillis(),
-            formattedTime = formattedTime,
-            titleAr = "تم إلغاء الطلب",
-            titleEn = "Order Cancelled",
-            noteAr = "سبب الإلغاء: $reason",
-            noteEn = "Cancellation reason: $reason",
-            actorRole = UserRole.CUSTOMER
-        )
-
-        val updatedOrder = existingOrder.copy(
-            status = OrderStatus.CANCELLED,
-            cancellationReason = reason,
-            timeline = existingOrder.timeline + cancelEvent
-        )
-
-        localDataSource.updateOrder(updatedOrder)
-        return DrovaResult.Success(true)
+    private fun isValidTransition(current: OrderStatus, next: OrderStatus): Boolean = when (current) {
+        OrderStatus.CREATED -> next == OrderStatus.RESTAURANT_CONFIRMED || next == OrderStatus.CANCELLED || next == OrderStatus.REJECTED
+        OrderStatus.RESTAURANT_CONFIRMED -> next == OrderStatus.PREPARING
+        OrderStatus.PREPARING -> next == OrderStatus.READY_FOR_PICKUP
+        OrderStatus.READY_FOR_PICKUP -> next == OrderStatus.CAPTAIN_ASSIGNED
+        OrderStatus.CAPTAIN_ASSIGNED -> next == OrderStatus.PICKED_UP
+        OrderStatus.PICKED_UP -> next == OrderStatus.ON_THE_WAY
+        OrderStatus.ON_THE_WAY -> next == OrderStatus.DELIVERED
+        OrderStatus.DELIVERED -> next == OrderStatus.COMPLETED
+        OrderStatus.COMPLETED, OrderStatus.CANCELLED, OrderStatus.REJECTED -> false
     }
 
-    override suspend fun rejectOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean> {
-        val existingOrder = localDataSource.getOrderById(orderId)
-            ?: return DrovaResult.Error(
-                error = DrovaError.Domain.OrderNotFound(orderId),
-                messageAr = "الطلب غير موجود",
-                messageEn = "Order not found"
-            )
-
-        if (!isValidTransition(existingOrder.status, OrderStatus.REJECTED)) {
-            return DrovaResult.Error(
-                error = DrovaError.Domain.InvalidStateTransition(existingOrder.status.name, OrderStatus.REJECTED.name),
-                messageAr = "لا يمكن رفض الطلب في هذه المرحلة",
-                messageEn = "Order cannot be rejected at this stage"
-            )
-        }
-
-        val formattedTime = getCurrentFormattedTime()
-        val rejectEvent = OrderTimelineEvent(
-            status = OrderStatus.REJECTED,
-            timestampMillis = System.currentTimeMillis(),
-            formattedTime = formattedTime,
-            titleAr = "تم رفض الطلب من قِبل المطعم",
-            titleEn = "Order Rejected by Restaurant",
-            noteAr = "سبب الرفض: $reason",
-            noteEn = "Rejection reason: $reason",
-            actorRole = UserRole.RESTAURANT
-        )
-
-        val updatedOrder = existingOrder.copy(
-            status = OrderStatus.REJECTED,
-            rejectionReason = reason,
-            timeline = existingOrder.timeline + rejectEvent
-        )
-
-        localDataSource.updateOrder(updatedOrder)
-        return DrovaResult.Success(true)
+    private fun actorFor(status: OrderStatus): UserRole = when (status) {
+        OrderStatus.RESTAURANT_CONFIRMED, OrderStatus.PREPARING, OrderStatus.READY_FOR_PICKUP, OrderStatus.REJECTED -> UserRole.RESTAURANT
+        OrderStatus.CAPTAIN_ASSIGNED, OrderStatus.PICKED_UP, OrderStatus.ON_THE_WAY, OrderStatus.DELIVERED -> UserRole.CAPTAIN
+        else -> UserRole.CUSTOMER
     }
 
-    override suspend fun addTimelineEvent(orderId: String, event: OrderTimelineEvent): DrovaResult<Boolean> {
-        val existingOrder = localDataSource.getOrderById(orderId)
-            ?: return DrovaResult.Error(
-                error = DrovaError.Domain.OrderNotFound(orderId),
-                messageAr = "الطلب غير موجود",
-                messageEn = "Order not found"
-            )
+    private fun error(
+        error: DrovaError,
+        messageAr: String,
+        messageEn: String,
+        cause: Throwable? = null
+    ): DrovaResult.Error = DrovaResult.Error(error, messageAr, messageEn, cause)
 
-        val updatedOrder = existingOrder.copy(
-            timeline = existingOrder.timeline + event
+    private class OrderNotFoundException(orderId: String) : Exception("Order $orderId not found")
+    private class InvalidTransitionException(val from: String, val to: String) : Exception("$from -> $to")
+    private class NotAssignedException : Exception("Captain mismatch")
+
+    // ---- mapping ----
+
+    private fun DocumentSnapshot.toOrder(): Order? {
+        val orderNumber = getString("orderNumber") ?: return null
+        return Order(
+            id = id,
+            orderNumber = orderNumber,
+            customerId = getString("customerId").orEmpty(),
+            customerName = getString("customerName").orEmpty(),
+            customerPhone = getString("customerPhone").orEmpty(),
+            deliveryAddressAr = getString("deliveryAddressAr").orEmpty(),
+            deliveryAddressEn = getString("deliveryAddressEn").orEmpty(),
+            deliveryCoordinates = coordinates("deliveryCoordinates"),
+            restaurantId = getString("restaurantId").orEmpty(),
+            restaurantNameAr = getString("restaurantNameAr").orEmpty(),
+            restaurantNameEn = getString("restaurantNameEn").orEmpty(),
+            restaurantAddressAr = getString("restaurantAddressAr").orEmpty(),
+            restaurantPhone = getString("restaurantPhone").orEmpty(),
+            restaurantCoordinates = coordinates("restaurantCoordinates"),
+            captainId = getString("captainId"),
+            captainName = getString("captainName"),
+            captainPhone = getString("captainPhone"),
+            captainVehicleType = getString("captainVehicleType") ?: "دراجة نارية",
+            captainRating = getDouble("captainRating") ?: 4.9,
+            captainCoordinates = coordinates("captainCoordinates"),
+            items = items(),
+            subtotalEgp = getDouble("subtotalEgp") ?: 0.0,
+            deliveryFeeEgp = getDouble("deliveryFeeEgp") ?: 0.0,
+            platformFeeEgp = getDouble("platformFeeEgp") ?: 5.0,
+            discountEgp = getDouble("discountEgp") ?: 0.0,
+            totalEgp = getDouble("totalEgp") ?: 0.0,
+            status = getString("status")?.let { runCatching { OrderStatus.valueOf(it) }.getOrNull() } ?: OrderStatus.CREATED,
+            paymentMethod = getString("paymentMethod")?.let { runCatching { PaymentMethod.valueOf(it) }.getOrNull() } ?: PaymentMethod.CASH_ON_DELIVERY,
+            paymentStatus = getString("paymentStatus")?.let { runCatching { PaymentStatus.valueOf(it) }.getOrNull() } ?: PaymentStatus.PENDING,
+            createdAtFormatted = getString("createdAtFormatted").orEmpty(),
+            createdAtMillis = getLong("createdAtMillis") ?: 0L,
+            estimatedArrivalMin = (getLong("estimatedArrivalMin") ?: 30L).toInt(),
+            estimatedDeliveryTimeFormatted = getString("estimatedDeliveryTimeFormatted").orEmpty(),
+            specialInstructions = getString("specialInstructions").orEmpty(),
+            requestType = getString("requestType").orEmpty(),
+            deliveryZone = getString("deliveryZone"),
+            timeline = timeline(),
+            cancellationReason = getString("cancellationReason"),
+            rejectionReason = getString("rejectionReason")
         )
-        localDataSource.updateOrder(updatedOrder)
-        return DrovaResult.Success(true)
+    }
+
+    private fun Order.toMap(): Map<String, Any?> = mapOf(
+        "orderNumber" to orderNumber,
+        "customerId" to customerId,
+        "customerName" to customerName,
+        "customerPhone" to customerPhone,
+        "deliveryAddressAr" to deliveryAddressAr,
+        "deliveryAddressEn" to deliveryAddressEn,
+        "deliveryCoordinates" to deliveryCoordinates?.toMap(),
+        "restaurantId" to restaurantId,
+        "restaurantNameAr" to restaurantNameAr,
+        "restaurantNameEn" to restaurantNameEn,
+        "restaurantAddressAr" to restaurantAddressAr,
+        "restaurantPhone" to restaurantPhone,
+        "restaurantCoordinates" to restaurantCoordinates?.toMap(),
+        "captainId" to captainId,
+        "captainName" to captainName,
+        "captainPhone" to captainPhone,
+        "captainVehicleType" to captainVehicleType,
+        "captainRating" to captainRating,
+        "captainCoordinates" to captainCoordinates?.toMap(),
+        "items" to items.map { it.toMap() },
+        "subtotalEgp" to subtotalEgp,
+        "deliveryFeeEgp" to deliveryFeeEgp,
+        "platformFeeEgp" to platformFeeEgp,
+        "discountEgp" to discountEgp,
+        "totalEgp" to totalEgp,
+        "status" to status.name,
+        "paymentMethod" to paymentMethod.name,
+        "paymentStatus" to paymentStatus.name,
+        "createdAtFormatted" to createdAtFormatted,
+        "createdAtMillis" to createdAtMillis,
+        "estimatedArrivalMin" to estimatedArrivalMin,
+        "estimatedDeliveryTimeFormatted" to estimatedDeliveryTimeFormatted,
+        "specialInstructions" to specialInstructions,
+        "requestType" to requestType,
+        "deliveryZone" to deliveryZone,
+        "timeline" to timeline.map { it.toMap() },
+        "cancellationReason" to cancellationReason,
+        "rejectionReason" to rejectionReason
+    )
+
+    private fun DocumentSnapshot.coordinates(field: String): OrderCoordinates? {
+        val map = get(field) as? Map<*, *> ?: return null
+        val latitude = (map["latitude"] as? Number)?.toDouble() ?: return null
+        val longitude = (map["longitude"] as? Number)?.toDouble() ?: return null
+        return OrderCoordinates(latitude, longitude, map["addressLabel"] as? String ?: "")
+    }
+
+    private fun OrderCoordinates.toMap(): Map<String, Any> = mapOf(
+        "latitude" to latitude,
+        "longitude" to longitude,
+        "addressLabel" to addressLabel
+    )
+
+    private fun DocumentSnapshot.items(): List<OrderItem> =
+        (get("items") as? List<*>)?.mapNotNull { entry ->
+            val map = entry as? Map<*, *> ?: return@mapNotNull null
+            OrderItem(
+                id = map["id"] as? String ?: return@mapNotNull null,
+                nameAr = map["nameAr"] as? String ?: "",
+                nameEn = map["nameEn"] as? String ?: "",
+                quantity = (map["quantity"] as? Number)?.toInt() ?: 1,
+                unitPriceEgp = (map["unitPriceEgp"] as? Number)?.toDouble() ?: 0.0,
+                notes = map["notes"] as? String ?: "",
+                category = map["category"] as? String ?: "",
+                options = (map["options"] as? List<*>)?.mapNotNull { it as? String }.orEmpty()
+            )
+        }.orEmpty()
+
+    private fun OrderItem.toMap(): Map<String, Any> = mapOf(
+        "id" to id,
+        "nameAr" to nameAr,
+        "nameEn" to nameEn,
+        "quantity" to quantity,
+        "unitPriceEgp" to unitPriceEgp,
+        "notes" to notes,
+        "category" to category,
+        "options" to options
+    )
+
+    private fun DocumentSnapshot.timeline(): List<OrderTimelineEvent> =
+        (get("timeline") as? List<*>)?.mapNotNull { entry ->
+            val map = entry as? Map<*, *> ?: return@mapNotNull null
+            val status = (map["status"] as? String)?.let { runCatching { OrderStatus.valueOf(it) }.getOrNull() }
+                ?: return@mapNotNull null
+            OrderTimelineEvent(
+                status = status,
+                timestampMillis = (map["timestampMillis"] as? Number)?.toLong() ?: 0L,
+                formattedTime = map["formattedTime"] as? String ?: "",
+                titleAr = map["titleAr"] as? String ?: status.name,
+                titleEn = map["titleEn"] as? String ?: status.name,
+                noteAr = map["noteAr"] as? String ?: "",
+                noteEn = map["noteEn"] as? String ?: "",
+                actorRole = (map["actorRole"] as? String)?.let { runCatching { UserRole.valueOf(it) }.getOrNull() }
+            )
+        }.orEmpty()
+
+    private fun OrderTimelineEvent.toMap(): Map<String, Any?> = mapOf(
+        "status" to status.name,
+        "timestampMillis" to timestampMillis,
+        "formattedTime" to formattedTime,
+        "titleAr" to titleAr,
+        "titleEn" to titleEn,
+        "noteAr" to noteAr,
+        "noteEn" to noteEn,
+        "actorRole" to actorRole?.name
+    )
+
+    private fun PickupProof.toMap(): Map<String, Any?> = mapOf(
+        "proofId" to proofId,
+        "orderId" to orderId,
+        "captainId" to captainId,
+        "storagePath" to storagePath,
+        "capturedAt" to capturedAt,
+        "imageWidth" to imageWidth,
+        "imageHeight" to imageHeight,
+        "fileSizeBytes" to fileSizeBytes,
+        "contentType" to contentType,
+        "hasReceiptText" to hasReceiptText,
+        "orderIdentifierMatched" to orderIdentifierMatched,
+        "validationStatus" to validationStatus.name,
+        "validationMessage" to validationMessage
+    )
+
+    private companion object {
+        const val COLLECTION = "orders"
     }
 }

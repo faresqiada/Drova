@@ -83,17 +83,12 @@ object ServiceLocator {
 
     val orderRepository: OrderRepository by lazy {
         OrderRepositoryImpl(
-            localDataSource = orderLocalDataSource,
-            remoteDataSource = orderRemoteDataSource,
             pickupProofService = pickupProofService
         )
     }
 
     val restaurantRepository: RestaurantRepository by lazy {
-        RestaurantRepositoryImpl(
-            localDataSource = restaurantLocalDataSource,
-            remoteDataSource = restaurantRemoteDataSource
-        )
+        RestaurantRepositoryImpl()
     }
 
     val menuRepository: MenuRepository by lazy {

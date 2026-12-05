@@ -6,6 +6,9 @@ import com.example.data.remote.dto.*
 import com.example.domain.model.*
 import com.example.domain.repository.CaptainRepository
 import com.example.domain.repository.OrderRepository
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
@@ -51,7 +54,9 @@ fun Order.toDeliveryTask(
 
 class CaptainRepositoryImpl(
     private val orderRepository: OrderRepository,
-    private val captainIdProvider: () -> String = { "cap_1" }
+    private val captainIdProvider: () -> String = { "cap_1" },
+    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 ) : CaptainRepository {
 
     private val _isOnline = MutableStateFlow(BuildConfig.DEBUG)
@@ -147,6 +152,41 @@ class CaptainRepositoryImpl(
             _rejectedOrderIds.value = emptySet()
         }
         refreshAvailableTasks()
+        syncReceivingFlag(online)
+    }
+
+    /**
+     * Mirrors the online toggle into captains/{uid}.enabledForReceivingOrders, which is what the
+     * admin approval flow and the security rules read. Creates the profile on first use.
+     */
+    private suspend fun syncReceivingFlag(online: Boolean) {
+        val uid = auth.currentUser?.uid ?: return
+        val reference = firestore.collection("captains").document(uid)
+        try {
+            reference.update(
+                mapOf(
+                    "enabledForReceivingOrders" to online,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+        } catch (_: Exception) {
+            try {
+                reference.set(
+                    mapOf(
+                        "approvalStatus" to "PENDING",
+                        "suspended" to false,
+                        "enabledForReceivingOrders" to online,
+                        "fullName" to (auth.currentUser?.displayName ?: ""),
+                        "phone" to (auth.currentUser?.phoneNumber ?: ""),
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+            } catch (_: Exception) {
+                // The rules reject the write when the account has no CAPTAIN role yet; the
+                // local toggle still works and the profile is created after approval.
+            }
+        }
     }
 
     override suspend fun setCaptainMode(mode: CaptainMode): Boolean {

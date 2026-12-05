@@ -150,6 +150,13 @@ class AdminViewModel(
     fun openRecord(record: AdminRecord) {
         _selectedRecord.value = record
         _proofImageUrl.value = null
+        // Proof images are embedded in the proof document as base64 (Firebase Storage needs Blaze).
+        val embeddedImage = record.nested("pickupProof.imageBase64")?.toString()
+            ?: record.text("imageBase64")
+        if (!embeddedImage.isNullOrBlank()) {
+            _proofImageUrl.value = "data:image/jpeg;base64,$embeddedImage"
+            return
+        }
         val storagePath = record.nested("pickupProof.storagePath")?.toString()
             ?: record.text("storagePath")
         if (!storagePath.isNullOrBlank()) {

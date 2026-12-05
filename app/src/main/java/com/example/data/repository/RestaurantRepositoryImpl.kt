@@ -1,72 +1,66 @@
 package com.example.data.repository
 
-import com.example.data.local.source.RestaurantLocalDataSource
-import com.example.data.local.source.RestaurantLocalDataSourceImpl
-import com.example.data.remote.dto.toDto
-import com.example.data.remote.source.RestaurantRemoteDataSource
 import com.example.domain.model.MenuItem
 import com.example.domain.model.Restaurant
 import com.example.domain.repository.RestaurantRepository
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.tasks.await
 
+/**
+ * Firestore-backed restaurants.
+ *
+ * Document id == owner uid (one restaurant account owns one restaurant), and the field names
+ * match the published security rules: ownerUid, nameAr, deliveryFeeEgp, menu[].
+ * Reads are open to any signed-in user; writes go through the owner or an admin.
+ */
 class RestaurantRepositoryImpl(
-    private val localDataSource: RestaurantLocalDataSource = RestaurantLocalDataSourceImpl(),
-    private val remoteDataSource: RestaurantRemoteDataSource? = null
+    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) : RestaurantRepository {
 
-    override val restaurants: StateFlow<List<Restaurant>> = localDataSource.restaurantsFlow
+    private val _restaurants = MutableStateFlow<List<Restaurant>>(emptyList())
+    override val restaurants: StateFlow<List<Restaurant>> = _restaurants.asStateFlow()
 
-    override fun getRestaurantById(id: String): Restaurant? {
-        return localDataSource.getRestaurantById(id)
-    }
+    private val registration: ListenerRegistration = firestore.collection(COLLECTION)
+        .addSnapshotListener { snapshot, error ->
+            if (error != null) return@addSnapshotListener
+            _restaurants.value = snapshot?.documents.orEmpty().mapNotNull { it.toRestaurant() }
+        }
 
-    override fun getCategories(): List<String> {
-        return listOf("الكل", "شاورما ومشويات", "برجر وسريع", "مأكولات شعبية", "بيتزا وإيطالي", "حلويات ومخابز", "أسماك وبحرية")
-    }
+    override fun getRestaurantById(id: String): Restaurant? =
+        _restaurants.value.firstOrNull { it.id == id }
+
+    override fun getCategories(): List<String> = listOf(
+        "الكل", "شاورما ومشويات", "برجر وسريع", "مأكولات شعبية", "بيتزا وإيطالي", "حلويات ومخابز", "أسماك وبحرية"
+    )
 
     override suspend fun toggleRestaurantOpenStatus(restaurantId: String, isOpen: Boolean) {
-        val existing = localDataSource.getRestaurantById(restaurantId) ?: return
-        localDataSource.updateRestaurant(existing.copy(isOpen = isOpen))
-
-        remoteDataSource?.let { remote ->
-            try { remote.toggleOpenStatus(restaurantId, isOpen) } catch (e: Exception) {}
-        }
+        updateDocument(restaurantId, mapOf("isOpen" to isOpen))
     }
 
     override suspend fun toggleMenuItemAvailability(restaurantId: String, itemId: String, isAvailable: Boolean) {
-        val existing = localDataSource.getRestaurantById(restaurantId) ?: return
-        val updatedMenu = existing.menu.map {
-            if (it.id == itemId) it.copy(isAvailable = isAvailable) else it
-        }
-        localDataSource.updateRestaurant(existing.copy(menu = updatedMenu))
-
-        remoteDataSource?.let { remote ->
-            try { remote.toggleMenuItemAvailability(restaurantId, itemId, isAvailable) } catch (e: Exception) {}
+        updateMenu(restaurantId) { menu ->
+            menu.map { if (it.id == itemId) it.copy(isAvailable = isAvailable) else it }
         }
     }
 
     override suspend fun addMenuItem(restaurantId: String, item: MenuItem) {
-        localDataSource.addMenuItem(restaurantId, item)
-
-        remoteDataSource?.let { remote ->
-            try { remote.addMenuItem(restaurantId, item.toDto()) } catch (e: Exception) {}
-        }
+        updateMenu(restaurantId) { menu -> menu.filterNot { it.id == item.id } + item }
     }
 
     override suspend fun updateMenuItem(restaurantId: String, item: MenuItem) {
-        localDataSource.updateMenuItem(restaurantId, item)
-
-        remoteDataSource?.let { remote ->
-            try { remote.updateMenuItem(restaurantId, item.id, item.toDto()) } catch (e: Exception) {}
+        updateMenu(restaurantId) { menu ->
+            menu.map { if (it.id == item.id) item else it }
         }
     }
 
     override suspend fun deleteMenuItem(restaurantId: String, itemId: String) {
-        localDataSource.deleteMenuItem(restaurantId, itemId)
-
-        remoteDataSource?.let { remote ->
-            try { remote.deleteMenuItem(restaurantId, itemId) } catch (e: Exception) {}
-        }
+        updateMenu(restaurantId) { menu -> menu.filterNot { it.id == itemId } }
     }
 
     override suspend fun updateRestaurantProfile(
@@ -77,14 +71,88 @@ class RestaurantRepositoryImpl(
         phone: String,
         openingHours: String
     ) {
-        val existing = localDataSource.getRestaurantById(restaurantId) ?: return
-        val updated = existing.copy(
-            nameAr = nameAr,
-            descriptionAr = descriptionAr,
-            addressAr = addressAr,
-            phone = phone,
-            openingHours = openingHours
+        updateDocument(
+            restaurantId,
+            mapOf(
+                "nameAr" to nameAr,
+                "descriptionAr" to descriptionAr,
+                "addressAr" to addressAr,
+                "phone" to phone,
+                "openingHours" to openingHours
+            )
         )
-        localDataSource.updateRestaurant(updated)
+    }
+
+    private suspend fun updateDocument(restaurantId: String, fields: Map<String, Any>) {
+        firestore.collection(COLLECTION).document(restaurantId)
+            .update(fields + mapOf("updatedAt" to FieldValue.serverTimestamp()))
+            .await()
+    }
+
+    private suspend fun updateMenu(restaurantId: String, transform: (List<MenuItem>) -> List<MenuItem>) {
+        val current = getRestaurantById(restaurantId)?.menu.orEmpty()
+        val updated = transform(current)
+        updateDocument(restaurantId, mapOf("menu" to updated.map { it.toMap() }))
+    }
+
+    private fun DocumentSnapshot.toRestaurant(): Restaurant? {
+        val nameAr = getString("nameAr") ?: return null
+        return Restaurant(
+            id = id,
+            nameAr = nameAr,
+            nameEn = getString("nameEn").orEmpty(),
+            categoryAr = getString("categoryAr").orEmpty(),
+            categoryEn = getString("categoryEn").orEmpty(),
+            rating = getDouble("rating") ?: 0.0,
+            reviewCount = (getLong("reviewCount") ?: 0L).toInt(),
+            deliveryTimeMin = (getLong("deliveryTimeMin") ?: 30L).toInt(),
+            minOrderEgp = getDouble("minOrderEgp") ?: 0.0,
+            deliveryFeeEgp = getDouble("deliveryFeeEgp") ?: 0.0,
+            isOpen = getBoolean("isOpen") ?: true,
+            addressAr = getString("addressAr").orEmpty(),
+            imageUrl = getString("imageUrl"),
+            phone = getString("phone").orEmpty(),
+            descriptionAr = getString("descriptionAr").orEmpty(),
+            openingHours = getString("openingHours").orEmpty(),
+            commissionRatePercent = getDouble("commissionRatePercent") ?: 12.0,
+            activeSubscriptionTier = getString("activeSubscriptionTier").orEmpty(),
+            monthlySubscriptionEgp = getDouble("monthlySubscriptionEgp") ?: 0.0,
+            subscriptionRenewalDate = getString("subscriptionRenewalDate").orEmpty(),
+            menu = menuItems()
+        )
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun DocumentSnapshot.menuItems(): List<MenuItem> =
+        (get("menu") as? List<*>)?.mapNotNull { entry ->
+            val map = entry as? Map<*, *> ?: return@mapNotNull null
+            val itemId = map["id"] as? String ?: return@mapNotNull null
+            MenuItem(
+                id = itemId,
+                nameAr = map["nameAr"] as? String ?: "",
+                nameEn = map["nameEn"] as? String ?: "",
+                descriptionAr = map["descriptionAr"] as? String ?: "",
+                price = (map["price"] as? Number)?.toDouble() ?: 0.0,
+                category = map["category"] as? String ?: "",
+                isAvailable = map["isAvailable"] as? Boolean ?: true,
+                preparationTimeMin = (map["preparationTimeMin"] as? Number)?.toInt() ?: 15,
+                imageUri = map["imageUri"] as? String
+            )
+        }.orEmpty()
+
+    private fun MenuItem.toMap(): Map<String, Any?> = mapOf(
+        "id" to id,
+        "nameAr" to nameAr,
+        "nameEn" to nameEn,
+        "descriptionAr" to descriptionAr,
+        "price" to price,
+        "category" to category,
+        "isAvailable" to isAvailable,
+        "preparationTimeMin" to preparationTimeMin,
+        "imageUri" to imageUri
+    )
+
+    private companion object {
+        const val COLLECTION = "restaurants"
     }
 }
