@@ -12,30 +12,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.ui.drova.DrovaColors
 import com.example.ui.drova.DrovaPhoto
-import com.example.ui.drova.DrovaPrimaryButton
-import com.example.ui.drova.DrovaSecondaryButton
+import com.example.ui.drova.DrovaRadius
 import com.example.ui.drova.DrovaSpace
 import com.example.ui.drova.DrovaText
 
-data class OnboardingPage(val title: String, val subtitle: String, val emoji: String)
+data class OnboardingPage(val title: String, val subtitle: String, val photo: Int)
 
-val DrovaOnboardingPages = listOf(
-    OnboardingPage("بقالة طازة كل يوم", "خضار وفاكهة بتوصل من السوق على بيتك في نفس اليوم", "\uD83E\uDD66"),
-    OnboardingPage("توصيل سريع", "أوردرك يوصلك في أقل من نص ساعة من أقرب فرع ليك", "\uD83D\uDEF5"),
-    OnboardingPage("توفير حقيقي", "عروض وخصومات على كل طلب.. وفلوسك تفضل في جيبك", "\uD83D\uDCB0")
-)
-
-/** 2 - Onboarding (three slides) */
+/** Onboarding from the board: photo, heading, subtitle, dots and the lemon pill. */
 @Composable
 fun DrovaOnboardingScreen(
     page: Int = 0,
@@ -43,38 +36,57 @@ fun DrovaOnboardingScreen(
     onNext: () -> Unit = {},
     onSkip: () -> Unit = {}
 ) {
-    val data = DrovaOnboardingPages[page.coerceIn(0, 2)]
-    Column(
-        modifier
-            .fillMaxSize()
-            .background(DrovaColors.Background)
-            .padding(horizontal = DrovaSpace.screen, vertical = DrovaSpace.xl)
-    ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Text("تخطي", style = DrovaText.small.copy(color = DrovaColors.Purple), modifier = Modifier.padding(DrovaSpace.sm))
+    val pages = listOf(
+        OnboardingPage("بقالة طازة\nعلى بابك", "اختار من آلاف الأصناف الطازة ووصلها في نفس اليوم.", R.drawable.photo_veg),
+        OnboardingPage("توصيل سريع\nفي ٢٠ دقيقة", "كباتننا بيوصلوا الطلب سخن وطازة لحد باب البيت.", R.drawable.photo_dish1),
+        OnboardingPage("وفّر أكتر\nمع كل طلب", "عروض وخصومات كل يوم على الأصناف اللي بتحبها.", R.drawable.photo_apples)
+    )
+    val data = pages[page.coerceIn(0, pages.lastIndex)]
+    Column(modifier.fillMaxSize().background(DrovaColors.Background)) {
+        Row(Modifier.fillMaxWidth().padding(DrovaSpace.lg), horizontalArrangement = Arrangement.End) {
+            Text("تخطي", style = DrovaText.bodyStrong.copy(color = DrovaColors.TextMuted))
         }
-        Spacer(Modifier.height(DrovaSpace.lg))
-        DrovaPhoto(modifier = Modifier.fillMaxWidth().height(300.dp), emoji = data.emoji)
-        Spacer(Modifier.height(DrovaSpace.xxl))
-        Text(data.title, style = DrovaText.title, textAlign = TextAlign.Start)
-        Spacer(Modifier.height(DrovaSpace.md))
-        Text(data.subtitle, style = DrovaText.body.copy(color = DrovaColors.TextMuted))
-        Spacer(Modifier.height(DrovaSpace.xxl))
-        Row(horizontalArrangement = Arrangement.spacedBy(DrovaSpace.sm)) {
-            repeat(3) { index ->
-                Box(
-                    Modifier
-                        .height(6.dp)
-                        .size(width = if (index == page) 26.dp else 8.dp, height = 6.dp)
-                        .clip(CircleShape)
-                        .background(if (index == page) DrovaColors.Purple else DrovaColors.Divider)
+        Box(Modifier.weight(1f).padding(horizontal = DrovaSpace.lg)) {
+            DrovaPhoto(
+                modifier = Modifier.fillMaxSize(),
+                photoRes = data.photo,
+                shape = RoundedCornerShape(DrovaRadius.xl)
+            )
+        }
+        Column(Modifier.padding(DrovaSpace.xl)) {
+            Text(data.title, style = DrovaText.title.copy(fontSize = 30.sp2()))
+            Spacer(Modifier.height(DrovaSpace.sm))
+            Text(data.subtitle, style = DrovaText.body.copy(color = DrovaColors.TextMuted))
+            Spacer(Modifier.height(DrovaSpace.lg))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                pages.indices.forEach { i ->
+                    Box(
+                        Modifier
+                            .padding(end = DrovaSpace.xs)
+                            .size(width = if (i == page) 22.dp else 8.dp, height = 8.dp)
+                            .background(
+                                if (i == page) DrovaColors.Purple else DrovaColors.Divider,
+                                CircleShape
+                            )
+                    )
+                }
+            }
+            Spacer(Modifier.height(DrovaSpace.lg))
+            Surface(
+                shape = RoundedCornerShape(DrovaRadius.pill),
+                color = DrovaColors.Lemon,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onNext
+            ) {
+                Text(
+                    "يلا بينا",
+                    style = DrovaText.button.copy(color = DrovaColors.Purple),
+                    modifier = Modifier.padding(vertical = DrovaSpace.md),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
         }
-        Spacer(Modifier.weight(1f))
-        DrovaPrimaryButton(if (page == 2) "يلا نبدأ" else "التالي", onClick = onNext)
-        Spacer(Modifier.height(DrovaSpace.md))
-        DrovaSecondaryButton("عندي حساب بالفعل", onClick = onSkip)
-        Spacer(Modifier.height(DrovaSpace.sm))
     }
 }
+
+private fun Int.sp2() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)

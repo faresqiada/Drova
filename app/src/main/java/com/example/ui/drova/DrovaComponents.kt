@@ -1,6 +1,7 @@
 package com.example.ui.drova
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +42,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -188,26 +191,27 @@ fun DrovaCard(
     )
 }
 
-/**
- * PLACEHOLDER IMAGE - not part of the design.
- * The project has no food photography yet, so every image slot renders a tinted
- * plate with an emoji. Swap the body of this composable for AsyncImage when real
- * pictures land; no screen has to change.
- */
+/** Real bundled photograph. Photos are local CC0 files under res/drawable-nodpi. */
 @Composable
 fun DrovaPhoto(
     modifier: Modifier = Modifier,
-    emoji: String = "\uD83C\uDF4E",
-    shape: Shape = RoundedCornerShape(DrovaRadius.lg)
+    photoRes: Int = 0,
+    shape: Shape = RoundedCornerShape(DrovaRadius.lg),
+    contentDescription: String? = null
 ) {
-    BoxWithConstraints(
-        modifier = modifier
-            .clip(shape)
-            .background(Brush.linearGradient(listOf(DrovaColors.LemonSoft, DrovaColors.OliveSoft))),
-        contentAlignment = Alignment.Center
-    ) {
-        val side = minOf(maxWidth, maxHeight)
-        Text(emoji, fontSize = (side.value * 0.62f).sp, textAlign = TextAlign.Center)
+    if (photoRes != 0) {
+        Image(
+            painter = painterResource(id = photoRes),
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.clip(shape)
+        )
+    } else {
+        Box(
+            modifier = modifier
+                .clip(shape)
+                .background(DrovaColors.SurfaceAlt)
+        )
     }
 }
 

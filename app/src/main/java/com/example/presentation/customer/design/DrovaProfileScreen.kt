@@ -1,6 +1,7 @@
 package com.example.presentation.customer.design
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,109 +15,91 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.example.ui.drova.DrovaBottomBar
-import com.example.ui.drova.DrovaCard
 import com.example.ui.drova.DrovaColors
-import com.example.ui.drova.DrovaDivider
+import com.example.ui.drova.DrovaRadius
 import com.example.ui.drova.DrovaSpace
 import com.example.ui.drova.DrovaText
 
-/** 12 - Profile */
+/** Profile from the board: avatar, name, edit pill, then the settings rows. */
 @Composable
 fun DrovaProfileScreen(modifier: Modifier = Modifier) {
     val rows = listOf(
+        Icons.Filled.Person to "بياناتي الشخصية",
         Icons.Filled.Receipt to "طلباتي",
-        Icons.Filled.Home to "عناويني",
         Icons.Filled.FavoriteBorder to "المفضلة",
         Icons.Filled.CreditCard to "طرق الدفع",
+        Icons.Filled.Home to "عناويني",
         Icons.Filled.HelpOutline to "المساعدة والدعم",
         Icons.Filled.Settings to "الإعدادات"
     )
-    Box(modifier.fillMaxSize().background(DrovaColors.Background)) {
+    Column(modifier.fillMaxSize().background(DrovaColors.Background)) {
         Column(
             Modifier
-                .fillMaxSize()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = DrovaSpace.screen)
-                .padding(top = DrovaSpace.xl, bottom = 112.dp)
+                .padding(top = DrovaSpace.xxl)
         ) {
-            Text("حسابي", style = DrovaText.h5)
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier.size(84.dp).background(DrovaColors.Lemon, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("ف", style = DrovaText.title.copy(color = DrovaColors.Purple))
+                }
+                Spacer(Modifier.height(DrovaSpace.sm))
+                Text("فارس فارس", style = DrovaText.h6)
+                Text("+٢٠١٠٠٢٤٢٩٧٨٧", style = DrovaText.caption)
+                Spacer(Modifier.height(DrovaSpace.md))
+                Surface(
+                    shape = RoundedCornerShape(DrovaRadius.pill),
+                    color = DrovaColors.White,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, DrovaColors.Divider),
+                    modifier = Modifier.width(160.dp)
+                ) {
+                    Text(
+                        "تعديل البيانات",
+                        style = DrovaText.bodyStrong.copy(color = DrovaColors.Purple),
+                        modifier = Modifier.padding(vertical = DrovaSpace.sm),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
+            }
+            Spacer(Modifier.height(DrovaSpace.xl))
+            rows.forEach { (icon, label) ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = DrovaSpace.sm)
+                        .background(DrovaColors.White, RoundedCornerShape(DrovaRadius.lg))
+                        .padding(DrovaSpace.md),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(icon, contentDescription = null, tint = DrovaColors.Purple, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(DrovaSpace.md))
+                    Text(label, style = DrovaText.body, modifier = Modifier.weight(1f))
+                }
+            }
             Spacer(Modifier.height(DrovaSpace.lg))
-            DrovaCard(modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(DrovaSpace.md), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(DrovaColors.Purple),
-                        contentAlignment = Alignment.Center
-                    ) { Text("ف", style = DrovaText.h5.copy(color = DrovaColors.Lemon)) }
-                    Spacer(Modifier.width(DrovaSpace.md))
-                    Column(Modifier.weight(1f)) {
-                        Text("فارس فارس", style = DrovaText.bodyStrong)
-                        Text("\u2066+20 100 242 9787\u2069", style = DrovaText.caption)
-                    }
-                    Text("تعديل", style = DrovaText.small.copy(color = DrovaColors.Purple))
-                }
-            }
-            Spacer(Modifier.height(DrovaSpace.md))
-            DrovaCard(modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    rows.forEachIndexed { index, row ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = DrovaSpace.md, vertical = DrovaSpace.md),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(row.first as ImageVector, contentDescription = null, tint = DrovaColors.Purple, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(DrovaSpace.md))
-                            Text(row.second as String, style = DrovaText.body, modifier = Modifier.weight(1f))
-                            Text("‹", style = DrovaText.body.copy(color = DrovaColors.TextMuted))
-                        }
-                        if (index != rows.lastIndex) DrovaDivider(Modifier.padding(horizontal = DrovaSpace.md))
-                    }
-                }
-            }
-            Spacer(Modifier.height(DrovaSpace.md))
-            DrovaCard(modifier = Modifier.fillMaxWidth(), color = DrovaColors.SurfaceAlt) {
-                Row(Modifier.padding(DrovaSpace.md), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Logout, contentDescription = null, tint = DrovaColors.Danger, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(DrovaSpace.md))
-                    Text("تسجيل خروج", style = DrovaText.bodyStrong.copy(color = DrovaColors.Danger))
-                }
-            }
         }
-        DrovaBottomBar(
-            items = listOf(
-                Icons.Filled.Home to "الرئيسية",
-                Icons.Filled.Search to "دور",
-                Icons.Filled.Receipt to "طلباتي",
-                Icons.Filled.Person to "حسابي"
-            ),
-            selectedIndex = 3,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = DrovaSpace.screen, vertical = DrovaSpace.lg)
-        )
+        DrovaCustomerBottomBar(selected = 4)
     }
 }

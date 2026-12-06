@@ -16,75 +16,91 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.ui.drova.DrovaBottomBar
+import com.example.R
 import com.example.ui.drova.DrovaCard
 import com.example.ui.drova.DrovaColors
+import com.example.ui.drova.DrovaPhoto
 import com.example.ui.drova.DrovaRadius
 import com.example.ui.drova.DrovaSearchField
 import com.example.ui.drova.DrovaSpace
 import com.example.ui.drova.DrovaText
 import com.example.ui.drova.DrovaTopBar
 
-/** 5 - Categories */
+/** Categories screen from the board: search, one featured banner, then the category list. */
 @Composable
 fun DrovaCategoriesScreen(modifier: Modifier = Modifier, onBack: () -> Unit = {}) {
-    Box(modifier.fillMaxSize().background(DrovaColors.Background)) {
+    Column(modifier.fillMaxSize().background(DrovaColors.Background)) {
         Column(
             Modifier
-                .fillMaxSize()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = DrovaSpace.screen)
-                .padding(top = DrovaSpace.lg, bottom = 112.dp)
+                .padding(top = DrovaSpace.lg)
         ) {
             DrovaTopBar(title = "الأقسام", onBack = onBack)
             Spacer(Modifier.height(DrovaSpace.md))
-            DrovaSearchField("")
+            DrovaSearchField(value = "", placeholder = "دور على قسم أو صنف")
             Spacer(Modifier.height(DrovaSpace.lg))
-            DrovaSample.categories.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(DrovaSpace.md), modifier = Modifier.fillMaxWidth()) {
-                    row.forEach { category ->
-                        DrovaCard(modifier = Modifier.weight(1f)) {
-                            Column(Modifier.padding(DrovaSpace.md)) {
-                                Box(
-                                    Modifier
-                                        .size(52.dp)
-                                        .clip(RoundedCornerShape(DrovaRadius.md))
-                                        .background(DrovaColors.LemonSoft),
-                                    contentAlignment = Alignment.Center
-                                ) { Text(category.emoji, fontSize = 24.sp) }
-                                Spacer(Modifier.height(DrovaSpace.sm))
-                                Text(category.name, style = DrovaText.bodyStrong)
-                                Text(category.count, style = DrovaText.caption)
-                            }
+            DrovaCard(modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(DrovaSpace.md), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("خصم ٢٥٪", style = DrovaText.h6)
+                        Text("على أول طلب من قسم الخضار", style = DrovaText.small)
+                        Spacer(Modifier.height(DrovaSpace.sm))
+                        Surface(shape = RoundedCornerShape(DrovaRadius.pill), color = DrovaColors.Lemon) {
+                            Text(
+                                "اطلب دلوقتي",
+                                style = DrovaText.caption.copy(color = DrovaColors.Purple),
+                                modifier = Modifier.padding(horizontal = DrovaSpace.md, vertical = DrovaSpace.xs)
+                            )
                         }
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.width(DrovaSpace.md))
+                    DrovaPhoto(
+                        modifier = Modifier.size(84.dp),
+                        photoRes = R.drawable.photo_veg,
+                        shape = RoundedCornerShape(DrovaRadius.lg)
+                    )
                 }
-                Spacer(Modifier.height(DrovaSpace.md))
             }
+            Spacer(Modifier.height(DrovaSpace.lg))
+            DrovaSample.categories.forEach { category ->
+                DrovaCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.padding(DrovaSpace.sm),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        DrovaPhoto(
+                            modifier = Modifier.size(56.dp),
+                            photoRes = category.photo,
+                            shape = RoundedCornerShape(DrovaRadius.md)
+                        )
+                        Spacer(Modifier.width(DrovaSpace.md))
+                        Column(Modifier.weight(1f)) {
+                            Text(category.name, style = DrovaText.bodyStrong)
+                            Text(category.count, style = DrovaText.small)
+                        }
+                        Icon(
+                            Icons.Filled.KeyboardArrowLeft,
+                            contentDescription = null,
+                            tint = DrovaColors.TextMuted,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(DrovaSpace.sm))
+            }
+            Spacer(Modifier.height(DrovaSpace.lg))
         }
-        DrovaBottomBar(
-            items = listOf(
-                Icons.Filled.Home to "الرئيسية",
-                Icons.Filled.Search to "دور",
-                Icons.Filled.Receipt to "طلباتي",
-                Icons.Filled.Person to "حسابي"
-            ),
-            selectedIndex = 1,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = DrovaSpace.screen, vertical = DrovaSpace.lg)
-        )
+        DrovaCustomerBottomBar(selected = 1)
     }
 }

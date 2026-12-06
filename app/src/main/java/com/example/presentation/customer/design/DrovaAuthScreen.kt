@@ -1,7 +1,7 @@
 package com.example.presentation.customer.design
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,30 +13,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.ui.drova.DrovaColors
-import com.example.ui.drova.DrovaDivider
-import com.example.ui.drova.DrovaPrimaryButton
-import com.example.ui.drova.DrovaSecondaryButton
+import com.example.ui.drova.DrovaRadius
 import com.example.ui.drova.DrovaSpace
 import com.example.ui.drova.DrovaText
 import com.example.ui.drova.DrovaTextField
-import com.example.ui.drova.PoppinsFamily
 
-/** 3 - Login / Registration */
+/** Login from the board: logo, tagline, email and password, dark pill, Google pill. */
 @Composable
 fun DrovaAuthScreen(
     register: Boolean = false,
@@ -51,65 +43,65 @@ fun DrovaAuthScreen(
             .fillMaxSize()
             .background(DrovaColors.Background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = DrovaSpace.screen, vertical = DrovaSpace.xxl)
+            .padding(horizontal = DrovaSpace.xl)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Spacer(Modifier.height(56.dp))
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(DrovaColors.Lemon),
+                Modifier.size(56.dp).background(DrovaColors.Lemon, CircleShape),
                 contentAlignment = Alignment.Center
-            ) { Text("D", style = DrovaText.h6.copy(fontFamily = PoppinsFamily, color = DrovaColors.Purple)) }
-            Spacer(Modifier.size(DrovaSpace.md))
-            Text("DROVA", style = DrovaText.h6.copy(fontFamily = PoppinsFamily, fontSize = 22.sp, color = DrovaColors.Purple))
+            ) {
+                Text("D", style = DrovaText.h5.copy(color = DrovaColors.Purple))
+            }
+            Spacer(Modifier.height(DrovaSpace.sm))
+            Text("DROVA", style = DrovaText.h5.copy(fontSize = 24.sp2()))
+            Text("طلباتك على بابك", style = DrovaText.caption)
         }
         Spacer(Modifier.height(DrovaSpace.xxl))
-        Text(if (register) "اعمل حساب جديد" else "أهلا بيك تاني", style = DrovaText.title)
-        Spacer(Modifier.height(DrovaSpace.xs))
-        Text(
-            if (register) "دقيقة واحدة وتقدر تطلب من أي مطعم" else "ادخل رقمك وكلمة السر وكمل طلبك",
-            style = DrovaText.body.copy(color = DrovaColors.TextMuted)
-        )
-        Spacer(Modifier.height(DrovaSpace.xxl))
-        if (register) {
-            DrovaTextField("", label = "الاسم", placeholder = "اسمك الكامل")
-            Spacer(Modifier.height(DrovaSpace.lg))
-        }
-        DrovaTextField(
-            phone,
-            label = "رقم الموبايل",
-            placeholder = "01xxxxxxxxx",
-            leadingIcon = Icons.Filled.Phone,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
-        )
-        Spacer(Modifier.height(DrovaSpace.lg))
-        DrovaTextField(
-            password,
-            label = "كلمة السر",
-            placeholder = "••••••••",
-            leadingIcon = Icons.Filled.Lock
-        )
+        DrovaTextField(value = phone, label = "الإيميل أو الموبايل", modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(DrovaSpace.md))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Text("نسيت كلمة السر؟", style = DrovaText.small.copy(color = DrovaColors.Purple))
-        }
-        Spacer(Modifier.height(DrovaSpace.xl))
-        DrovaPrimaryButton(if (register) "إنشاء الحساب" else "دخول", onClick = onSubmit)
-        Spacer(Modifier.height(DrovaSpace.lg))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { DrovaDivider() }
-            Text("  أو  ", style = DrovaText.caption)
-            Box(Modifier.weight(1f)) { DrovaDivider() }
+        DrovaTextField(value = password, label = "كلمة السر", modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(DrovaSpace.sm))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
+            Text("نسيت كلمة السر؟", style = DrovaText.caption)
         }
         Spacer(Modifier.height(DrovaSpace.lg))
-        DrovaSecondaryButton(if (register) "عندي حساب.. دخول" else "حساب جديد", onClick = onSwitchMode)
+        Surface(
+            shape = RoundedCornerShape(DrovaRadius.pill),
+            color = DrovaColors.Purple,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onSubmit
+        ) {
+            Text(
+                if (register) "سجل حساب" else "دخول",
+                style = DrovaText.button.copy(color = DrovaColors.White),
+                modifier = Modifier.padding(vertical = DrovaSpace.md),
+                textAlign = TextAlign.Center
+            )
+        }
+        Spacer(Modifier.height(DrovaSpace.md))
+        Surface(
+            shape = RoundedCornerShape(DrovaRadius.pill),
+            color = DrovaColors.White,
+            border = BorderStroke(1.dp, DrovaColors.Divider),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                "كمّل بحساب جوجل",
+                style = DrovaText.button.copy(color = DrovaColors.Ink),
+                modifier = Modifier.padding(vertical = DrovaSpace.md),
+                textAlign = TextAlign.Center
+            )
+        }
         Spacer(Modifier.height(DrovaSpace.xl))
         Text(
-            "بالمتابعة أنت موافق على الشروط وسياسة الخصوصية",
-            style = DrovaText.caption,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            if (register) "عندك حساب؟ سجل دخول" else "معندكش حساب؟ سجل حساب جديد",
+            style = DrovaText.caption.copy(color = DrovaColors.Purple),
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
         )
+        Spacer(Modifier.height(DrovaSpace.xxl))
     }
 }
+
+private fun Int.sp2() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)
