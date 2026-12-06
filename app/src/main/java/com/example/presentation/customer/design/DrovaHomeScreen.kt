@@ -248,7 +248,7 @@ fun DrovaHomeScreen(modifier: Modifier = Modifier) {
                 Spacer(Modifier.width(DrovaSpace.sm))
                 Surface(shape = RoundedCornerShape(100.dp), color = DrovaColors.White) {
                     Text(
-                        "\u2066٠٢ : ٤٢ : ٣٠\u2069",
+                        "\u206602 : 42 : 30\u2069",
                         style = DrovaText.caption.copy(
                             fontFamily = PoppinsFamily,
                             fontSize = 10.sp,

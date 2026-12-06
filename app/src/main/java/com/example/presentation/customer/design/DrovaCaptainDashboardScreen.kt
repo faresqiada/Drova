@@ -203,6 +203,49 @@ fun DrovaCaptainDashboardScreen(
                     DrovaPrimaryButton("اقبل الطلب", icon = Icons.Filled.Wallet)
                 }
             }
+            Spacer(Modifier.height(DrovaSpace.lg))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("آخر الرحلات", style = DrovaText.h6.copy(fontSize = 16.sp), modifier = Modifier.weight(1f))
+                Text("شوف الكل", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Primary))
+            }
+            Spacer(Modifier.height(DrovaSpace.md))
+            listOf(
+                Triple("مطعم الشرقاوي", "٤.٢ كم · ١٢ دقيقة", "٣٥ ج.م"),
+                Triple("كافيه الرصيف", "٢.٨ كم · ٩ دقايق", "٢٨ ج.م")
+            ).forEach { trip ->
+                DrovaCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.padding(DrovaSpace.md),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(DrovaColors.PrimarySoft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Filled.DirectionsBike,
+                                contentDescription = null,
+                                tint = DrovaColors.PrimaryDark,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(DrovaSpace.md))
+                        Column(Modifier.weight(1f)) {
+                            Text(trip.first, style = DrovaText.bodyStrong.copy(fontSize = 13.sp), maxLines = 1)
+                            Text(trip.second, style = DrovaText.caption.copy(fontSize = 10.sp), maxLines = 1)
+                        }
+                        Text(
+                            trip.third,
+                            style = DrovaText.price.copy(fontFamily = PoppinsFamily, fontSize = 13.sp, color = DrovaColors.PrimaryDark)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(DrovaSpace.sm))
+            }
         }
         DrovaBottomBar(
             items = listOf(
