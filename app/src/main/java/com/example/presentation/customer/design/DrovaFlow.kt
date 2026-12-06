@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -131,7 +132,7 @@ fun FlowBell(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                androidx.compose.material.icons.Icons.Filled.NotificationsNone,
+                Icons.Filled.NotificationsNone,
                 contentDescription = "الإشعارات",
                 tint = DrovaColors.Ink,
                 modifier = Modifier.size(20.dp)
