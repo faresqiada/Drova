@@ -3,12 +3,12 @@ package com.example.data.seed
 import com.example.domain.model.MenuItem
 import com.example.domain.model.Restaurant
 
-/** CNMN factory menu, copied from the owner's two menu photos. Names are kept exactly as printed. Source of truth for tools/seed/cnmn-factory.json. */
+/** Cnmn factory menu, copied from the owner's two menu photos. Names are kept exactly as printed. Source of truth for tools/seed/cnmn-factory.json. */
 object CnmnFactorySeed {
     val restaurant = Restaurant(
         id = "cnmn-factory",
-        nameAr = "CNMN factory",
-        nameEn = "CNMN factory",
+        nameAr = "Cnmn factory",
+        nameEn = "Cnmn factory",
         categoryAr = "",
         categoryEn = "Bakery & Desserts",
         rating = 0.0,
