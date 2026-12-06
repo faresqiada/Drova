@@ -1,0 +1,1071 @@
+{
+  "nameAr": "CNMN factory",
+  "nameEn": "CNMN factory",
+  "addressAr": "Hadayek - Mall - 6th of October - El Sheikh Zayed",
+  "phone": "01287966669",
+  "categoryEn": "Bakery & Desserts",
+  "categoryAr": "",
+  "isOpen": true,
+  "menu": [
+    {
+      "id": "cnmn_001",
+      "nameEn": "Classic Roll 4 PCS",
+      "nameAr": "Classic Roll 4 PCS",
+      "descriptionAr": "",
+      "price": 420.0,
+      "category": "CNMN BOX TO GO 4 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_002",
+      "nameEn": "Caramel Nuts Roll 4 PCS",
+      "nameAr": "Caramel Nuts Roll 4 PCS",
+      "descriptionAr": "",
+      "price": 520.0,
+      "category": "CNMN BOX TO GO 4 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_003",
+      "nameEn": "Caramel Pecan Roll 4 PCS",
+      "nameAr": "Caramel Pecan Roll 4 PCS",
+      "descriptionAr": "",
+      "price": 620.0,
+      "category": "CNMN BOX TO GO 4 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_004",
+      "nameEn": "Chocolate Roll 4 PCS",
+      "nameAr": "Chocolate Roll 4 PCS",
+      "descriptionAr": "",
+      "price": 460.0,
+      "category": "CNMN BOX TO GO 4 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_005",
+      "nameEn": "Cnmn chocolate",
+      "nameAr": "Cnmn chocolate",
+      "descriptionAr": "",
+      "price": 460.0,
+      "category": "CNMN BOX TO GO 4 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_006",
+      "nameEn": "Mix Caramel Nuts Roll 4 PCS",
+      "nameAr": "Mix Caramel Nuts Roll 4 PCS",
+      "descriptionAr": "",
+      "price": 480.0,
+      "category": "CNMN BOX TO GO 4 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_007",
+      "nameEn": "Mix Caramel Pecan Roll 4 PCS",
+      "nameAr": "Mix Caramel Pecan Roll 4 PCS",
+      "descriptionAr": "",
+      "price": 540.0,
+      "category": "CNMN BOX TO GO 4 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_008",
+      "nameEn": "Mix Chocolate Roll 4 PCS",
+      "nameAr": "Mix Chocolate Roll 4 PCS",
+      "descriptionAr": "",
+      "price": 440.0,
+      "category": "CNMN BOX TO GO 4 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_009",
+      "nameEn": "Mini Classic roll 9 PCS",
+      "nameAr": "Mini Classic roll 9 PCS",
+      "descriptionAr": "",
+      "price": 500.0,
+      "category": "CNMN BOX TO GO 9 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_010",
+      "nameEn": "Mini Chocolate Roll 9 PCS",
+      "nameAr": "Mini Chocolate Roll 9 PCS",
+      "descriptionAr": "",
+      "price": 550.0,
+      "category": "CNMN BOX TO GO 9 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_011",
+      "nameEn": "Mini Caramel Nuts roll 9 PCS",
+      "nameAr": "Mini Caramel Nuts roll 9 PCS",
+      "descriptionAr": "",
+      "price": 650.0,
+      "category": "CNMN BOX TO GO 9 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_012",
+      "nameEn": "Mini Pecan roll 9 PCS",
+      "nameAr": "Mini Pecan roll 9 PCS",
+      "descriptionAr": "",
+      "price": 750.0,
+      "category": "CNMN BOX TO GO 9 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_013",
+      "nameEn": "Mini mix nuts 9 PCS",
+      "nameAr": "Mini mix nuts 9 PCS",
+      "descriptionAr": "",
+      "price": 600.0,
+      "category": "CNMN BOX TO GO 9 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_014",
+      "nameEn": "Mini Mix Pecan roll",
+      "nameAr": "Mini Mix Pecan roll",
+      "descriptionAr": "",
+      "price": 700.0,
+      "category": "CNMN BOX TO GO 9 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_015",
+      "nameEn": "Classic Bites 20 PCS",
+      "nameAr": "Classic Bites 20 PCS",
+      "descriptionAr": "",
+      "price": 300.0,
+      "category": "CNMN BOX TO GO 20 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_016",
+      "nameEn": "Chocolate Bites 20 PCS",
+      "nameAr": "Chocolate Bites 20 PCS",
+      "descriptionAr": "",
+      "price": 350.0,
+      "category": "CNMN BOX TO GO 20 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_017",
+      "nameEn": "Caramel Nuts Bites 20 PCS",
+      "nameAr": "Caramel Nuts Bites 20 PCS",
+      "descriptionAr": "",
+      "price": 375.0,
+      "category": "CNMN BOX TO GO 20 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_018",
+      "nameEn": "Caramel Pecan Bites 20 PCS",
+      "nameAr": "Caramel Pecan Bites 20 PCS",
+      "descriptionAr": "",
+      "price": 430.0,
+      "category": "CNMN BOX TO GO 20 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_019",
+      "nameEn": "Mix Bites 20 PCS",
+      "nameAr": "Mix Bites 20 PCS",
+      "descriptionAr": "",
+      "price": 375.0,
+      "category": "CNMN BOX TO GO 20 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_020",
+      "nameEn": "Mix Pecan Bites 20 PCS",
+      "nameAr": "Mix Pecan Bites 20 PCS",
+      "descriptionAr": "",
+      "price": 400.0,
+      "category": "CNMN BOX TO GO 20 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_021",
+      "nameEn": "Classic cheese cake",
+      "nameAr": "Classic cheese cake",
+      "descriptionAr": "",
+      "price": 100.0,
+      "category": "CHEESE CAKE",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_022",
+      "nameEn": "Lotus cheese cake",
+      "nameAr": "Lotus cheese cake",
+      "descriptionAr": "",
+      "price": 120.0,
+      "category": "CHEESE CAKE",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_023",
+      "nameEn": "Pistachio cheese cake",
+      "nameAr": "Pistachio cheese cake",
+      "descriptionAr": "",
+      "price": 120.0,
+      "category": "CHEESE CAKE",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_024",
+      "nameEn": "Mix berries cheese cake",
+      "nameAr": "Mix berries cheese cake",
+      "descriptionAr": "",
+      "price": 120.0,
+      "category": "CHEESE CAKE",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_025",
+      "nameEn": "Carmel cheese cake",
+      "nameAr": "Carmel cheese cake",
+      "descriptionAr": "",
+      "price": 120.0,
+      "category": "CHEESE CAKE",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_026",
+      "nameEn": "Classic roll",
+      "nameAr": "Classic roll",
+      "descriptionAr": "",
+      "price": 110.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_027",
+      "nameEn": "Chocolate roll - Cinnamon roll",
+      "nameAr": "Chocolate roll - Cinnamon roll",
+      "descriptionAr": "",
+      "price": 120.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_028",
+      "nameEn": "CNMN Caramel",
+      "nameAr": "CNMN Caramel",
+      "descriptionAr": "",
+      "price": 120.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_029",
+      "nameEn": "Chocolate hazelnut roll",
+      "nameAr": "Chocolate hazelnut roll",
+      "descriptionAr": "",
+      "price": 130.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_030",
+      "nameEn": "Chocolate nuts roll",
+      "nameAr": "Chocolate nuts roll",
+      "descriptionAr": "",
+      "price": 135.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_031",
+      "nameEn": "Caramel nuts roll",
+      "nameAr": "Caramel nuts roll",
+      "descriptionAr": "",
+      "price": 135.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_032",
+      "nameEn": "Pecan caramel - Chocolat Pecan roll",
+      "nameAr": "Pecan caramel - Chocolat Pecan roll",
+      "descriptionAr": "",
+      "price": 160.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_033",
+      "nameEn": "Oreo or Lotus roll",
+      "nameAr": "Oreo or Lotus roll",
+      "descriptionAr": "",
+      "price": 130.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_034",
+      "nameEn": "Strawberry roll",
+      "nameAr": "Strawberry roll",
+      "descriptionAr": "",
+      "price": 130.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_035",
+      "nameEn": "Blueberry roll",
+      "nameAr": "Blueberry roll",
+      "descriptionAr": "",
+      "price": 130.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_036",
+      "nameEn": "Pistachio roll",
+      "nameAr": "Pistachio roll",
+      "descriptionAr": "",
+      "price": 160.0,
+      "category": "CLASSIC FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_037",
+      "nameEn": "Mini Classic roll",
+      "nameAr": "Mini Classic roll",
+      "descriptionAr": "",
+      "price": 65.0,
+      "category": "MINI FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_038",
+      "nameEn": "Mini OREO roll - Mini Lotus roll",
+      "nameAr": "Mini OREO roll - Mini Lotus roll",
+      "descriptionAr": "",
+      "price": 75.0,
+      "category": "MINI FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_039",
+      "nameEn": "Mini Chocolate roll",
+      "nameAr": "Mini Chocolate roll",
+      "descriptionAr": "",
+      "price": 70.0,
+      "category": "MINI FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_040",
+      "nameEn": "Mini Caramel & Nuts roll",
+      "nameAr": "Mini Caramel & Nuts roll",
+      "descriptionAr": "",
+      "price": 90.0,
+      "category": "MINI FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_041",
+      "nameEn": "Mini Pecan Caramel roll",
+      "nameAr": "Mini Pecan Caramel roll",
+      "descriptionAr": "",
+      "price": 100.0,
+      "category": "MINI FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_042",
+      "nameEn": "Mini Strawberry Or Blueberry roll",
+      "nameAr": "Mini Strawberry Or Blueberry roll",
+      "descriptionAr": "",
+      "price": 85.0,
+      "category": "MINI FROM THE OVEN",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_043",
+      "nameEn": "Classic 5 Bites",
+      "nameAr": "Classic 5 Bites",
+      "descriptionAr": "",
+      "price": 80.0,
+      "category": "BITES ROLL 5 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_044",
+      "nameEn": "Carmel & Nuts Bites",
+      "nameAr": "Carmel & Nuts Bites",
+      "descriptionAr": "",
+      "price": 100.0,
+      "category": "BITES ROLL 5 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_045",
+      "nameEn": "Carmel & Pecans Bites",
+      "nameAr": "Carmel & Pecans Bites",
+      "descriptionAr": "",
+      "price": 110.0,
+      "category": "BITES ROLL 5 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_046",
+      "nameEn": "Chocos Bites",
+      "nameAr": "Chocos Bites",
+      "descriptionAr": "",
+      "price": 95.0,
+      "category": "BITES ROLL 5 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_047",
+      "nameEn": "Mix Pecans Bites",
+      "nameAr": "Mix Pecans Bites",
+      "descriptionAr": "",
+      "price": 110.0,
+      "category": "BITES ROLL 5 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_048",
+      "nameEn": "Mix Nuts Bites",
+      "nameAr": "Mix Nuts Bites",
+      "descriptionAr": "",
+      "price": 100.0,
+      "category": "BITES ROLL 5 PCS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_049",
+      "nameEn": "TIRAMISU",
+      "nameAr": "TIRAMISU",
+      "descriptionAr": "",
+      "price": 125.0,
+      "category": "TIRAMISU & CUP",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_050",
+      "nameEn": "TIRAMISU Pistachio",
+      "nameAr": "TIRAMISU Pistachio",
+      "descriptionAr": "",
+      "price": 140.0,
+      "category": "TIRAMISU & CUP",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_051",
+      "nameEn": "TIRAMISU Lotus",
+      "nameAr": "TIRAMISU Lotus",
+      "descriptionAr": "",
+      "price": 140.0,
+      "category": "TIRAMISU & CUP",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_052",
+      "nameEn": "cnmn cup classic",
+      "nameAr": "cnmn cup classic",
+      "descriptionAr": "",
+      "price": 70.0,
+      "category": "TIRAMISU & CUP",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_053",
+      "nameEn": "cnmn cup chocolate",
+      "nameAr": "cnmn cup chocolate",
+      "descriptionAr": "",
+      "price": 75.0,
+      "category": "TIRAMISU & CUP",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_054",
+      "nameEn": "cnmn cup caramel",
+      "nameAr": "cnmn cup caramel",
+      "descriptionAr": "",
+      "price": 75.0,
+      "category": "TIRAMISU & CUP",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_055",
+      "nameEn": "Extra Pecan",
+      "nameAr": "Extra Pecan",
+      "descriptionAr": "",
+      "price": 60.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_056",
+      "nameEn": "Extra Nuts",
+      "nameAr": "Extra Nuts",
+      "descriptionAr": "",
+      "price": 50.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_057",
+      "nameEn": "Extra Frosting",
+      "nameAr": "Extra Frosting",
+      "descriptionAr": "",
+      "price": 35.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_058",
+      "nameEn": "Extra Sauce Chocolate",
+      "nameAr": "Extra Sauce Chocolate",
+      "descriptionAr": "",
+      "price": 40.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_059",
+      "nameEn": "Extra Topping Caramel",
+      "nameAr": "Extra Topping Caramel",
+      "descriptionAr": "",
+      "price": 40.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_060",
+      "nameEn": "Extra Caramel Frosting",
+      "nameAr": "Extra Caramel Frosting",
+      "descriptionAr": "",
+      "price": 40.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_061",
+      "nameEn": "Extra Strawberry",
+      "nameAr": "Extra Strawberry",
+      "descriptionAr": "",
+      "price": 40.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_062",
+      "nameEn": "Extra Blueberry",
+      "nameAr": "Extra Blueberry",
+      "descriptionAr": "",
+      "price": 40.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_063",
+      "nameEn": "Extra Pistachio",
+      "nameAr": "Extra Pistachio",
+      "descriptionAr": "",
+      "price": 60.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_064",
+      "nameEn": "Extra Lotus & Extra Oreo",
+      "nameAr": "Extra Lotus & Extra Oreo",
+      "descriptionAr": "",
+      "price": 45.0,
+      "category": "EXTRA",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_065",
+      "nameEn": "water",
+      "nameAr": "water",
+      "descriptionAr": "",
+      "price": 15.0,
+      "category": "SOFT DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_066",
+      "nameEn": "soft drinks",
+      "nameAr": "soft drinks",
+      "descriptionAr": "",
+      "price": 35.0,
+      "category": "SOFT DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_067",
+      "nameEn": "Espresso (S)",
+      "nameAr": "Espresso (S)",
+      "descriptionAr": "",
+      "price": 65.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_068",
+      "nameEn": "Espresso (M)",
+      "nameAr": "Espresso (M)",
+      "descriptionAr": "",
+      "price": 70.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_069",
+      "nameEn": "Cappuccino (S)",
+      "nameAr": "Cappuccino (S)",
+      "descriptionAr": "",
+      "price": 80.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_070",
+      "nameEn": "Cappuccino (M)",
+      "nameAr": "Cappuccino (M)",
+      "descriptionAr": "",
+      "price": 90.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_071",
+      "nameEn": "Latte (S)",
+      "nameAr": "Latte (S)",
+      "descriptionAr": "",
+      "price": 80.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_072",
+      "nameEn": "Latte (M)",
+      "nameAr": "Latte (M)",
+      "descriptionAr": "",
+      "price": 90.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_073",
+      "nameEn": "Mocha (S)",
+      "nameAr": "Mocha (S)",
+      "descriptionAr": "",
+      "price": 85.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_074",
+      "nameEn": "Mocha (M)",
+      "nameAr": "Mocha (M)",
+      "descriptionAr": "",
+      "price": 95.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_075",
+      "nameEn": "Americano (S)",
+      "nameAr": "Americano (S)",
+      "descriptionAr": "",
+      "price": 70.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_076",
+      "nameEn": "Americano (M)",
+      "nameAr": "Americano (M)",
+      "descriptionAr": "",
+      "price": 75.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_077",
+      "nameEn": "Hot Chocolate (S)",
+      "nameAr": "Hot Chocolate (S)",
+      "descriptionAr": "",
+      "price": 80.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_078",
+      "nameEn": "Hot Chocolate (M)",
+      "nameAr": "Hot Chocolate (M)",
+      "descriptionAr": "",
+      "price": 90.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_079",
+      "nameEn": "Caramel Latte (S)",
+      "nameAr": "Caramel Latte (S)",
+      "descriptionAr": "",
+      "price": 85.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_080",
+      "nameEn": "Caramel Latte (M)",
+      "nameAr": "Caramel Latte (M)",
+      "descriptionAr": "",
+      "price": 95.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_081",
+      "nameEn": "French Coffee (S)",
+      "nameAr": "French Coffee (S)",
+      "descriptionAr": "",
+      "price": 70.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_082",
+      "nameEn": "French Coffee (M)",
+      "nameAr": "French Coffee (M)",
+      "descriptionAr": "",
+      "price": 80.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_083",
+      "nameEn": "Spanish Latte (S)",
+      "nameAr": "Spanish Latte (S)",
+      "descriptionAr": "",
+      "price": 90.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_084",
+      "nameEn": "Spanish Latte (M)",
+      "nameAr": "Spanish Latte (M)",
+      "descriptionAr": "",
+      "price": 100.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_085",
+      "nameEn": "Turkish Coffee (S)",
+      "nameAr": "Turkish Coffee (S)",
+      "descriptionAr": "",
+      "price": 60.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_086",
+      "nameEn": "Turkish Coffee (M)",
+      "nameAr": "Turkish Coffee (M)",
+      "descriptionAr": "",
+      "price": 65.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_087",
+      "nameEn": "Hot Tea",
+      "nameAr": "Hot Tea",
+      "descriptionAr": "",
+      "price": 45.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_088",
+      "nameEn": "Hot Tea with Milk",
+      "nameAr": "Hot Tea with Milk",
+      "descriptionAr": "",
+      "price": 65.0,
+      "category": "HOT SPECIALTY DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_089",
+      "nameEn": "Iced Vanilla Latte",
+      "nameAr": "Iced Vanilla Latte",
+      "descriptionAr": "",
+      "price": 110.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_090",
+      "nameEn": "Iced Caramel Latte",
+      "nameAr": "Iced Caramel Latte",
+      "descriptionAr": "",
+      "price": 110.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_091",
+      "nameEn": "Iced Mocha",
+      "nameAr": "Iced Mocha",
+      "descriptionAr": "",
+      "price": 110.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_092",
+      "nameEn": "Iced Chocolate",
+      "nameAr": "Iced Chocolate",
+      "descriptionAr": "",
+      "price": 105.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_093",
+      "nameEn": "Iced Vanilla",
+      "nameAr": "Iced Vanilla",
+      "descriptionAr": "",
+      "price": 105.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_094",
+      "nameEn": "Iced Caramel",
+      "nameAr": "Iced Caramel",
+      "descriptionAr": "",
+      "price": 105.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_095",
+      "nameEn": "Iced Latte",
+      "nameAr": "Iced Latte",
+      "descriptionAr": "",
+      "price": 105.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_096",
+      "nameEn": "Iced Americano",
+      "nameAr": "Iced Americano",
+      "descriptionAr": "",
+      "price": 90.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_097",
+      "nameEn": "Iced Frappe",
+      "nameAr": "Iced Frappe",
+      "descriptionAr": "",
+      "price": 125.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_098",
+      "nameEn": "Iced Spanish Latte",
+      "nameAr": "Iced Spanish Latte",
+      "descriptionAr": "",
+      "price": 125.0,
+      "category": "ICED DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_099",
+      "nameEn": "Iced Mojito Mint",
+      "nameAr": "Iced Mojito Mint",
+      "descriptionAr": "",
+      "price": 125.0,
+      "category": "MOJITO DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_100",
+      "nameEn": "Iced Mojito Peach",
+      "nameAr": "Iced Mojito Peach",
+      "descriptionAr": "",
+      "price": 125.0,
+      "category": "MOJITO DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_101",
+      "nameEn": "Iced Mojito Blue",
+      "nameAr": "Iced Mojito Blue",
+      "descriptionAr": "",
+      "price": 125.0,
+      "category": "MOJITO DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_102",
+      "nameEn": "Classic Matcha",
+      "nameAr": "Classic Matcha",
+      "descriptionAr": "",
+      "price": 125.0,
+      "category": "MATCHA DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_103",
+      "nameEn": "Blueberry Matcha",
+      "nameAr": "Blueberry Matcha",
+      "descriptionAr": "",
+      "price": 140.0,
+      "category": "MATCHA DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_104",
+      "nameEn": "Strawberry Matcha",
+      "nameAr": "Strawberry Matcha",
+      "descriptionAr": "",
+      "price": 140.0,
+      "category": "MATCHA DRINKS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_105",
+      "nameEn": "HAPPINESS COMBO",
+      "nameAr": "HAPPINESS COMBO",
+      "descriptionAr": "Your choice of Classic Roll / Chocolate Roll / Caramel Roll + HOT DRINK",
+      "price": 160.0,
+      "category": "COMBOS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    },
+    {
+      "id": "cnmn_106",
+      "nameEn": "SAVING COMBO",
+      "nameAr": "SAVING COMBO",
+      "descriptionAr": "Your choice of Classic Roll / Chocolate Roll / Caramel Roll + ICED DRINK",
+      "price": 175.0,
+      "category": "COMBOS",
+      "isAvailable": true,
+      "preparationTimeMin": 15
+    }
+  ]
+}
