@@ -67,9 +67,10 @@ fun DrovaCategoriesScreen(modifier: Modifier = Modifier, onBack: () -> Unit = {}
                     }
                     Spacer(Modifier.width(DrovaSpace.md))
                     DrovaPhoto(
-                        modifier = Modifier.size(84.dp),
+                        modifier = Modifier.size(width = 108.dp, height = 84.dp),
                         photoRes = R.drawable.photo_veg,
-                        shape = RoundedCornerShape(DrovaRadius.lg)
+                        shape = RoundedCornerShape(DrovaRadius.lg),
+                        scale = androidx.compose.ui.layout.ContentScale.Fit
                     )
                 }
             }
@@ -80,7 +81,7 @@ fun DrovaCategoriesScreen(modifier: Modifier = Modifier, onBack: () -> Unit = {}
                         DrovaCard(modifier = Modifier.weight(1f)) {
                             Column(Modifier.padding(DrovaSpace.sm)) {
                                 DrovaPhoto(
-                                    modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                                    modifier = Modifier.fillMaxWidth().aspectRatio(1.35f),
                                     photoRes = category.photo,
                                     shape = RoundedCornerShape(DrovaRadius.md)
                                 )
@@ -94,7 +95,7 @@ fun DrovaCategoriesScreen(modifier: Modifier = Modifier, onBack: () -> Unit = {}
                 }
                 Spacer(Modifier.height(DrovaSpace.md))
             }
-            Spacer(Modifier.height(DrovaSpace.lg))
+            Spacer(Modifier.height(DrovaSpace.xxl))
         }
         DrovaCustomerBottomBar(selected = 1)
     }

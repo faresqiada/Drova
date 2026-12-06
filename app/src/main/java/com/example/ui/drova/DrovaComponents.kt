@@ -197,13 +197,14 @@ fun DrovaPhoto(
     modifier: Modifier = Modifier,
     photoRes: Int = 0,
     shape: Shape = RoundedCornerShape(DrovaRadius.lg),
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    scale: ContentScale = ContentScale.Crop
 ) {
     if (photoRes != 0) {
         Image(
             painter = painterResource(id = photoRes),
             contentDescription = contentDescription,
-            contentScale = ContentScale.Crop,
+            contentScale = scale,
             modifier = modifier.clip(shape)
         )
     } else {
