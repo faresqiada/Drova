@@ -226,11 +226,17 @@ fun DrovaHomeScreen(modifier: Modifier = Modifier, initialScroll: Int = 0) {
                 // Flash deals
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("عروض سريعة", style = DrovaText.h6.copy(fontSize = 17.sp), modifier = Modifier.weight(1f))
-                    Text("٠٢", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
-                    Text(" : ", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
-                    Text("٤٢", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
-                    Text(" : ", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
-                    Text("٣٠", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("٠٢", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
+                            Text(" : ", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
+                            Text("٤٢", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
+                            Text(" : ", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
+                            Text("٣٠", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Ink))
+                        }
+                    }
                     Spacer(Modifier.width(DrovaSpace.md))
                     Text("شوف الكل", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Primary))
                     Icon(

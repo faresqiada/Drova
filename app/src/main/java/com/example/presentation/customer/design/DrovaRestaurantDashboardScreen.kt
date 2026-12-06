@@ -107,15 +107,15 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                 ) {
                     NeonChart(
                         Modifier
-                            .align(Alignment.CenterStart)
-                            .padding(start = 10.dp)
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 10.dp)
                             .size(width = 150.dp, height = 96.dp)
                     )
                     Column(
                         Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = 16.dp),
-                        horizontalAlignment = Alignment.End
+                            .align(Alignment.CenterStart)
+                            .padding(start = 16.dp),
+                        horizontalAlignment = Alignment.Start
                     ) {
                         Text("إيراد اليوم", style = DrovaText.caption.copy(fontSize = 12.sp, color = DrovaColors.White.copy(alpha = 0.9f)))
                         Text("١٢٤٨٠ ج.م", style = DrovaText.priceLarge.copy(fontSize = 26.sp, color = DrovaColors.White))
@@ -152,6 +152,13 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                                 Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Column(horizontalAlignment = Alignment.Start) {
+                                    Text(id, style = DrovaText.bodyStrong.copy(fontSize = 14.sp))
+                                    Text(items, style = DrovaText.caption.copy(fontSize = 11.sp), maxLines = 1)
+                                }
+                                Spacer(Modifier.width(DrovaSpace.md))
+                                Text(total, style = DrovaText.bodyStrong.copy(fontSize = 13.sp, color = DrovaColors.Ink))
+                                Spacer(Modifier.weight(1f))
                                 Box(
                                     Modifier
                                         .clip(RoundedCornerShape(100.dp))
@@ -160,13 +167,6 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                                 ) {
                                     Text("قبول", style = DrovaText.button.copy(fontSize = 13.sp, color = DrovaColors.White))
                                 }
-                                Spacer(Modifier.weight(1f))
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Text(id, style = DrovaText.bodyStrong.copy(fontSize = 14.sp))
-                                    Text(items, style = DrovaText.caption.copy(fontSize = 11.sp), maxLines = 1)
-                                }
-                                Spacer(Modifier.width(DrovaSpace.md))
-                                Text(total, style = DrovaText.bodyStrong.copy(fontSize = 13.sp, color = DrovaColors.Ink))
                             }
                         }
                     }

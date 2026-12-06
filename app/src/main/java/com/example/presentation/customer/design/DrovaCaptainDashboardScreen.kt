@@ -118,15 +118,15 @@ fun DrovaCaptainDashboardScreen(
                 ) {
                     NeonChart(
                         Modifier
-                            .align(Alignment.CenterStart)
-                            .padding(start = 10.dp)
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 10.dp)
                             .size(width = 150.dp, height = 96.dp)
                     )
                     Column(
                         Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = 16.dp),
-                        horizontalAlignment = Alignment.End
+                            .align(Alignment.CenterStart)
+                            .padding(start = 16.dp),
+                        horizontalAlignment = Alignment.Start
                     ) {
                         Text("أرباح اليوم", style = DrovaText.caption.copy(fontSize = 12.sp, color = DrovaColors.White.copy(alpha = 0.9f)))
                         Text(
@@ -226,21 +226,12 @@ fun DrovaCaptainDashboardScreen(
                             .padding(DrovaSpace.md)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                Modifier
-                                    .clip(RoundedCornerShape(100.dp))
-                                    .background(DrovaColors.Primary)
-                                    .padding(horizontal = 20.dp, vertical = 9.dp)
-                            ) {
-                                Text("قبول", style = DrovaText.button.copy(fontSize = 13.sp, color = DrovaColors.White))
-                            }
-                            Spacer(Modifier.weight(1f))
-                            Column(horizontalAlignment = Alignment.End) {
+                            Column(horizontalAlignment = Alignment.Start) {
                                 Text("طلب $id", style = DrovaText.bodyStrong.copy(fontSize = 14.sp))
                                 Text(place, style = DrovaText.caption.copy(fontSize = 11.sp), maxLines = 1)
                             }
                             Spacer(Modifier.width(DrovaSpace.md))
-                            Column(horizontalAlignment = Alignment.End) {
+                            Column(horizontalAlignment = Alignment.Start) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         Icons.Filled.LocationOn,
@@ -256,6 +247,15 @@ fun DrovaCaptainDashboardScreen(
                                     meta.second,
                                     style = DrovaText.bodyStrong.copy(fontSize = 12.sp, color = DrovaColors.Ink)
                                 )
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(100.dp))
+                                    .background(DrovaColors.Primary)
+                                    .padding(horizontal = 20.dp, vertical = 9.dp)
+                            ) {
+                                Text("قبول", style = DrovaText.button.copy(fontSize = 13.sp, color = DrovaColors.White))
                             }
                         }
                     }
