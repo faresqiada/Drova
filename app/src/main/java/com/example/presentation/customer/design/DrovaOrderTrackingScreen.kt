@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -49,7 +50,7 @@ fun DrovaOrderTrackingScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {}
 ) {
-    val steps = listOf("تم تأكيد الطلب", "المطعم بيحضّر", "الكابتن في الطريق", "اتسلم")
+    val steps = listOf("تم تأكيد الطلب", "المطعم بيحضر", "الكابتن في الطريق", "اتسلم")
     Column(
         modifier
             .fillMaxSize()
@@ -66,20 +67,9 @@ fun DrovaOrderTrackingScreen(
                 .fillMaxWidth()
                 .height(220.dp)
                 .clip(RoundedCornerShape(DrovaRadius.lg))
-                .background(DrovaColors.SurfaceAlt)
+                .background(Brush.linearGradient(listOf(DrovaColors.LemonSoft, DrovaColors.OliveSoft)))
         ) {
             Canvas(Modifier.fillMaxSize()) {
-                val grid = 40.dp.toPx()
-                var x = 0f
-                while (x < size.width) {
-                    drawLine(DrovaColors.Divider.copy(alpha = 0.5f), Offset(x, 0f), Offset(x, size.height), 1f)
-                    x += grid
-                }
-                var y = 0f
-                while (y < size.height) {
-                    drawLine(DrovaColors.Divider.copy(alpha = 0.5f), Offset(0f, y), Offset(size.width, y), 1f)
-                    y += grid
-                }
                 val route = Path().apply {
                     moveTo(size.width * 0.15f, size.height * 0.8f)
                     cubicTo(

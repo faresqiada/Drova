@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import com.example.ui.drova.DrovaChip
 import com.example.ui.drova.DrovaColors
 import com.example.ui.drova.DrovaPhoto
 import com.example.ui.drova.DrovaPrice
+import com.example.ui.drova.DrovaRadius
 import com.example.ui.drova.DrovaRating
 import com.example.ui.drova.DrovaSearchField
 import com.example.ui.drova.DrovaSpace
@@ -68,7 +70,8 @@ fun DrovaRestaurantListScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(140.dp),
-                        emoji = restaurant.emoji
+                        emoji = restaurant.emoji,
+                        shape = RoundedCornerShape(topStart = DrovaRadius.lg, topEnd = DrovaRadius.lg)
                     )
                     Column(Modifier.padding(DrovaSpace.md)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

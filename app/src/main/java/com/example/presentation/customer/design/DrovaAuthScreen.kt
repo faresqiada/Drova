@@ -65,10 +65,10 @@ fun DrovaAuthScreen(
             Text("DROVA", style = DrovaText.h6.copy(fontFamily = PoppinsFamily, fontSize = 22.sp, color = DrovaColors.Purple))
         }
         Spacer(Modifier.height(DrovaSpace.xxl))
-        Text(if (register) "اعمل حساب جديد" else "أهلاً بيك تاني", style = DrovaText.title)
+        Text(if (register) "اعمل حساب جديد" else "أهلا بيك تاني", style = DrovaText.title)
         Spacer(Modifier.height(DrovaSpace.xs))
         Text(
-            if (register) "دقيقة واحدة وتقدر تطلب من أي مطعم" else "ادخل رقمك وكلمة السر وكمّل طلبك",
+            if (register) "دقيقة واحدة وتقدر تطلب من أي مطعم" else "ادخل رقمك وكلمة السر وكمل طلبك",
             style = DrovaText.body.copy(color = DrovaColors.TextMuted)
         )
         Spacer(Modifier.height(DrovaSpace.xxl))

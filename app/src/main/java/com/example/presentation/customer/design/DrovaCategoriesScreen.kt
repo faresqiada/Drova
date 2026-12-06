@@ -45,7 +45,7 @@ fun DrovaCategoriesScreen(modifier: Modifier = Modifier, onBack: () -> Unit = {}
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = DrovaSpace.screen)
-                .padding(top = DrovaSpace.lg, bottom = 96.dp)
+                .padding(top = DrovaSpace.lg, bottom = 112.dp)
         ) {
             DrovaTopBar(title = "الأقسام", onBack = onBack)
             Spacer(Modifier.height(DrovaSpace.md))
@@ -77,7 +77,7 @@ fun DrovaCategoriesScreen(modifier: Modifier = Modifier, onBack: () -> Unit = {}
         DrovaBottomBar(
             items = listOf(
                 Icons.Filled.Home to "الرئيسية",
-                Icons.Filled.Search to "دوّر",
+                Icons.Filled.Search to "دور",
                 Icons.Filled.Receipt to "طلباتي",
                 Icons.Filled.Person to "حسابي"
             ),

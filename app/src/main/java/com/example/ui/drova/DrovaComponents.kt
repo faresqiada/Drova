@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -142,7 +144,7 @@ fun DrovaTextField(
 fun DrovaSearchField(
     value: String,
     modifier: Modifier = Modifier,
-    placeholder: String = "دوّر على مطعم أو أكلة",
+    placeholder: String = "دور على مطعم أو أكلة",
     onValueChange: (String) -> Unit = {}
 ) {
     Surface(
@@ -186,19 +188,26 @@ fun DrovaCard(
     )
 }
 
-/** Photo stand-in: the build has no photography yet, so cards show a soft tinted plate. */
+/**
+ * PLACEHOLDER IMAGE - not part of the design.
+ * The project has no food photography yet, so every image slot renders a tinted
+ * plate with an emoji. Swap the body of this composable for AsyncImage when real
+ * pictures land; no screen has to change.
+ */
 @Composable
 fun DrovaPhoto(
     modifier: Modifier = Modifier,
-    emoji: String = "\uD83C\uDF4E"
+    emoji: String = "\uD83C\uDF4E",
+    shape: Shape = RoundedCornerShape(DrovaRadius.lg)
 ) {
-    Box(
+    BoxWithConstraints(
         modifier = modifier
-            .clip(RoundedCornerShape(DrovaRadius.lg))
-            .background(Brush.linearGradient(listOf(DrovaColors.PhotoA, DrovaColors.PhotoC))),
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(DrovaColors.LemonSoft, DrovaColors.OliveSoft))),
         contentAlignment = Alignment.Center
     ) {
-        Text(emoji, fontSize = 34.sp, textAlign = TextAlign.Center)
+        val side = minOf(maxWidth, maxHeight)
+        Text(emoji, fontSize = (side.value * 0.62f).sp, textAlign = TextAlign.Center)
     }
 }
 

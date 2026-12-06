@@ -56,7 +56,7 @@ fun DrovaHomeScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = DrovaSpace.screen)
-                .padding(top = DrovaSpace.xl, bottom = 96.dp)
+                .padding(top = DrovaSpace.xl, bottom = 112.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -75,7 +75,7 @@ fun DrovaHomeScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.LocationOn, contentDescription = null, tint = DrovaColors.Purple, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(DrovaSpace.xs))
-                Text("التوصيل لـ سموحة، الإسكندرية", style = DrovaText.small.copy(color = DrovaColors.Ink))
+                Text("التوصيل ل سموحة، الإسكندرية", style = DrovaText.small.copy(color = DrovaColors.Ink))
             }
             Spacer(Modifier.height(DrovaSpace.lg))
             DrovaSearchField("")
@@ -146,7 +146,7 @@ fun DrovaHomeScreen(
         DrovaBottomBar(
             items = listOf(
                 Icons.Filled.Home to "الرئيسية",
-                Icons.Filled.Search to "دوّر",
+                Icons.Filled.Search to "دور",
                 Icons.Filled.Receipt to "طلباتي",
                 Icons.Filled.Person to "حسابي"
             ),

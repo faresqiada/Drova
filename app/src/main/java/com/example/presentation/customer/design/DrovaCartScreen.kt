@@ -104,6 +104,6 @@ fun DrovaCartScreen(
             }
         }
         Spacer(Modifier.height(DrovaSpace.lg))
-        DrovaPrimaryButton("كمّل للدفع", onClick = onCheckout)
+        DrovaPrimaryButton("أكمل الدفع", onClick = onCheckout)
     }
 }

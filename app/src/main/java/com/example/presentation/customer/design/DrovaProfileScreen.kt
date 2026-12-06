@@ -57,7 +57,7 @@ fun DrovaProfileScreen(modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = DrovaSpace.screen)
-                .padding(top = DrovaSpace.xl, bottom = 96.dp)
+                .padding(top = DrovaSpace.xl, bottom = 112.dp)
         ) {
             Text("حسابي", style = DrovaText.h5)
             Spacer(Modifier.height(DrovaSpace.lg))
@@ -73,7 +73,7 @@ fun DrovaProfileScreen(modifier: Modifier = Modifier) {
                     Spacer(Modifier.width(DrovaSpace.md))
                     Column(Modifier.weight(1f)) {
                         Text("فارس فارس", style = DrovaText.bodyStrong)
-                        Text("+20 100 242 9787", style = DrovaText.caption)
+                        Text("\u2066+20 100 242 9787\u2069", style = DrovaText.caption)
                     }
                     Text("تعديل", style = DrovaText.small.copy(color = DrovaColors.Purple))
                 }
@@ -109,7 +109,7 @@ fun DrovaProfileScreen(modifier: Modifier = Modifier) {
         DrovaBottomBar(
             items = listOf(
                 Icons.Filled.Home to "الرئيسية",
-                Icons.Filled.Search to "دوّر",
+                Icons.Filled.Search to "دور",
                 Icons.Filled.Receipt to "طلباتي",
                 Icons.Filled.Person to "حسابي"
             ),
