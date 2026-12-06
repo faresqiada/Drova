@@ -179,8 +179,9 @@ fun ContactUsScreen(
             }
 
             channels.forEach { channel ->
+                // Phone numbers, URLs and handles are Latin text; isolate them so RTL does not flip them.
                 DrovaOutlinedButton(
-                    text = if (isAr) "${channel.labelAr}: ${channel.value}" else "${channel.labelEn}: ${channel.value}",
+                    text = if (isAr) "${channel.labelAr}: \u2066${channel.value}\u2069" else "${channel.labelEn}: ${channel.value}",
                     onClick = { openApprovedChannel(context, channel) },
                     leadingIcon = channel.icon,
                     modifier = Modifier

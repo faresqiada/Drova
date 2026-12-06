@@ -19,6 +19,7 @@ import com.example.presentation.customer.design.DrovaProfileScreen
 import com.example.presentation.customer.design.DrovaRestaurantDetailScreen
 import com.example.presentation.customer.design.DrovaRestaurantListScreen
 import com.example.presentation.customer.design.DrovaSplashScreen
+import com.example.presentation.support.ContactUsScreen
 import com.example.ui.drova.DrovaAppTheme
 import com.example.ui.drova.DrovaColors
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -79,4 +80,6 @@ class DrovaScreensScreenshotTest {
     @Test fun orderTracking() = capture("drova-13-order-tracking") { DrovaOrderTrackingScreen(mapEnabled = false) }
 
     @Test fun profile() = capture("drova-14-profile") { DrovaProfileScreen(name = "مستخدم تجريبي", phone = "+201000000000") }
+
+    @Test fun contactUs() = capture("drova-15-contact-us") { ContactUsScreen(onBackClick = {}) }
 }
