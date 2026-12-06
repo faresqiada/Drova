@@ -1,7 +1,7 @@
 {
   "nameAr": "Cnmn factory",
   "nameEn": "Cnmn factory",
-  "addressAr": "Hadayek - Mall - 6th of October - El Sheikh Zayed",
+  "addressAr": "West Point Mall, Vodafone Square, 6th of October City (2), Giza Governorate 3225011, Egypt",
   "phone": "01287966669",
   "categoryEn": "Bakery & Desserts",
   "categoryAr": "",
@@ -1067,5 +1067,7 @@
       "isAvailable": true,
       "preparationTimeMin": 15
     }
-  ]
+  ],
+  "latitude": 29.9539,
+  "longitude": 30.9129
 }

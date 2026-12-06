@@ -34,5 +34,8 @@ data class Restaurant(
     val activeSubscriptionTier: String = "DROVA Pro Partner",
     val monthlySubscriptionEgp: Double = 450.0,
     val subscriptionRenewalDate: String = "15 سبتمبر 2026",
-    val menu: List<MenuItem> = emptyList()
+    val menu: List<MenuItem> = emptyList(),
+    /** Branch coordinates, filled once the owner supplies the location. Null means unknown. */
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )

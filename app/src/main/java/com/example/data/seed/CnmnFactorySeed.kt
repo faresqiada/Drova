@@ -16,7 +16,7 @@ object CnmnFactorySeed {
         deliveryTimeMin = 30,
         minOrderEgp = 0.0,
         deliveryFeeEgp = 0.0,
-        addressAr = "Hadayek - Mall - 6th of October - El Sheikh Zayed",
+        addressAr = "West Point Mall, Vodafone Square, 6th of October City (2), Giza Governorate 3225011, Egypt",
         phone = "01287966669",
         descriptionAr = "",
         openingHours = "",
@@ -127,6 +127,8 @@ object CnmnFactorySeed {
             MenuItem("cnmn_104", "Strawberry Matcha", "Strawberry Matcha", "", 140.0, "MATCHA DRINKS"),
             MenuItem("cnmn_105", "HAPPINESS COMBO", "HAPPINESS COMBO", "Your choice of Classic Roll / Chocolate Roll / Caramel Roll + HOT DRINK", 160.0, "COMBOS"),
             MenuItem("cnmn_106", "SAVING COMBO", "SAVING COMBO", "Your choice of Classic Roll / Chocolate Roll / Caramel Roll + ICED DRINK", 175.0, "COMBOS"),
-        )
+        ),
+        latitude = 29.9539,
+        longitude = 30.9129
     )
 }

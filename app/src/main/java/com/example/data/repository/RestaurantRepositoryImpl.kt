@@ -118,7 +118,9 @@ class RestaurantRepositoryImpl(
             activeSubscriptionTier = getString("activeSubscriptionTier").orEmpty(),
             monthlySubscriptionEgp = getDouble("monthlySubscriptionEgp") ?: 0.0,
             subscriptionRenewalDate = getString("subscriptionRenewalDate").orEmpty(),
-            menu = menuItems()
+            menu = menuItems(),
+            latitude = getDouble("latitude"),
+            longitude = getDouble("longitude")
         )
     }
 

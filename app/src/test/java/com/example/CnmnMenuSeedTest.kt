@@ -24,6 +24,17 @@ class CnmnMenuSeedTest {
     }
 
     @Test
+    fun restaurantAddressIsTheBranchTheOwnerWorksFrom() {
+        val restaurant = CnmnFactorySeed.restaurant
+        assertEquals(
+            "West Point Mall, Vodafone Square, 6th of October City (2), Giza Governorate 3225011, Egypt",
+            restaurant.addressAr
+        )
+        assertEquals(29.9539, restaurant.latitude ?: 0.0, 1e-4)
+        assertEquals(30.9129, restaurant.longitude ?: 0.0, 1e-4)
+    }
+
+    @Test
     fun everyMenuSectionIsPresent() {
         val expected = listOf(
             "CNMN BOX TO GO 4 PCS",
