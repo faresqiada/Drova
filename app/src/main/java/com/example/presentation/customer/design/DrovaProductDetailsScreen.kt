@@ -84,7 +84,7 @@ fun DrovaProductDetailsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("١٢ ج.م", style = DrovaText.priceLarge)
                     Spacer(Modifier.width(DrovaSpace.sm))
-                    Text("١٥ ج.م", style = DrovaText.small)
+                    Text("١٥ ج.م", style = DrovaText.small.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough))
                     Spacer(Modifier.width(DrovaSpace.md))
                     Surface(shape = RoundedCornerShape(DrovaRadius.pill), color = DrovaColors.LemonSoft) {
                         Text(

@@ -67,7 +67,7 @@ fun DrovaProfileScreen(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(DrovaSpace.sm))
                 Text("فارس فارس", style = DrovaText.h6)
-                Text("+٢٠١٠٠٢٤٢٩٧٨٧", style = DrovaText.caption)
+                Text("\u2066+٢٠١٠٠٢٤٢٩٧٨٧\u2069", style = DrovaText.caption)
                 Spacer(Modifier.height(DrovaSpace.md))
                 Surface(
                     shape = RoundedCornerShape(DrovaRadius.pill),
