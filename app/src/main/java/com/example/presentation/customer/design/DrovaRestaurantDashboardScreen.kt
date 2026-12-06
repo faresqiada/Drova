@@ -217,7 +217,7 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                         }
                     }
                 }
-                Spacer(Modifier.height(92.dp))
+                Spacer(Modifier.height(124.dp))
             }
 
             FlowNavBar(
