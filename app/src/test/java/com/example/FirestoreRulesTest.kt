@@ -58,9 +58,9 @@ class FirestoreRulesTest {
             rules.contains("(signedIn()&&resource.data.captainId==request.auth.uid)")
         )
         assertTrue(
-            "unclaimed orders ready for pickup",
+            "unclaimed orders ready for pickup, for captains only",
             rules.contains(
-                "resource.data.status=='READY_FOR_PICKUP'&&resource.data.captainId==null"
+                "isCaptain()&&resource.data.status=='READY_FOR_PICKUP'&&resource.data.captainId==null"
             )
         )
     }

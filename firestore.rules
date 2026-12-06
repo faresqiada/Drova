@@ -55,7 +55,7 @@ service cloud.firestore {
         || (signedIn() && resource.data.customerId == request.auth.uid)
         || (signedIn() && resource.data.restaurantId == request.auth.uid)
         || (signedIn() && resource.data.captainId == request.auth.uid)
-        || (signedIn()
+        || (isCaptain()
             && resource.data.status == 'READY_FOR_PICKUP'
             && resource.data.captainId == null);
 
