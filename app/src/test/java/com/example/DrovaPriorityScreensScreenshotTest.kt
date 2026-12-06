@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import com.example.presentation.customer.design.DrovaCaptainDashboardScreen
 import com.example.presentation.customer.design.DrovaHomeScreen
 import com.example.presentation.customer.design.DrovaRestaurantDashboardScreen
@@ -40,6 +42,19 @@ class DrovaPriorityScreensScreenshotTest {
     }
 
     @Test fun customerHome() = capture("priority-1-customer-home") { DrovaHomeScreen() }
+
+    /** Same screen scrolled to the end, to prove the last card clears the bottom bar. */
+    @Test
+    fun customerHomeBottom() {
+        composeTestRule.setContent {
+            DrovaAppTheme {
+                Box(Modifier.fillMaxSize().background(DrovaColors.Background)) { DrovaHomeScreen() }
+            }
+        }
+        composeTestRule.onNodeWithText("لحمة بلدي").performScrollTo()
+        composeTestRule.waitForIdle()
+        composeTestRule.onRoot().captureRoboImage(filePath = "src/test/screenshots/priority-4-customer-home-bottom.png")
+    }
 
     @Test fun restaurantDashboard() = capture("priority-2-restaurant-dashboard") { DrovaRestaurantDashboardScreen() }
 
