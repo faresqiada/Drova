@@ -59,5 +59,5 @@ object DrovaSample {
     const val subtotal = "٢٧٠ ج.م"
     const val delivery = "٢٠ ج.م"
     const val total = "٢٩٠ ج.م"
-    const val address = "١٢ شارع فوزي معاذ، سموحة، الإسكندرية"
+    const val address = "١٢ شارع الجمهورية، سموحة، الإسكندرية"
 }

@@ -40,7 +40,14 @@ import com.example.ui.drova.DrovaText
 
 /** Profile from the board: avatar, name, edit pill, then the settings rows. */
 @Composable
-fun DrovaProfileScreen(modifier: Modifier = Modifier) {
+fun DrovaProfileScreen(
+    modifier: Modifier = Modifier,
+    name: String = "",
+    phone: String = ""
+) {
+    // Shows whoever is signed in. Previews pass stand-in values, never a real person's details.
+    val displayName = name.ifBlank { "اسم المستخدم" }
+    val displayPhone = phone.ifBlank { "+201000000000" }
     val rows = listOf(
         Icons.Filled.Person to "بياناتي الشخصية",
         Icons.Filled.Receipt to "طلباتي",
@@ -63,11 +70,11 @@ fun DrovaProfileScreen(modifier: Modifier = Modifier) {
                     Modifier.size(84.dp).background(DrovaColors.Lemon, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("ف", style = DrovaText.title.copy(color = DrovaColors.Purple))
+                    Text(displayName.trim().firstOrNull()?.toString() ?: "؟", style = DrovaText.title.copy(color = DrovaColors.Purple))
                 }
                 Spacer(Modifier.height(DrovaSpace.sm))
-                Text("فارس فارس", style = DrovaText.h6)
-                Text("\u2066+٢٠١٠٠٢٤٢٩٧٨٧\u2069", style = DrovaText.caption)
+                Text(displayName, style = DrovaText.h6)
+                Text("\u2066$displayPhone\u2069", style = DrovaText.caption)
                 Spacer(Modifier.height(DrovaSpace.md))
                 Surface(
                     shape = RoundedCornerShape(DrovaRadius.pill),
