@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,9 +32,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
-import com.example.ui.drova.DrovaBadge
+import androidx.compose.ui.unit.sp
 import com.example.ui.drova.DrovaBottomBar
 import com.example.ui.drova.DrovaCard
 import com.example.ui.drova.DrovaColors
@@ -42,7 +44,7 @@ import com.example.ui.drova.DrovaSpace
 import com.example.ui.drova.DrovaText
 import com.example.ui.drova.PoppinsFamily
 
-/** Restaurant app - Dashboard, drawn on the board tokens. */
+/** Restaurant app - Dashboard, in the owner's reference language. */
 @Composable
 fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
     val bars = listOf(0.35f, 0.55f, 0.4f, 0.75f, 0.6f, 0.9f, 0.5f)
@@ -52,12 +54,15 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = DrovaSpace.screen)
-                .padding(top = DrovaSpace.xl, bottom = 96.dp)
+                .padding(top = DrovaSpace.xl, bottom = 110.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("مطعم الشرقاوي", style = DrovaText.h5)
-                    Text("مفتوح · بيستقبل أوردرات", style = DrovaText.small.copy(color = DrovaColors.Success))
+                    Text("مطعم الشرقاوي", style = DrovaText.h5.copy(fontSize = 20.sp))
+                    Text(
+                        "مفتوح · بيستقبل أوردرات",
+                        style = DrovaText.caption.copy(color = DrovaColors.Primary)
+                    )
                 }
                 Box(
                     Modifier
@@ -65,20 +70,47 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                         .clip(CircleShape)
                         .background(DrovaColors.White),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Filled.Notifications, contentDescription = null, tint = DrovaColors.Purple, modifier = Modifier.size(18.dp)) }
+                ) {
+                    Icon(
+                        Icons.Filled.Notifications,
+                        contentDescription = "الإشعارات",
+                        tint = DrovaColors.Ink,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
             Spacer(Modifier.height(DrovaSpace.lg))
 
-            DrovaCard(color = DrovaColors.Lemon, modifier = Modifier.fillMaxWidth()) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Brush.linearGradient(listOf(DrovaColors.Primary, DrovaColors.PrimaryDark)))
+            ) {
                 Column(Modifier.padding(DrovaSpace.lg)) {
-                    Text("إيراد النهاردة", style = DrovaText.small.copy(color = DrovaColors.Purple.copy(alpha = 0.75f)))
+                    Text(
+                        "إيراد النهاردة",
+                        style = DrovaText.caption.copy(color = DrovaColors.White.copy(alpha = 0.85f))
+                    )
                     Spacer(Modifier.height(DrovaSpace.xs))
-                    Text("٣٤٥٠ ج.م", style = DrovaText.priceLarge.copy(fontFamily = PoppinsFamily, color = DrovaColors.Purple))
+                    Text(
+                        "٣٤٥٠ ج.م",
+                        style = DrovaText.priceLarge.copy(fontFamily = PoppinsFamily, fontSize = 26.sp, color = DrovaColors.White)
+                    )
                     Spacer(Modifier.height(DrovaSpace.sm))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        DrovaBadge("+١٨٪ عن أمس", background = DrovaColors.Purple, textColor = DrovaColors.Lemon)
+                        Surface(shape = RoundedCornerShape(100.dp), color = DrovaColors.White) {
+                            Text(
+                                "+١٨٪ عن أمس",
+                                style = DrovaText.caption.copy(color = DrovaColors.PrimaryDark),
+                                modifier = Modifier.padding(horizontal = DrovaSpace.md, vertical = 3.dp)
+                            )
+                        }
                         Spacer(Modifier.width(DrovaSpace.sm))
-                        Text("٢٤ طلب", style = DrovaText.caption.copy(color = DrovaColors.Purple))
+                        Text(
+                            "٢٤ طلب",
+                            style = DrovaText.caption.copy(color = DrovaColors.White.copy(alpha = 0.85f))
+                        )
                     }
                 }
             }
@@ -88,29 +120,25 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                 listOf("طلبات جديدة" to "٥", "في التحضير" to "٣", "خلصت" to "١٦").forEach { stat ->
                     DrovaCard(modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(DrovaSpace.md)) {
-                            Text(stat.second, style = DrovaText.h5.copy(fontFamily = PoppinsFamily))
-                            Text(stat.first, style = DrovaText.caption)
+                            Text(stat.second, style = DrovaText.h5.copy(fontFamily = PoppinsFamily, fontSize = 20.sp))
+                            Text(stat.first, style = DrovaText.caption.copy(fontSize = 10.sp), maxLines = 1)
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(DrovaSpace.lg))
+            Spacer(Modifier.height(DrovaSpace.md))
 
             DrovaCard(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(DrovaSpace.md)) {
-                    Text("طلبات آخر الأسبوع", style = DrovaText.bodyStrong)
+                    Text("طلبات آخر الأسبوع", style = DrovaText.bodyStrong.copy(fontSize = 13.sp))
                     Spacer(Modifier.height(DrovaSpace.md))
-                    Canvas(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(110.dp)
-                    ) {
+                    Canvas(Modifier.fillMaxWidth().height(110.dp)) {
                         val gap = size.width / (bars.size * 2f)
                         bars.forEachIndexed { index, value ->
                             val barHeight = size.height * value
                             val x = gap + index * gap * 2f
                             drawRoundRect(
-                                color = if (index == bars.lastIndex - 1) DrovaColors.Purple else DrovaColors.Lemon,
+                                color = if (index == bars.lastIndex - 1) DrovaColors.Primary else DrovaColors.PrimarySoft,
                                 topLeft = Offset(x, size.height - barHeight),
                                 size = Size(gap, barHeight),
                                 cornerRadius = CornerRadius(gap / 2f, gap / 2f)
@@ -121,7 +149,7 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.height(DrovaSpace.lg))
 
-            Text("أحدث الطلبات", style = DrovaText.h6)
+            Text("أحدث الطلبات", style = DrovaText.h6.copy(fontSize = 16.sp))
             Spacer(Modifier.height(DrovaSpace.md))
             listOf(
                 Triple("أوردر #١٢٤٨", "شاورما فراخ × ٢ · كشري وسط", "١٤٠ ج.م"),
@@ -130,10 +158,15 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                 DrovaCard(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(DrovaSpace.md)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Receipt, contentDescription = null, tint = DrovaColors.Purple, modifier = Modifier.size(16.dp))
+                            Icon(
+                                Icons.Filled.Receipt,
+                                contentDescription = null,
+                                tint = DrovaColors.Primary,
+                                modifier = Modifier.size(16.dp)
+                            )
                             Spacer(Modifier.width(DrovaSpace.sm))
-                            Text(order.first, style = DrovaText.bodyStrong, modifier = Modifier.weight(1f))
-                            Text(order.third, style = DrovaText.price.copy(color = DrovaColors.Purple))
+                            Text(order.first, style = DrovaText.bodyStrong.copy(fontSize = 13.sp), modifier = Modifier.weight(1f))
+                            Text(order.third, style = DrovaText.price.copy(fontFamily = PoppinsFamily, color = DrovaColors.PrimaryDark))
                         }
                         Spacer(Modifier.height(DrovaSpace.xs))
                         Text(order.second, style = DrovaText.caption, maxLines = 1)
@@ -155,9 +188,7 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                 Icons.Filled.Person to "حسابي"
             ),
             selectedIndex = 0,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = DrovaSpace.screen, vertical = DrovaSpace.lg)
+            modifier = Modifier.align(Alignment.BottomCenter)
         )
     }
 }
