@@ -43,10 +43,11 @@ import com.example.ui.drova.DrovaText
 fun DrovaOrderTrackingScreen(
     activeStep: Int = 2,
     modifier: Modifier = Modifier,
+    mapEnabled: Boolean = true,
     onBack: () -> Unit = {}
 ) {
     Box(modifier.fillMaxSize().background(DrovaColors.SurfaceAlt)) {
-        DrovaMapView(
+        if (mapEnabled) DrovaMapView(
             modifier = Modifier.fillMaxSize(),
             center = org.maplibre.android.geometry.LatLng(29.9695, 30.9443),
             zoom = 14.0,
@@ -57,7 +58,7 @@ fun DrovaOrderTrackingScreen(
                 org.maplibre.android.geometry.LatLng(29.9700, 30.9480),
                 org.maplibre.android.geometry.LatLng(29.9760, 30.9550)
             )
-        )
+        ) else Box(Modifier.fillMaxSize().background(DrovaColors.SurfaceAlt))
         Surface(
             shape = CircleShape,
             color = DrovaColors.White,

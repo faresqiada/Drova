@@ -75,7 +75,8 @@ class DrovaScreensScreenshotTest {
 
     @Test fun checkout() = capture("drova-12-checkout") { DrovaCheckoutScreen() }
 
-    @Test fun orderTracking() = capture("drova-13-order-tracking") { DrovaOrderTrackingScreen() }
+    // MapLibre needs a GPU; the harness renders the layout with the map slot empty.
+    @Test fun orderTracking() = capture("drova-13-order-tracking") { DrovaOrderTrackingScreen(mapEnabled = false) }
 
     @Test fun profile() = capture("drova-14-profile") { DrovaProfileScreen(name = "مستخدم تجريبي", phone = "+201000000000") }
 }
