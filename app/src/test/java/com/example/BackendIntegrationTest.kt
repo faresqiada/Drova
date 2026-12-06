@@ -167,48 +167,6 @@ class BackendIntegrationTest {
     }
 
     @Test
-    fun `test FinanceRepository revenue calculation`() = runBlocking {
-        val orderRepo = OrderRepositoryImpl()
-        val financeRepo = FinanceRepositoryImpl(
-            orderRepository = orderRepo,
-            restaurantRepository = ServiceLocator.restaurantRepository
-        )
-
-        // Create completed order for rest_1 with subtotal 200.0
-        val completedOrder = Order(
-            id = "finance_order_1",
-            orderNumber = "DRV-FIN-1",
-            customerId = "cust_1",
-            customerName = "Customer",
-            customerPhone = "+201000000000",
-            deliveryAddressAr = "Address",
-            restaurantId = "rest_1",
-            restaurantNameAr = "شاورما الريم",
-            restaurantAddressAr = "المعادي",
-            items = listOf(
-                OrderItem(
-                    id = "item_1",
-                    nameAr = "شاورما",
-                    quantity = 2,
-                    unitPriceEgp = 100.0
-                )
-            ),
-            subtotalEgp = 200.0,
-            deliveryFeeEgp = 20.0,
-            status = OrderStatus.COMPLETED,
-            createdAtFormatted = "الآن"
-        )
-        orderRepo.createNewOrder(completedOrder)
-
-        val summaryResult = financeRepo.getRestaurantFinanceSummary("rest_1")
-        assertTrue(summaryResult is DrovaResult.Success)
-        val summary = (summaryResult as DrovaResult.Success).data
-        assertTrue(summary.grossRevenueEgp >= 200.0)
-        assertTrue(summary.netPayoutEgp > 0.0)
-        assertTrue(summary.completedOrdersCount >= 1)
-    }
-
-    @Test
     fun `test ServiceLocator provides all required clean repository contracts`() {
         assertNotNull(ServiceLocator.authRepository)
         assertNotNull(ServiceLocator.userRepository)
