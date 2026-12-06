@@ -174,24 +174,30 @@ fun DrovaCaptainDashboardScreen(
                         Text(DrovaSample.address, style = DrovaText.body.copy(fontSize = 13.sp), maxLines = 1)
                     }
                     Spacer(Modifier.height(DrovaSpace.md))
-                    Box(
+                    Row(
                         Modifier
                             .fillMaxWidth()
-                            .height(96.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(DrovaColors.MintDeep),
-                        contentAlignment = Alignment.Center
+                            .background(DrovaColors.MintDeep)
+                            .padding(horizontal = DrovaSpace.md, vertical = DrovaSpace.md),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.DirectionsBike,
-                                contentDescription = null,
-                                tint = DrovaColors.PrimaryDark,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(Modifier.width(DrovaSpace.sm))
-                            Text("٤.٢ كم · ١٢ دقيقة", style = DrovaText.caption.copy(color = DrovaColors.PrimaryDark))
-                        }
+                        Icon(
+                            Icons.Filled.DirectionsBike,
+                            contentDescription = null,
+                            tint = DrovaColors.PrimaryDark,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(DrovaSpace.sm))
+                        Text(
+                            "٤.٢ كم",
+                            style = DrovaText.bodyStrong.copy(fontSize = 13.sp, color = DrovaColors.PrimaryDark)
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            "١٢ دقيقة",
+                            style = DrovaText.bodyStrong.copy(fontSize = 13.sp, color = DrovaColors.PrimaryDark)
+                        )
                     }
                     Spacer(Modifier.height(DrovaSpace.md))
                     DrovaPrimaryButton("اقبل الطلب", icon = Icons.Filled.Wallet)

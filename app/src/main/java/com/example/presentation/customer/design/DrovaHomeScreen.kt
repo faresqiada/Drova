@@ -217,8 +217,8 @@ fun DrovaHomeScreen(modifier: Modifier = Modifier) {
                                         contentDescription = label,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier
-                                            .size(52.dp)
-                                            .clip(CircleShape)
+                                            .size(56.dp)
+                                            .clip(RoundedCornerShape(14.dp))
                                     )
                                 } else {
                                     Icon(
@@ -248,7 +248,7 @@ fun DrovaHomeScreen(modifier: Modifier = Modifier) {
                 Spacer(Modifier.width(DrovaSpace.sm))
                 Surface(shape = RoundedCornerShape(100.dp), color = DrovaColors.White) {
                     Text(
-                        "٠٢ : ٤٢ : ٣٠",
+                        "\u2066٠٢ : ٤٢ : ٣٠\u2069",
                         style = DrovaText.caption.copy(
                             fontFamily = PoppinsFamily,
                             fontSize = 10.sp,
@@ -279,7 +279,7 @@ fun DrovaHomeScreen(modifier: Modifier = Modifier) {
                 ProductCard(R.drawable.photo_dairy, "لبن طازة", "١ لتر", "٣٢.٠٠", Modifier.weight(1f))
                 ProductCard(R.drawable.photo_meat, "لحمة بلدي", "١ كجم", "٢٤٠.٠٠", Modifier.weight(1f))
             }
-            Spacer(Modifier.height(DrovaSpace.xl))
+            Spacer(Modifier.height(96.dp))
         }
 
         DrovaCustomerBottomBar(selected = 0)

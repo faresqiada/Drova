@@ -91,12 +91,12 @@ fun DrovaSecondaryButton(
             .fillMaxWidth()
             .height(DrovaSize.button),
         shape = RoundedCornerShape(DrovaRadius.pill),
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, DrovaColors.Purple),
+        color = DrovaColors.White,
+        border = BorderStroke(1.dp, DrovaColors.Divider),
         onClick = onClick
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text, style = DrovaText.button, color = DrovaColors.TextOnLemon)
+            Text(text, style = DrovaText.button, color = DrovaColors.Ink)
         }
     }
 }

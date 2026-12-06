@@ -152,8 +152,7 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
             Text("أحدث الطلبات", style = DrovaText.h6.copy(fontSize = 16.sp))
             Spacer(Modifier.height(DrovaSpace.md))
             listOf(
-                Triple("أوردر #١٢٤٨", "شاورما فراخ × ٢ · كشري وسط", "١٤٠ ج.م"),
-                Triple("أوردر #١٢٤٧", "بيتزا مارجريتا × ١ · عصير مانجو", "١٥٥ ج.م")
+                Triple("أوردر #١٢٤٨", "شاورما فراخ × ٢ · كشري وسط", "١٤٠ ج.م")
             ).forEach { order ->
                 DrovaCard(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(DrovaSpace.md)) {
@@ -179,6 +178,13 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(DrovaSpace.sm))
             }
+            Text(
+                "شوف كل الطلبات",
+                style = DrovaText.caption.copy(fontSize = 12.sp, color = DrovaColors.Primary),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Spacer(Modifier.height(DrovaSpace.lg))
         }
         DrovaBottomBar(
             items = listOf(
