@@ -132,14 +132,14 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                     }
                 }
 
-                Spacer(Modifier.height(DrovaSpace.md))
+                Spacer(Modifier.height(DrovaSpace.lg))
 
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(24.dp))
                         .background(DrovaColors.White)
-                        .padding(DrovaSpace.md)
+                        .padding(DrovaSpace.lg)
                 ) {
                     Column {
                         Text("طلبات جديدة", style = DrovaText.h6.copy(fontSize = 16.sp))
@@ -149,7 +149,7 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                             Triple("#١٠٤٣", "١ برجر + بطاطس + كولا", "١٦٥ ج.م")
                         ).forEach { (id, items, total) ->
                             Row(
-                                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                Modifier.fillMaxWidth().padding(vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(horizontalAlignment = Alignment.Start) {
@@ -172,7 +172,7 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                     }
                 }
 
-                Spacer(Modifier.height(DrovaSpace.md))
+                Spacer(Modifier.height(DrovaSpace.lg))
 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FlowStatCard("٤.٧", "التقييم", Icons.Filled.Star, Modifier.weight(1f))
@@ -180,21 +180,21 @@ fun DrovaRestaurantDashboardScreen(modifier: Modifier = Modifier) {
                     FlowStatCard("١٤٢", "مكتملة", Icons.Filled.Inventory2, Modifier.weight(1f))
                 }
 
-                Spacer(Modifier.height(DrovaSpace.md))
+                Spacer(Modifier.height(DrovaSpace.lg))
 
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(24.dp))
                         .background(DrovaColors.White)
-                        .padding(DrovaSpace.md)
+                        .padding(DrovaSpace.lg)
                 ) {
                     Column {
                         Text("إدارة القائمة", style = DrovaText.h6.copy(fontSize = 16.sp))
                         Spacer(Modifier.height(DrovaSpace.sm))
                         listOf("برجر لحم" to "٩٥ ج.م", "بطاطس" to "٣٥ ج.م").forEach { (name, price) ->
                             Row(
-                                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                Modifier.fillMaxWidth().padding(vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Switch(

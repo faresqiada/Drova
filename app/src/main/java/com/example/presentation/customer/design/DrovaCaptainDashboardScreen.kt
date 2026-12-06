@@ -201,7 +201,7 @@ fun DrovaCaptainDashboardScreen(
                     }
                 }
 
-                Spacer(Modifier.height(DrovaSpace.md))
+                Spacer(Modifier.height(DrovaSpace.lg))
 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FlowStatCard("١٢", "رحلات مكتملة", Icons.Filled.Inventory2, Modifier.weight(1f))
@@ -223,7 +223,7 @@ fun DrovaCaptainDashboardScreen(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(20.dp))
                             .background(DrovaColors.White)
-                            .padding(DrovaSpace.md)
+                            .padding(horizontal = DrovaSpace.lg, vertical = DrovaSpace.lg)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(horizontalAlignment = Alignment.Start) {
