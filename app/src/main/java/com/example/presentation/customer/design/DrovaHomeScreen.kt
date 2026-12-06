@@ -52,7 +52,7 @@ fun DrovaHomeScreen(modifier: Modifier = Modifier) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(start = DrovaSpace.screen, end = DrovaSpace.screen, top = DrovaSpace.xxl)
+                .padding(start = DrovaSpace.screen, end = DrovaSpace.screen, top = DrovaSpace.lg)
         ) {
             // The board places the avatar at the top-left, so this row ignores RTL mirroring.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -73,7 +73,7 @@ fun DrovaHomeScreen(modifier: Modifier = Modifier) {
                     }
                 }
             }
-            Spacer(Modifier.height(DrovaSpace.lg))
+            Spacer(Modifier.height(DrovaSpace.md))
             Text("بقالة طازة", style = DrovaText.h5.copy(fontSize = 26.sp, color = DrovaColors.Olive))
             Text(
                 "توصلك لحد\nباب البيت",
@@ -117,20 +117,15 @@ fun DrovaHomeScreen(modifier: Modifier = Modifier) {
         }
 
         // Hero photo sits directly under the CTA and takes the rest of the screen down to the bar.
-        Box(
-            Modifier
+        Image(
+            painter = painterResource(id = R.drawable.home_hero),
+            contentDescription = "سلة خضار وفاكهة طازة",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .background(DrovaColors.White),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.home_hero),
-                contentDescription = "خضار وفاكهة طازة",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+        )
 
         Row(
             Modifier
