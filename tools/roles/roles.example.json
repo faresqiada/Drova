@@ -1,0 +1,11 @@
+{
+  "protected": [
+    { "phone": "+201002429787", "note": "owner - role stays RESTAURANT, never changed by this script" }
+  ],
+  "users": [
+    { "phone": "+201000000001", "role": "CUSTOMER" },
+    { "phone": "+201000000002", "role": "CAPTAIN" },
+    { "phone": "+201000000003", "role": "RESTAURANT" },
+    { "email": "ops@drova.example", "role": "CUSTOMER", "admin": true }
+  ]
+}
