@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.example.presentation.map.DrovaMapView
 import com.example.ui.drova.DrovaBadge
 import com.example.ui.drova.DrovaColors
 import com.example.ui.drova.DrovaRadius
@@ -45,21 +46,18 @@ fun DrovaOrderTrackingScreen(
     onBack: () -> Unit = {}
 ) {
     Box(modifier.fillMaxSize().background(DrovaColors.SurfaceAlt)) {
-        // Stylised map: light ground, a couple of streets and the delivery route.
-        Canvas(Modifier.fillMaxSize()) {
-            val street = Color(0xFFD9CFD8)
-            for (i in 1..6) {
-                drawLine(street, Offset(0f, size.height * i / 7f), Offset(size.width, size.height * i / 7f), 6f)
-            }
-            for (i in 1..4) {
-                drawLine(street, Offset(size.width * i / 5f, 0f), Offset(size.width * i / 5f, size.height * 0.62f), 6f)
-            }
-            val route = Path().apply {
-                moveTo(size.width * 0.18f, size.height * 0.46f)
-                quadraticTo(size.width * 0.45f, size.height * 0.34f, size.width * 0.78f, size.height * 0.2f)
-            }
-            drawPath(route, DrovaColors.Olive, style = Stroke(width = 10f, cap = StrokeCap.Round))
-        }
+        DrovaMapView(
+            modifier = Modifier.fillMaxSize(),
+            center = org.maplibre.android.geometry.LatLng(29.9695, 30.9443),
+            zoom = 14.0,
+            destination = org.maplibre.android.geometry.LatLng(29.9760, 30.9550),
+            route = listOf(
+                org.maplibre.android.geometry.LatLng(29.9610, 30.9330),
+                org.maplibre.android.geometry.LatLng(29.9650, 30.9400),
+                org.maplibre.android.geometry.LatLng(29.9700, 30.9480),
+                org.maplibre.android.geometry.LatLng(29.9760, 30.9550)
+            )
+        )
         Surface(
             shape = CircleShape,
             color = DrovaColors.White,

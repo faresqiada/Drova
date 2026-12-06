@@ -75,8 +75,7 @@ class DrovaScreensScreenshotTest {
 
     @Test fun checkout() = capture("drova-12-checkout") { DrovaCheckoutScreen() }
 
-    // Order tracking is parked: the fake map read cheap, so it stays out of the shown set until a real map lands.
-    // @Test fun orderTracking() = capture("drova-13-order-tracking") { DrovaOrderTrackingScreen() }
+    @Test fun orderTracking() = capture("drova-13-order-tracking") { DrovaOrderTrackingScreen() }
 
     @Test fun profile() = capture("drova-14-profile") { DrovaProfileScreen(name = "مستخدم تجريبي", phone = "+201000000000") }
 }
