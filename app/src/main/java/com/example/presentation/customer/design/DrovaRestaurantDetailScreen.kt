@@ -51,7 +51,7 @@ fun DrovaRestaurantDetailScreen(
             Box {
                 DrovaPhoto(
                     modifier = Modifier.fillMaxWidth().height(240.dp),
-                    photoRes = restaurant.photo,
+                    photoRes = com.example.R.drawable.photo_interior,
                     shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
                 )
                 Surface(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -73,31 +74,25 @@ fun DrovaCategoriesScreen(modifier: Modifier = Modifier, onBack: () -> Unit = {}
                 }
             }
             Spacer(Modifier.height(DrovaSpace.lg))
-            DrovaSample.categories.forEach { category ->
-                DrovaCard(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        Modifier.padding(DrovaSpace.sm),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        DrovaPhoto(
-                            modifier = Modifier.size(56.dp),
-                            photoRes = category.photo,
-                            shape = RoundedCornerShape(DrovaRadius.md)
-                        )
-                        Spacer(Modifier.width(DrovaSpace.md))
-                        Column(Modifier.weight(1f)) {
-                            Text(category.name, style = DrovaText.bodyStrong)
-                            Text(category.count, style = DrovaText.small)
+            DrovaSample.categories.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DrovaSpace.md)) {
+                    row.forEach { category ->
+                        DrovaCard(modifier = Modifier.weight(1f)) {
+                            Column(Modifier.padding(DrovaSpace.sm)) {
+                                DrovaPhoto(
+                                    modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                                    photoRes = category.photo,
+                                    shape = RoundedCornerShape(DrovaRadius.md)
+                                )
+                                Spacer(Modifier.height(DrovaSpace.xs))
+                                Text(category.name, style = DrovaText.bodyStrong, maxLines = 1)
+                                Text(category.count, style = DrovaText.caption)
+                            }
                         }
-                        Icon(
-                            Icons.Filled.KeyboardArrowLeft,
-                            contentDescription = null,
-                            tint = DrovaColors.TextMuted,
-                            modifier = Modifier.size(20.dp)
-                        )
                     }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(DrovaSpace.sm))
+                Spacer(Modifier.height(DrovaSpace.md))
             }
             Spacer(Modifier.height(DrovaSpace.lg))
         }

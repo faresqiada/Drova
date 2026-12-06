@@ -57,7 +57,7 @@ fun DrovaRestaurantListScreen(
             DrovaSearchField(value = "", placeholder = "دور على مطعم أو أكلة")
             Spacer(Modifier.height(DrovaSpace.lg))
             Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().height(200.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(DrovaSpace.md)
             ) {
                 DrovaSample.restaurants.take(3).forEach { r ->

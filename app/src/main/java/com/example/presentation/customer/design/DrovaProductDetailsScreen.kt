@@ -141,7 +141,11 @@ fun DrovaProductDetailsScreen(
                 Text("ممكن يعجبك", style = DrovaText.h6)
                 Spacer(Modifier.height(DrovaSpace.sm))
                 Row(horizontalArrangement = Arrangement.spacedBy(DrovaSpace.md)) {
-                    listOf(R.drawable.photo_apples, R.drawable.photo_veg, R.drawable.photo_drink).forEach { res ->
+                    listOf(
+                        Triple(R.drawable.photo_apples, "تفاح أحمر", "٣٥ ج.م"),
+                        Triple(R.drawable.photo_veg, "خضار طازة", "٢٥ ج.م"),
+                        Triple(R.drawable.photo_drink, "عصير برتقان", "٣٠ ج.م")
+                    ).forEach { (res, name, price) ->
                         DrovaCard(modifier = Modifier.weight(1f)) {
                             Column(Modifier.padding(DrovaSpace.sm)) {
                                 DrovaPhoto(
@@ -150,7 +154,8 @@ fun DrovaProductDetailsScreen(
                                     shape = RoundedCornerShape(DrovaRadius.md)
                                 )
                                 Spacer(Modifier.height(DrovaSpace.xs))
-                                Text("طازة", style = DrovaText.caption)
+                                Text(name, style = DrovaText.caption.copy(color = DrovaColors.Ink), maxLines = 1)
+                                Text(price, style = DrovaText.caption)
                             }
                         }
                     }
