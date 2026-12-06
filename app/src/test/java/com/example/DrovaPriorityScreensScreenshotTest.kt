@@ -48,10 +48,9 @@ class DrovaPriorityScreensScreenshotTest {
     fun customerHomeBottom() {
         composeTestRule.setContent {
             DrovaAppTheme {
-                Box(Modifier.fillMaxSize().background(DrovaColors.Background)) { DrovaHomeScreen() }
+                Box(Modifier.fillMaxSize().background(DrovaColors.Background)) { DrovaHomeScreen(initialScroll = 4000) }
             }
         }
-        composeTestRule.onNodeWithText("لحمة بلدي").performScrollTo()
         composeTestRule.waitForIdle()
         composeTestRule.onRoot().captureRoboImage(filePath = "src/test/screenshots/priority-4-customer-home-bottom.png")
     }

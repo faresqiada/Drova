@@ -48,12 +48,12 @@ import com.example.ui.drova.PoppinsFamily
 
 /** Customer home, matching the owner's reference screen item for item. */
 @Composable
-fun DrovaHomeScreen(modifier: Modifier = Modifier) {
+fun DrovaHomeScreen(modifier: Modifier = Modifier, initialScroll: Int = 0) {
     Column(modifier.fillMaxSize().background(DrovaColors.Background)) {
         Column(
             Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState(initialScroll))
                 .padding(horizontal = DrovaSpace.screen)
         ) {
             Spacer(Modifier.height(DrovaSpace.lg))
