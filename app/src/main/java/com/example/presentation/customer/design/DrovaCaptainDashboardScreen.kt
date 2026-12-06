@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Wallet
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -31,18 +30,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.ui.drova.DrovaBadge
 import com.example.ui.drova.DrovaBottomBar
 import com.example.ui.drova.DrovaCard
 import com.example.ui.drova.DrovaColors
 import com.example.ui.drova.DrovaPrimaryButton
+import com.example.ui.drova.DrovaRadius
 import com.example.ui.drova.DrovaSpace
 import com.example.ui.drova.DrovaText
 import com.example.ui.drova.PoppinsFamily
 
-/** Captain app - Dashboard, in the owner's reference language. */
+/** Captain app - Dashboard, drawn on the board tokens. */
 @Composable
 fun DrovaCaptainDashboardScreen(
     online: Boolean = true,
@@ -54,32 +53,27 @@ fun DrovaCaptainDashboardScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = DrovaSpace.screen)
-                .padding(top = DrovaSpace.xl, bottom = 110.dp)
+                .padding(top = DrovaSpace.xl, bottom = 96.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier
                         .size(46.dp)
                         .clip(CircleShape)
-                        .background(DrovaColors.PrimarySoft),
+                        .background(DrovaColors.Purple),
                     contentAlignment = Alignment.Center
-                ) {
-                    Text("م", style = DrovaText.h6.copy(color = DrovaColors.PrimaryDark))
-                }
+                ) { Text("م", style = DrovaText.h6.copy(color = DrovaColors.Lemon)) }
                 Spacer(Modifier.width(DrovaSpace.md))
                 Column(Modifier.weight(1f)) {
-                    Text("محمود السيد", style = DrovaText.bodyStrong.copy(fontSize = 15.sp))
-                    Text(
-                        if (online) "متاح للطلبات" else "مش متاح دلوقتي",
-                        style = DrovaText.caption.copy(color = DrovaColors.Primary)
-                    )
+                    Text("محمود السيد", style = DrovaText.bodyStrong)
+                    Text(if (online) "متاح للطلبات" else "مش متاح دلوقتي", style = DrovaText.caption)
                 }
                 Switch(
                     checked = online,
                     onCheckedChange = {},
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = DrovaColors.White,
-                        checkedTrackColor = DrovaColors.Primary,
+                        checkedThumbColor = DrovaColors.Purple,
+                        checkedTrackColor = DrovaColors.Lemon,
                         uncheckedThumbColor = DrovaColors.White,
                         uncheckedTrackColor = DrovaColors.Divider
                     )
@@ -87,37 +81,20 @@ fun DrovaCaptainDashboardScreen(
             }
             Spacer(Modifier.height(DrovaSpace.lg))
 
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Brush.linearGradient(listOf(DrovaColors.Primary, DrovaColors.PrimaryDark)))
-            ) {
+            DrovaCard(color = DrovaColors.Purple, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(DrovaSpace.lg)) {
-                    Text(
-                        "أرباح النهاردة",
-                        style = DrovaText.caption.copy(color = DrovaColors.White.copy(alpha = 0.85f))
-                    )
+                    Text("أرباح النهاردة", style = DrovaText.small.copy(color = DrovaColors.TextOnDark.copy(alpha = 0.7f)))
                     Spacer(Modifier.height(DrovaSpace.xs))
-                    Text(
-                        "٤٢٠ ج.م",
-                        style = DrovaText.priceLarge.copy(fontFamily = PoppinsFamily, fontSize = 26.sp, color = DrovaColors.White)
-                    )
+                    Text("٤٢٠ ج.م", style = DrovaText.priceLarge.copy(fontFamily = PoppinsFamily, color = DrovaColors.Lemon))
                     Spacer(Modifier.height(DrovaSpace.md))
-                    Row(horizontalArrangement = Arrangement.spacedBy(DrovaSpace.xxl)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(DrovaSpace.xl)) {
                         Column {
-                            Text("٨ رحلات", style = DrovaText.bodyStrong.copy(color = DrovaColors.White))
-                            Text(
-                                "آخر ٦ ساعات",
-                                style = DrovaText.caption.copy(color = DrovaColors.White.copy(alpha = 0.75f))
-                            )
+                            Text("٨ رحلات", style = DrovaText.bodyStrong.copy(color = DrovaColors.TextOnDark))
+                            Text("آخر ٦ ساعات", style = DrovaText.caption.copy(color = DrovaColors.TextOnDark.copy(alpha = 0.6f)))
                         }
                         Column {
-                            Text("٤.٩ ★", style = DrovaText.bodyStrong.copy(color = DrovaColors.White))
-                            Text(
-                                "تقييمك",
-                                style = DrovaText.caption.copy(color = DrovaColors.White.copy(alpha = 0.75f))
-                            )
+                            Text("٤.٩ ★", style = DrovaText.bodyStrong.copy(color = DrovaColors.TextOnDark))
+                            Text("تقييمك", style = DrovaText.caption.copy(color = DrovaColors.TextOnDark.copy(alpha = 0.6f)))
                         }
                     }
                 }
@@ -128,123 +105,53 @@ fun DrovaCaptainDashboardScreen(
                 listOf("طلبات مكتملة" to "٨", "ساعات العمل" to "٦", "بونص" to "٤٥").forEach { stat ->
                     DrovaCard(modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(DrovaSpace.md)) {
-                            Text(stat.second, style = DrovaText.h5.copy(fontFamily = PoppinsFamily, fontSize = 20.sp))
-                            Text(stat.first, style = DrovaText.caption.copy(fontSize = 10.sp), maxLines = 1)
+                            Text(stat.second, style = DrovaText.h6.copy(fontFamily = PoppinsFamily))
+                            Text(stat.first, style = DrovaText.caption, maxLines = 1)
                         }
                     }
                 }
             }
             Spacer(Modifier.height(DrovaSpace.lg))
 
-            Text("طلب جديد", style = DrovaText.h6.copy(fontSize = 16.sp))
+            Text("طلب جديد", style = DrovaText.h6)
             Spacer(Modifier.height(DrovaSpace.md))
             DrovaCard(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(DrovaSpace.md)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(100.dp), color = DrovaColors.PrimarySoft) {
-                            Text(
-                                "يوصلك في ١٢ دقيقة",
-                                style = DrovaText.caption.copy(color = DrovaColors.PrimaryDark),
-                                modifier = Modifier.padding(horizontal = DrovaSpace.md, vertical = 4.dp)
-                            )
-                        }
+                        DrovaBadge("يوصلك في ١٢ دقيقة", background = DrovaColors.LemonSoft)
                         Spacer(Modifier.weight(1f))
-                        Text("٣٥ ج.م", style = DrovaText.price.copy(fontFamily = PoppinsFamily, color = DrovaColors.PrimaryDark))
+                        Text("٣٥ ج.م", style = DrovaText.price.copy(color = DrovaColors.Purple))
                     }
                     Spacer(Modifier.height(DrovaSpace.md))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.LocationOn,
-                            contentDescription = null,
-                            tint = DrovaColors.Primary,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        Icon(Icons.Filled.LocationOn, contentDescription = null, tint = DrovaColors.Olive, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(DrovaSpace.sm))
-                        Text("مطعم الشرقاوي، سموحة", style = DrovaText.body.copy(fontSize = 13.sp))
+                        Text("مطعم الشرقاوي، سموحة", style = DrovaText.body)
                     }
                     Spacer(Modifier.height(DrovaSpace.sm))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.Home,
-                            contentDescription = null,
-                            tint = DrovaColors.Ink,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        Icon(Icons.Filled.Home, contentDescription = null, tint = DrovaColors.Purple, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(DrovaSpace.sm))
-                        Text(DrovaSample.address, style = DrovaText.body.copy(fontSize = 13.sp), maxLines = 1)
+                        Text(DrovaSample.address, style = DrovaText.body, maxLines = 1)
                     }
                     Spacer(Modifier.height(DrovaSpace.md))
-                    Row(
+                    Box(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(DrovaColors.MintDeep)
-                            .padding(horizontal = DrovaSpace.md, vertical = DrovaSpace.md),
-                        verticalAlignment = Alignment.CenterVertically
+                            .height(120.dp)
+                            .clip(RoundedCornerShape(DrovaRadius.md))
+                            .background(DrovaColors.SurfaceAlt),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            Icons.Filled.DirectionsBike,
-                            contentDescription = null,
-                            tint = DrovaColors.PrimaryDark,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(DrovaSpace.sm))
-                        Text(
-                            "٤.٢ كم",
-                            style = DrovaText.bodyStrong.copy(fontSize = 13.sp, color = DrovaColors.PrimaryDark)
-                        )
-                        Spacer(Modifier.weight(1f))
-                        Text(
-                            "١٢ دقيقة",
-                            style = DrovaText.bodyStrong.copy(fontSize = 13.sp, color = DrovaColors.PrimaryDark)
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.DirectionsBike, contentDescription = null, tint = DrovaColors.Purple, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(DrovaSpace.sm))
+                            Text("٤.٢ كم · ١٢ دقيقة", style = DrovaText.caption.copy(color = DrovaColors.Ink))
+                        }
                     }
                     Spacer(Modifier.height(DrovaSpace.md))
                     DrovaPrimaryButton("اقبل الطلب", icon = Icons.Filled.Wallet)
                 }
-            }
-            Spacer(Modifier.height(DrovaSpace.lg))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("آخر الرحلات", style = DrovaText.h6.copy(fontSize = 16.sp), modifier = Modifier.weight(1f))
-                Text("شوف الكل", style = DrovaText.caption.copy(fontSize = 11.sp, color = DrovaColors.Primary))
-            }
-            Spacer(Modifier.height(DrovaSpace.md))
-            listOf(
-                Triple("مطعم الشرقاوي", "٤.٢ كم · ١٢ دقيقة", "٣٥ ج.م"),
-                Triple("كافيه الرصيف", "٢.٨ كم · ٩ دقايق", "٢٨ ج.م")
-            ).forEach { trip ->
-                DrovaCard(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        Modifier.padding(DrovaSpace.md),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(DrovaColors.PrimarySoft),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Filled.DirectionsBike,
-                                contentDescription = null,
-                                tint = DrovaColors.PrimaryDark,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        Spacer(Modifier.width(DrovaSpace.md))
-                        Column(Modifier.weight(1f)) {
-                            Text(trip.first, style = DrovaText.bodyStrong.copy(fontSize = 13.sp), maxLines = 1)
-                            Text(trip.second, style = DrovaText.caption.copy(fontSize = 10.sp), maxLines = 1)
-                        }
-                        Text(
-                            trip.third,
-                            style = DrovaText.price.copy(fontFamily = PoppinsFamily, fontSize = 13.sp, color = DrovaColors.PrimaryDark)
-                        )
-                    }
-                }
-                Spacer(Modifier.height(DrovaSpace.sm))
             }
         }
         DrovaBottomBar(
@@ -255,7 +162,9 @@ fun DrovaCaptainDashboardScreen(
                 Icons.Filled.Person to "حسابي"
             ),
             selectedIndex = 0,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = DrovaSpace.screen, vertical = DrovaSpace.lg)
         )
     }
 }

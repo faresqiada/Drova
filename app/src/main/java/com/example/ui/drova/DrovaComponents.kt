@@ -72,10 +72,10 @@ fun DrovaPrimaryButton(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (icon != null) {
-                Icon(icon, contentDescription = null, tint = DrovaColors.TextOnLemon, modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = null, tint = DrovaColors.Purple, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(DrovaSpace.sm))
             }
-            Text(text, style = DrovaText.button, color = DrovaColors.TextOnLemon)
+            Text(text, style = DrovaText.button, color = DrovaColors.Purple)
         }
     }
 }
@@ -91,12 +91,12 @@ fun DrovaSecondaryButton(
             .fillMaxWidth()
             .height(DrovaSize.button),
         shape = RoundedCornerShape(DrovaRadius.pill),
-        color = DrovaColors.White,
-        border = BorderStroke(1.dp, DrovaColors.Divider),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, DrovaColors.Purple),
         onClick = onClick
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text, style = DrovaText.button, color = DrovaColors.Ink)
+            Text(text, style = DrovaText.button, color = DrovaColors.Purple)
         }
     }
 }
@@ -290,30 +290,29 @@ fun DrovaBottomBar(
     onSelect: (Int) -> Unit = {}
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = DrovaColors.White
+        modifier = modifier
+            .fillMaxWidth()
+            .height(DrovaSize.navBar),
+        shape = RoundedCornerShape(DrovaRadius.pill),
+        color = DrovaColors.Lemon
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(DrovaSize.navBar)
-                .padding(horizontal = DrovaSpace.sm),
+            modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEachIndexed { index, item ->
                 val active = index == selectedIndex
-                val tint = if (active) DrovaColors.Primary else DrovaColors.TextMuted
+                val tint = if (active) DrovaColors.Purple else DrovaColors.Purple.copy(alpha = 0.45f)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(DrovaRadius.lg))
+                        .clip(RoundedCornerShape(DrovaRadius.pill))
                         .clickable { onSelect(index) }
                         .padding(horizontal = DrovaSpace.md, vertical = DrovaSpace.xs)
                 ) {
                     Icon(item.first, contentDescription = item.second, tint = tint, modifier = Modifier.size(DrovaSize.icon))
-                    Spacer(Modifier.height(2.dp))
-                    Text(item.second, style = DrovaText.caption.copy(fontSize = 10.sp, color = tint))
+                    Text(item.second, style = DrovaText.caption.copy(color = tint))
                 }
             }
         }
