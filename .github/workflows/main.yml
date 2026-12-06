@@ -30,12 +30,6 @@ jobs:
       - name: Make Gradle Wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Prepare build secrets
-        env:
-          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
-        run: |
-          printf 'MAPS_API_KEY=%s\n' "$MAPS_API_KEY" > .env
-
       - name: Restore fixed debug keystore
         env:
           DROVA_DEBUG_KEYSTORE_BASE64: ${{ secrets.DROVA_DEBUG_KEYSTORE_BASE64 }}
