@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.Test
+
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 
 plugins {
@@ -78,6 +80,13 @@ secrets {
 }
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+
+// Robolectric pulls its android-all jar from Maven Central at test time; GitHub runners
+// get rate limited there, so point it at Google's Maven Central mirror.
+tasks.withType<Test>().configureEach {
+  systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+  systemProperty("robolectric.dependency.repo.id", "central")
+}
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
