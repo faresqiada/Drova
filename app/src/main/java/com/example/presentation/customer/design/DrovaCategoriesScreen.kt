@@ -81,7 +81,7 @@ fun DrovaCategoriesScreen(modifier: Modifier = Modifier, onBack: () -> Unit = {}
                         DrovaCard(modifier = Modifier.weight(1f)) {
                             Column(Modifier.padding(DrovaSpace.sm)) {
                                 DrovaPhoto(
-                                    modifier = Modifier.fillMaxWidth().aspectRatio(1.35f),
+                                    modifier = Modifier.fillMaxWidth().aspectRatio(1.75f),
                                     photoRes = category.photo,
                                     shape = RoundedCornerShape(DrovaRadius.md)
                                 )
