@@ -83,7 +83,11 @@ object ServiceLocator {
 
     val orderRepository: OrderRepository by lazy {
         OrderRepositoryImpl(
-            pickupProofService = pickupProofService
+            pickupProofService = pickupProofService,
+            roleProvider = {
+                sessionManager.currentUser.value?.role
+                    ?: sessionManager.selectedRole.value
+            }
         )
     }
 

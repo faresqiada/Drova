@@ -47,7 +47,17 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow read: if isAdmin() || isOrderCustomer(orderId) || isOrderRestaurant(orderId) || isAssignedCaptain(orderId);
+      // Reads must also hold for list queries, and the helper functions above use get(), which
+      // only works for a single document. So the fields the app filters on are checked directly:
+      // a role may list only the orders it takes part in, plus a captain may list unclaimed orders
+      // that are ready for pickup when the query carries both of those filters.
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.customerId == request.auth.uid)
+        || (signedIn() && resource.data.restaurantId == request.auth.uid)
+        || (signedIn() && resource.data.captainId == request.auth.uid)
+        || (signedIn()
+            && resource.data.status == 'READY_FOR_PICKUP'
+            && resource.data.captainId == null);
 
       allow create: if isCustomer()
         && request.resource.data.customerId == request.auth.uid
@@ -123,8 +133,9 @@ service cloud.firestore {
     }
 
     match /restaurants/{restaurantId} {
-      allow read: if isAdmin();
-      allow write: if false;
+      // Any signed-in user browses restaurants; only the owner (document id == uid) or an admin writes.
+      allow read: if signedIn();
+      allow write: if isAdmin() || (isRestaurant() && restaurantId == request.auth.uid);
     }
 
     match /captains/{captainId} {
@@ -204,7 +215,7 @@ service cloud.firestore {
       allow create: if isAdmin()
         || (signedIn()
         && request.auth.uid == userId
-        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.firebase.sign_in_provider in ['google.com', 'phone']
         && request.resource.data.role == 'CUSTOMER'
         && request.resource.data.keys().hasOnly(['role', 'email', 'full_name'])
         && (!request.resource.data.keys().hasAny(['email'])

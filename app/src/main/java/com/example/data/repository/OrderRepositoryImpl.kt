@@ -2,6 +2,7 @@ package com.example.data.repository
 
 import com.example.core.result.DrovaError
 import com.example.core.result.DrovaResult
+import com.example.data.order.OrderQueryPlan
 import com.example.data.pickupproof.PickupProofService
 import com.example.domain.model.Order
 import com.example.domain.model.OrderCoordinates
@@ -19,6 +20,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Query
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,34 +40,71 @@ import java.util.Locale
 class OrderRepositoryImpl(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
-    private val pickupProofService: PickupProofService? = null
+    private val pickupProofService: PickupProofService? = null,
+    private val roleProvider: () -> UserRole = { UserRole.CUSTOMER }
 ) : OrderRepository {
 
     private val _orders = MutableStateFlow<List<Order>>(emptyList())
-    override val allOrders: StateFlow<List<Order>> = _orders.asStateFlow()
-
-    private val registration: ListenerRegistration = firestore.collection(COLLECTION)
-        .addSnapshotListener { snapshot, error ->
-            if (error != null) return@addSnapshotListener
-            _orders.value = snapshot?.documents.orEmpty().mapNotNull { it.toOrder() }
+    override val allOrders: StateFlow<List<Order>>
+        get() {
+            ensureObserving()
+            return _orders.asStateFlow()
         }
+
+    // The published rules deny an unfiltered orders query to everyone but an admin, so every
+    // listener carries the filter the rules expect for the signed-in role (see OrderQueryPlan).
+    private val registrations = mutableListOf<ListenerRegistration>()
+    private val sources = mutableMapOf<Int, List<Order>>()
+    private var observingKey: String? = null
+
+    @Synchronized
+    private fun ensureObserving() {
+        val uid = auth.currentUser?.uid ?: return
+        val role = roleProvider()
+        val key = "${role.name}:$uid"
+        if (key == observingKey) return
+        registrations.forEach { it.remove() }
+        registrations.clear()
+        sources.clear()
+        _orders.value = emptyList()
+        observingKey = key
+        OrderQueryPlan.forRole(role, uid).forEachIndexed { index, filters ->
+            var query: Query = firestore.collection(COLLECTION)
+            filters.forEach { filter -> query = query.whereEqualTo(filter.field, filter.value) }
+            registrations += query.addSnapshotListener { snapshot, error ->
+                if (error != null) return@addSnapshotListener
+                sources[index] = snapshot?.documents.orEmpty().mapNotNull { it.toOrder() }
+                _orders.value = sources.toSortedMap().values.flatten().distinctBy { it.id }
+            }
+        }
+    }
 
     // ---- queries ----
 
-    override fun getCustomerOrders(customerId: String): List<Order> =
-        _orders.value.filter { customerId.isEmpty() || it.customerId == customerId }
+    override fun getCustomerOrders(customerId: String): List<Order> {
+        ensureObserving()
+        return _orders.value.filter { customerId.isEmpty() || it.customerId == customerId }
+    }
 
-    override fun getRestaurantOrders(restaurantId: String): List<Order> =
-        _orders.value.filter { restaurantId.isEmpty() || it.restaurantId == restaurantId }
+    override fun getRestaurantOrders(restaurantId: String): List<Order> {
+        ensureObserving()
+        return _orders.value.filter { restaurantId.isEmpty() || it.restaurantId == restaurantId }
+    }
 
-    override fun getCaptainOrders(captainId: String): List<Order> =
-        _orders.value.filter { it.captainId == captainId }
+    override fun getCaptainOrders(captainId: String): List<Order> {
+        ensureObserving()
+        return _orders.value.filter { it.captainId == captainId }
+    }
 
-    override fun getAvailableOrdersForCaptains(): List<Order> =
-        _orders.value.filter { it.status == OrderStatus.READY_FOR_PICKUP && it.captainId == null }
+    override fun getAvailableOrdersForCaptains(): List<Order> {
+        ensureObserving()
+        return _orders.value.filter { it.status == OrderStatus.READY_FOR_PICKUP && it.captainId == null }
+    }
 
-    override fun getOrderById(orderId: String): Order? =
-        _orders.value.firstOrNull { it.id == orderId }
+    override fun getOrderById(orderId: String): Order? {
+        ensureObserving()
+        return _orders.value.firstOrNull { it.id == orderId }
+    }
 
     // ---- creation ----
 
