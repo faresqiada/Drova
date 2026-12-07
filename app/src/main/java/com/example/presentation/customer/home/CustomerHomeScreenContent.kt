@@ -339,8 +339,7 @@ private fun ActiveOrderBanner(
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f),
                             fontSize = 11.sp,
-                            lineHeight = 18.sp,
-                            includeFontPadding = true
+                            lineHeight = 18.sp
                         )
                     )
                 }

@@ -381,8 +381,7 @@ fun DrovaFlowBottomBar(
                             fontSize = 26.sp,
                             // Cairo's «ج» descender needs the full font metrics; the base
                             // style's 24.sp line box clipped the bottom of the total.
-                            lineHeight = 36.sp,
-                            includeFontPadding = true,
+                            lineHeight = 40.sp,
                             color = DrovaFlowColor.Ink
                         )
                     )
