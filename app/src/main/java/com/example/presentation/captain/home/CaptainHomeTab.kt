@@ -264,7 +264,7 @@ fun CaptainHomeTab(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "${earnings.todayDeliveriesCount} ${if (isAr) "طلبات مكتملة اليوم" else "trips completed"}",
+                                text = "${drovaCount(earnings.todayDeliveriesCount)} ${if (isAr) "طلبات مكتملة اليوم" else "trips completed"}",
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     color = Color.White.copy(alpha = 0.9f),
                                     fontWeight = FontWeight.Medium

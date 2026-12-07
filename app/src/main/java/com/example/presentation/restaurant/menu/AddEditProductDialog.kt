@@ -43,7 +43,7 @@ fun AddEditProductDialog(
     var selectedCategory by remember { mutableStateOf(item?.category ?: (categories.filter { it != "الكل" }.firstOrNull() ?: "شاورما")) }
     var priceText by remember { mutableStateOf(if (item != null) "${item.price}" else "") }
     var descriptionAr by remember { mutableStateOf(item?.descriptionAr.orEmpty()) }
-    var prepTimeText by remember { mutableStateOf(if (item != null) "${item.preparationTimeMin}" else "15") }
+    var prepTimeText by remember { mutableStateOf(if (item != null) "${drovaCount(item.preparationTimeMin)}" else "15") }
     var imageUri by remember { mutableStateOf(item?.imageUri) }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         imageUri = uri?.toString()

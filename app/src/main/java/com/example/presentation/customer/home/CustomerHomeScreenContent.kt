@@ -768,7 +768,7 @@ private fun RestaurantListItem(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (isAr) "${drovaCount(restaurant.deliveryTimeMin)} دقيقة" else "${restaurant.deliveryTimeMin} mins",
+                        text = if (isAr) "${drovaCount(restaurant.deliveryTimeMin)} دقيقة" else "${drovaCount(restaurant.deliveryTimeMin)} mins",
                         style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
                     )
                 }

@@ -398,7 +398,7 @@ fun CaptainModesTab(
                                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                                     )
                                     Text(
-                                        text = "${earnings.todayDeliveriesCount} رحلات",
+                                        text = "${drovaCount(earnings.todayDeliveriesCount)} رحلات",
                                         style = MaterialTheme.typography.titleSmall.copy(
                                             fontWeight = FontWeight.Bold,
                                             color = DrovaTurquoiseHover

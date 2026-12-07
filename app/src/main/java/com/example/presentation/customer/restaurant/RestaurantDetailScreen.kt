@@ -318,7 +318,7 @@ private fun RestaurantHeaderSection(
                             )
                             Spacer(modifier = Modifier.width(2.dp))
                             Text(
-                                text = "(${restaurant.reviewCount})",
+                                text = "(${drovaCount(restaurant.reviewCount)})",
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     color = DrovaTextSecondary,
                                     fontSize = 10.sp
@@ -360,7 +360,7 @@ private fun RestaurantHeaderSection(
                     StatPill(
                         icon = Icons.Default.Timer,
                         label = if (isAr) "وقت التوصيل" else "Time",
-                        value = "${restaurant.deliveryTimeMin} ${if (isAr) "دقيقة" else "min"}"
+                        value = "${drovaCount(restaurant.deliveryTimeMin)} ${if (isAr) "دقيقة" else "min"}"
                     )
 
                     StatPill(
@@ -507,7 +507,7 @@ private fun MenuItemRowCard(
 
                     if (item.preparationTimeMin > 0) {
                         Text(
-                            text = "• ${item.preparationTimeMin} ${if (isAr) "دقيقة تحضير" else "min prep"}",
+                            text = "• ${drovaCount(item.preparationTimeMin)} ${if (isAr) "دقيقة تحضير" else "min prep"}",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 color = DrovaTextMuted,
                                 fontSize = 10.sp

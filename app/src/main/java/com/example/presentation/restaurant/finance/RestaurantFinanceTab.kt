@@ -456,7 +456,7 @@ private fun SettlementHistoryCard(
                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
                     )
                     Text(
-                        text = "${settlement.ordersCount} طلب",
+                        text = "${drovaCount(settlement.ordersCount)} طلب",
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = DrovaTextPrimary)
                     )
                 }

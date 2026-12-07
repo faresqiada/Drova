@@ -567,7 +567,7 @@ private fun HeroOrderStatusCard(order: Order) {
                     text = if (isAr) {
                         "وقت الوصول ${drovaCount(order.estimatedArrivalMin)} دقيقة"
                     } else {
-                        "ETA ${order.estimatedArrivalMin} mins"
+                        "ETA ${drovaCount(order.estimatedArrivalMin)} mins"
                     },
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,

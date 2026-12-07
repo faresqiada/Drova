@@ -232,7 +232,7 @@ private fun ActiveOrderCard(
 
                 if (order.estimatedArrivalMin > 0) {
                     Text(
-                        text = "${if (isAr) "الوصول خلال:" else "ETA:"} ${order.estimatedArrivalMin} ${if (isAr) "دقيقة" else "min"}",
+                        text = "${if (isAr) "الوصول خلال:" else "ETA:"} ${drovaCount(order.estimatedArrivalMin)} ${if (isAr) "دقيقة" else "min"}",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = DrovaTurquoiseHover,
                             fontWeight = FontWeight.Bold,
