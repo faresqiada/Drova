@@ -300,12 +300,12 @@ private fun CartItemRow(
             contentAlignment = Alignment.Center
         ) {
             AsyncImage(
-                model = item.menuItem.imageUri ?: R.drawable.photo_dish1,
+                model = item.menuItem.imageUri ?: drovaDishPhoto(item.menuItem.id),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                placeholder = androidx.compose.ui.res.painterResource(R.drawable.photo_dish1),
-                error = androidx.compose.ui.res.painterResource(R.drawable.photo_dish1),
-                fallback = androidx.compose.ui.res.painterResource(R.drawable.photo_dish1),
+                placeholder = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.menuItem.id)),
+                error = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.menuItem.id)),
+                fallback = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.menuItem.id)),
                 modifier = Modifier.fillMaxSize()
             )
         }

@@ -73,15 +73,6 @@ fun OrderTrackingScreen(
             contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. The live map card
-            item {
-                FlowMapCard(
-                    etaMinutes = order.estimatedArrivalMin,
-                    isAr = isAr,
-                    active = !order.status.isTerminal && !order.status.isFailure
-                )
-            }
-
             // 2. Where the order is right now
             item {
                 HeroOrderStatusCard(order = order)
@@ -576,107 +567,6 @@ private fun HeroOrderStatusCard(order: Order) {
                     ),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                 )
-            }
-        }
-    }
-}
-
-/** The map the approved tracking screen opens on: mint blocks, a teal route and the ETA pill. */
-@Composable
-private fun FlowMapCard(etaMinutes: Int, isAr: Boolean, active: Boolean) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xFFE6EFE1))
-            .testTag("tracking_map_card")
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val block = Color(0xFFD8E6D2)
-            val street = Color.White
-            val streetW = w * 0.035f
-            for (i in 0..3) {
-                for (j in 0..4) {
-                    val left = i * (w / 4f) + streetW
-                    val top = j * (h / 5f) + streetW
-                    drawRoundRect(
-                        color = block,
-                        topLeft = Offset(left, top),
-                        size = androidx.compose.ui.geometry.Size(w / 4f - streetW * 2, h / 5f - streetW * 2),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f)
-                    )
-                }
-            }
-            for (i in 0..4) {
-                drawRect(
-                    color = street,
-                    topLeft = Offset(i * (w / 4f) - streetW / 2, 0f),
-                    size = androidx.compose.ui.geometry.Size(streetW, h)
-                )
-            }
-            for (j in 0..5) {
-                drawRect(
-                    color = street,
-                    topLeft = Offset(0f, j * (h / 5f) - streetW / 2),
-                    size = androidx.compose.ui.geometry.Size(w, streetW)
-                )
-            }
-            val start = Offset(w * 0.22f, h * 0.78f)
-            val mid = Offset(w * 0.52f, h * 0.50f)
-            val end = Offset(w * 0.70f, h * 0.34f)
-            val route = Path().apply {
-                moveTo(start.x, start.y)
-                quadraticTo(start.x + w * 0.14f, h * 0.66f, mid.x, mid.y)
-                quadraticTo(mid.x + w * 0.06f, h * 0.40f, end.x, end.y)
-            }
-            drawPath(
-                path = route,
-                color = Color(0xFF1E9078),
-                style = Stroke(width = w * 0.014f, cap = StrokeCap.Round)
-            )
-            drawCircle(Color.White, radius = w * 0.022f, center = start)
-            drawCircle(Color(0xFF1E9078), radius = w * 0.013f, center = start)
-            drawCircle(Color.White, radius = w * 0.026f, center = mid)
-            drawCircle(Color(0xFF1E9078), radius = w * 0.016f, center = mid)
-            // destination marker: white ring, teal disc, white centre
-            drawCircle(Color.White, radius = w * 0.046f, center = end)
-            drawCircle(Color(0xFF1E9078), radius = w * 0.040f, center = end)
-            drawCircle(Color.White, radius = w * 0.014f, center = end)
-        }
-        if (etaMinutes > 0 && active) {
-            Surface(
-                shape = RoundedCornerShape(100.dp),
-                color = Color.White,
-                shadowElevation = 3.dp,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = drovaCount(etaMinutes),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Black,
-                            fontSize = 18.sp,
-                            color = DrovaFlowColor.Primary
-                        )
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = if (isAr) "دقيقة وقت الوصول" else "min to arrive",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaFlowColor.Ink
-                        )
-                    )
-                }
             }
         }
     }

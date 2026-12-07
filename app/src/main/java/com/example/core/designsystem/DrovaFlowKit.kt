@@ -95,8 +95,8 @@ fun drovaDishPhoto(seed: String): Int {
     val photos = intArrayOf(
         com.example.R.drawable.photo_dish1,
         com.example.R.drawable.photo_dish2,
-        com.example.R.drawable.photo_bakery,
-        com.example.R.drawable.photo_meat
+        com.example.R.drawable.photo_meat,
+        com.example.R.drawable.photo_bakery
     )
     return photos[(seed.hashCode() and Int.MAX_VALUE) % photos.size]
 }

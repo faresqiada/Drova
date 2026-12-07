@@ -651,7 +651,7 @@ private fun DeliveryRequestCard(
                                 color = DrovaSuccessContainer
                             ) {
                                 Text(
-                                    text = "حافز ${drovaPrice(task.bonusEgp)}",
+                                    text = "${drovaDigits(String.format(java.util.Locale.US, "%.1f", task.bonusEgp))}+",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         color = DrovaSuccessText,
                                         fontWeight = FontWeight.Bold,
