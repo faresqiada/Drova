@@ -116,8 +116,8 @@ class AuthRepositoryImpl(
                         ?: "Your application was rejected. Contact the administration for the reason."
                 )
                 "CAPTAIN_PENDING", "RESTAURANT_PENDING" -> return AuthResult.PendingApproval(
-                    messageAr = "طلبك تحت المراجعة. هيتفعّل حسابك بعد الموافقة، وهيوصلك إيميل بالتفعيل.",
-                    messageEn = "Your application is under review. Your account is activated after approval and you will get an activation email."
+                    messageAr = "طلبك تحت المراجعة. أول ما تتم الموافقة هيتفتح حسابك على طول.",
+                    messageEn = "Your application is under review. As soon as it is approved your account opens."
                 )
                 else -> return AuthResult.Error(
                     messageAr = "دور الحساب غير معروف أو غير موثق في Firestore.",
@@ -859,8 +859,8 @@ class AuthRepositoryImpl(
                 .await()
 
             AuthResult.PendingApproval(
-                messageAr = "تم استلام طلبك وصور مستنداتك. طلبك تحت المراجعة، وهيوصلك إيميل بالتفعيل.",
-                messageEn = "Your application and documents were received. It is under review and you will get an activation email."
+                messageAr = "تم استلام طلبك وصور مستنداتك. طلبك تحت المراجعة، وأول ما تتم الموافقة هيتفتح حسابك.",
+                messageEn = "Your application and documents were received. It is under review; your account opens once it is approved."
             )
         } catch (_: Exception) {
             AuthResult.Error(

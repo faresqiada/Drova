@@ -140,9 +140,9 @@ fun CaptainApplicationScreen(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = if (isAr)
-                    "هنراجع البطاقة والرخصتين، وبعد الموافقة هيوصلك إيميل تفعيل وتقدر تشتغل."
+                    "هنراجع البطاقة والرخصتين، وبعد الموافقة هيتفتح حسابك وتقدر تشتغل."
                 else
-                    "We review the card and the two licences. After approval you get an activation email and can start.",
+                    "We review the card and the two licences. After approval your account opens and you can start.",
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = DrovaTextSecondary,
                     fontSize = 13.sp

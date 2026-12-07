@@ -87,9 +87,9 @@ fun CaptainPendingScreen(
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = if (isAr)
-                    "وصلتنا بياناتك وصور المستندات. بعد الموافقة هيوصلك إيميل تفعيل، وبعدها تقدر تسجل دخول وتشتغل."
+                    "وصلتنا بياناتك وصور المستندات. أول ما تتم الموافقة هيتفتح حسابك على طول وتقدر تشتغل."
                 else
-                    "We received your details and documents. After approval you get an activation email, then you can sign in and start.",
+                    "We received your details and documents. As soon as it is approved your account opens and you can start.",
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = DrovaTextSecondary,
                     fontSize = 14.sp
