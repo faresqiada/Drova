@@ -39,6 +39,14 @@ fun RestaurantMenuTab(
     val searchQuery by restaurantViewModel.menuSearchQuery.collectAsState()
     val isAddEditOpen by restaurantViewModel.isAddEditProductOpen.collectAsState()
     val editingProduct by restaurantViewModel.editingProduct.collectAsState()
+    var showImportDialog by remember { mutableStateOf(false) }
+
+    if (showImportDialog) {
+        MenuImportDialog(
+            restaurantViewModel = restaurantViewModel,
+            onDismiss = { showImportDialog = false }
+        )
+    }
 
     // Add / Edit Dialog
     if (isAddEditOpen) {
@@ -134,6 +142,30 @@ fun RestaurantMenuTab(
                             .height(50.dp)
                             .testTag("search_menu_items")
                     )
+
+                    // Whole-menu import: the single-item add stays on the button below.
+                    OutlinedButton(
+                        onClick = { showImportDialog = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp)
+                            .testTag("open_menu_import"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Upload,
+                            contentDescription = null,
+                            tint = DrovaTurquoise
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (isAr) "استيراد المنيو كله من ملف" else "Import the whole menu from a file",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = DrovaTextPrimary
+                            )
+                        )
+                    }
 
                     // Categories Horizontal Row
                     LazyRow(

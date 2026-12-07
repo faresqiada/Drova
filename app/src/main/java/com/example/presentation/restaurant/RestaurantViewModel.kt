@@ -583,6 +583,38 @@ class RestaurantViewModel(
         }
     }
 
+    /** Adds a whole parsed menu at once, keeping the single-item add untouched. */
+    fun importMenuItems(items: List<com.example.presentation.restaurant.menu.ParsedMenuItem>) {
+        if (items.isEmpty()) return
+        val restId = restaurantData.value?.id ?: return
+        viewModelScope.launch {
+            items.forEachIndexed { index, parsed ->
+                restaurantRepository.addMenuItem(
+                    restId,
+                    MenuItem(
+                        id = "imp_${System.currentTimeMillis()}_$index",
+                        nameAr = parsed.name,
+                        nameEn = parsed.name,
+                        category = parsed.category,
+                        price = parsed.price,
+                        descriptionAr = "",
+                        preparationTimeMin = 15,
+                        isAvailable = true
+                    )
+                )
+            }
+            triggerAlert(
+                RestaurantAlert(
+                    titleAr = "تم استيراد المنيو",
+                    titleEn = "Menu imported",
+                    messageAr = "اتضاف ${items.size} صنف للمنيو",
+                    messageEn = "${items.size} items added to the menu",
+                    type = AlertType.SUCCESS
+                )
+            )
+        }
+    }
+
     fun deleteMenuItem(itemId: String) {
         val restId = restaurantData.value?.id ?: "rest_1"
         viewModelScope.launch {
