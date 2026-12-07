@@ -201,7 +201,9 @@ class ScreenshotAuthRepository : AuthRepository {
 /** Gives viewModelScope a main dispatcher inside the JVM screenshot harness. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainDispatcherRule(
-    private val dispatcher: TestDispatcher = UnconfinedTestDispatcher()
+    // A standard dispatcher never runs queued work on its own, so a screen that leaves a
+    // coroutine in flight cannot throw into the next screen's test.
+    private val dispatcher: TestDispatcher = kotlinx.coroutines.test.StandardTestDispatcher()
 ) : TestWatcher() {
     private var previousHandler: Thread.UncaughtExceptionHandler? = null
 
