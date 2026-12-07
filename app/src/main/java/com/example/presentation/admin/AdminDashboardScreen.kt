@@ -22,6 +22,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import com.example.core.designsystem.DrovaFlowColor
+import com.example.core.designsystem.drovaCount
+import com.example.core.designsystem.drovaPrice
+import com.example.core.designsystem.DrovaApprovedMark
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -85,20 +91,49 @@ fun AdminDashboardScreen(
                 .drovaPageGradient(),
             containerColor = Color.Transparent,
             topBar = {
-                TopAppBar(
-                    title = { Text("DROVA Admin", fontWeight = FontWeight.Bold, color = DrovaDeep) },
-                    colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent
-                    ),
-                    navigationIcon = {
-                        Icon(Icons.Default.AdminPanelSettings, contentDescription = null, tint = DrovaTurquoise)
-                    },
-                    actions = {
-                        IconButton(onClick = viewModel::verifyAndStart) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    DrovaApprovedMark(size = 34.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "إدارة دروفا",
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontWeight = FontWeight.Black,
+                                fontSize = 22.sp,
+                                color = DrovaFlowColor.Ink
+                            )
+                        )
+                        Text(
+                            text = "بيانات المنصة الحقيقية",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 12.sp,
+                                color = DrovaFlowColor.Muted
+                            )
+                        )
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.White,
+                        shadowElevation = 2.dp,
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clickable { viewModel.verifyAndStart() }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "تحديث",
+                                tint = DrovaFlowColor.Primary,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
-                )
+                }
             }
         ) { padding ->
             if (selectedRecord != null) {
@@ -143,11 +178,30 @@ private fun AdminHome(
     val pendingRoleRequests = roleRequests.count { it.text("status")?.uppercase() == "PENDING" }
     Column(modifier = modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AdminSection.values().forEach { item ->
-                AssistChip(onClick = { viewModel.selectSection(item) }, label = { Text(item.titleAr) }, leadingIcon = null)
+                val selected = item == section
+                Surface(
+                    shape = RoundedCornerShape(100.dp),
+                    color = if (selected) DrovaFlowColor.Primary else Color.White,
+                    shadowElevation = if (selected) 0.dp else 1.dp,
+                    modifier = Modifier.clickable { viewModel.selectSection(item) }
+                ) {
+                    Text(
+                        text = item.titleAr,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = if (selected) Color.White else DrovaFlowColor.Ink
+                        ),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)
+                    )
+                }
             }
         }
         if (pendingRoleRequests > 0) {
@@ -194,8 +248,18 @@ private fun Overview(
     val completed = orders.count { it.text("status") in setOf("DELIVERED", "COMPLETED") }
     val pendingAssignments = assignments.count { it.text("status")?.uppercase() == "PENDING" }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { Text("ملخص البيانات الحقيقية", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
-        item { MetricGrid(listOf("إجمالي الطلبات" to orders.size.toString(), "النشطة" to active.toString(), "المكتملة" to completed.toString(), "المطاعم" to restaurants.size.toString(), "الكباتن" to captains.size.toString(), "المستخدمون" to users.size.toString(), "طلبات التعيين المعلقة" to pendingAssignments.toString(), "طلبات اعتماد الأدوار" to pendingRoleRequests.toString(), "المالية" to "N/A")) }
+        item {
+            Text(
+                text = "ملخص البيانات الحقيقية",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = DrovaFlowColor.Ink
+                ),
+                modifier = Modifier.padding(bottom = 2.dp)
+            )
+        }
+        item { MetricGrid(listOf("إجمالي الطلبات" to orders.size.toString(), "النشطة" to active.toString(), "المكتملة" to completed.toString(), "المطاعم" to restaurants.size.toString(), "الكباتن" to captains.size.toString(), "المستخدمون" to users.size.toString(), "طلبات التعيين المعلقة" to pendingAssignments.toString(), "طلبات اعتماد الأدوار" to pendingRoleRequests.toString(), "المالية" to "غير متاح")) }
     }
 }
 
@@ -205,11 +269,21 @@ private fun MetricGrid(values: List<Pair<String, String>>) {
         values.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 row.forEach { (label, value) ->
-                    Card(modifier = Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = DrovaSurface)) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = Color.White,
+                        shadowElevation = 1.dp,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Column(modifier = Modifier.padding(14.dp)) {
-                            Text(label, color = DrovaTextSecondary, fontSize = 12.sp)
+                            Text(label, color = DrovaFlowColor.Muted, fontSize = 12.sp)
                             Spacer(Modifier.height(6.dp))
-                            Text(value, color = DrovaCharcoal, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                            Text(
+                                text = if (value.all { it.isDigit() }) drovaCount(value.toInt()) else value,
+                                color = DrovaFlowColor.Ink,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 22.sp
+                            )
                         }
                     }
                 }
@@ -226,14 +300,38 @@ private fun RecordList(title: String, records: List<AdminRecord>, onOpen: (Admin
         return
     }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+        item {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = DrovaFlowColor.Ink
+                )
+            )
+        }
         items(records, key = { it.id }) { record ->
-            Card(onClick = { onOpen(record) }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = DrovaSurface)) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = Color.White,
+                shadowElevation = 1.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpen(record) }
+            ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text(record.text("name") ?: record.text("orderNumber") ?: record.id, fontWeight = FontWeight.Bold)
-                    Text("ID: ${record.id}", color = DrovaTextSecondary, fontSize = 12.sp)
-                    record.text("status")?.let { Text("Status: $it", color = DrovaTurquoise, fontSize = 13.sp) }
-                    record.number("totalEgp")?.let { Text("Total: ${"%.2f".format(it)}", fontSize = 13.sp) }
+                    Text(
+                        text = record.text("name") ?: record.text("orderNumber") ?: record.id,
+                        fontWeight = FontWeight.Bold,
+                        color = DrovaFlowColor.Ink
+                    )
+                    Text("الرقم: ${record.id}", color = DrovaFlowColor.Muted, fontSize = 12.sp)
+                    record.text("status")?.let {
+                        Text("الحالة: $it", color = DrovaFlowColor.Primary, fontSize = 13.sp)
+                    }
+                    record.number("totalEgp")?.let {
+                        Text("الإجمالي: ${drovaPrice(it)}", fontSize = 13.sp, color = DrovaFlowColor.Ink)
+                    }
                 }
             }
         }
@@ -309,7 +407,7 @@ private fun AdminRecordDetail(
                 Surface(color = DrovaSurface, shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, DrovaBorder), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(10.dp)) {
                         Text(key, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text(value?.toString() ?: "N/A", color = DrovaTextSecondary, fontSize = 13.sp)
+                        Text(value?.toString() ?: "غير متاح", color = DrovaFlowColor.Muted, fontSize = 13.sp)
                     }
                 }
             }
