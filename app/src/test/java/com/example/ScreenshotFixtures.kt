@@ -7,6 +7,7 @@ import com.example.data.mock.DrovaMockData
 import com.example.domain.model.CaptainMode
 import com.example.domain.model.MenuItem
 import com.example.domain.model.Order
+import com.example.domain.model.OrderItem
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.OrderTimelineEvent
 import com.example.domain.model.PickupProof
