@@ -4,1068 +4,1174 @@
   "addressAr": "West Point Mall, Vodafone Square, 6th of October City (2), Giza Governorate 3225011, Egypt",
   "phone": "01287966669",
   "categoryEn": "Bakery & Desserts",
-  "categoryAr": "",
+  "categoryAr": "حلويات ومخبوزات",
   "isOpen": true,
   "menu": [
     {
       "id": "cnmn_001",
       "nameEn": "Classic Roll 4 PCS",
-      "nameAr": "Classic Roll 4 PCS",
+      "nameAr": "كلاسيك رول ٤ قطع",
       "descriptionAr": "",
       "price": 420.0,
       "category": "CNMN BOX TO GO 4 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٤ قطع"
     },
     {
       "id": "cnmn_002",
       "nameEn": "Caramel Nuts Roll 4 PCS",
-      "nameAr": "Caramel Nuts Roll 4 PCS",
+      "nameAr": "كراميل مكسرات رول ٤ قطع",
       "descriptionAr": "",
       "price": 520.0,
       "category": "CNMN BOX TO GO 4 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٤ قطع"
     },
     {
       "id": "cnmn_003",
       "nameEn": "Caramel Pecan Roll 4 PCS",
-      "nameAr": "Caramel Pecan Roll 4 PCS",
+      "nameAr": "كراميل بيكان رول ٤ قطع",
       "descriptionAr": "",
       "price": 620.0,
       "category": "CNMN BOX TO GO 4 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٤ قطع"
     },
     {
       "id": "cnmn_004",
       "nameEn": "Chocolate Roll 4 PCS",
-      "nameAr": "Chocolate Roll 4 PCS",
+      "nameAr": "شوكولاتة رول ٤ قطع",
       "descriptionAr": "",
       "price": 460.0,
       "category": "CNMN BOX TO GO 4 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٤ قطع"
     },
     {
       "id": "cnmn_005",
       "nameEn": "Cnmn chocolate",
-      "nameAr": "Cnmn chocolate",
+      "nameAr": "سينامون شوكلت",
       "descriptionAr": "",
       "price": 460.0,
       "category": "CNMN BOX TO GO 4 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٤ قطع"
     },
     {
       "id": "cnmn_006",
       "nameEn": "Mix Caramel Nuts Roll 4 PCS",
-      "nameAr": "Mix Caramel Nuts Roll 4 PCS",
+      "nameAr": "ميكس كراميل ومكسرات رول ٤ قطع",
       "descriptionAr": "",
       "price": 480.0,
       "category": "CNMN BOX TO GO 4 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٤ قطع"
     },
     {
       "id": "cnmn_007",
       "nameEn": "Mix Caramel Pecan Roll 4 PCS",
-      "nameAr": "Mix Caramel Pecan Roll 4 PCS",
+      "nameAr": "ميكس كراميل وبيكان رول ٤ قطع",
       "descriptionAr": "",
       "price": 540.0,
       "category": "CNMN BOX TO GO 4 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٤ قطع"
     },
     {
       "id": "cnmn_008",
       "nameEn": "Mix Chocolate Roll 4 PCS",
-      "nameAr": "Mix Chocolate Roll 4 PCS",
+      "nameAr": "ميكس شوكولاتة رول ٤ قطع",
       "descriptionAr": "",
       "price": 440.0,
       "category": "CNMN BOX TO GO 4 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٤ قطع"
     },
     {
       "id": "cnmn_009",
       "nameEn": "Mini Classic roll 9 PCS",
-      "nameAr": "Mini Classic roll 9 PCS",
+      "nameAr": "ميني كلاسيك رول ٩ قطع",
       "descriptionAr": "",
       "price": 500.0,
       "category": "CNMN BOX TO GO 9 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٩ قطع"
     },
     {
       "id": "cnmn_010",
       "nameEn": "Mini Chocolate Roll 9 PCS",
-      "nameAr": "Mini Chocolate Roll 9 PCS",
+      "nameAr": "ميني شوكولاتة رول ٩ قطع",
       "descriptionAr": "",
       "price": 550.0,
       "category": "CNMN BOX TO GO 9 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٩ قطع"
     },
     {
       "id": "cnmn_011",
       "nameEn": "Mini Caramel Nuts roll 9 PCS",
-      "nameAr": "Mini Caramel Nuts roll 9 PCS",
+      "nameAr": "ميني كراميل ومكسرات رول ٩ قطع",
       "descriptionAr": "",
       "price": 650.0,
       "category": "CNMN BOX TO GO 9 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٩ قطع"
     },
     {
       "id": "cnmn_012",
       "nameEn": "Mini Pecan roll 9 PCS",
-      "nameAr": "Mini Pecan roll 9 PCS",
+      "nameAr": "ميني بيكان رول ٩ قطع",
       "descriptionAr": "",
       "price": 750.0,
       "category": "CNMN BOX TO GO 9 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٩ قطع"
     },
     {
       "id": "cnmn_013",
       "nameEn": "Mini mix nuts 9 PCS",
-      "nameAr": "Mini mix nuts 9 PCS",
+      "nameAr": "ميني ميكس مكسرات ٩ قطع",
       "descriptionAr": "",
       "price": 600.0,
       "category": "CNMN BOX TO GO 9 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٩ قطع"
     },
     {
       "id": "cnmn_014",
       "nameEn": "Mini Mix Pecan roll",
-      "nameAr": "Mini Mix Pecan roll",
+      "nameAr": "ميني ميكس بيكان ٩ قطع",
       "descriptionAr": "",
       "price": 700.0,
       "category": "CNMN BOX TO GO 9 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٩ قطع"
     },
     {
       "id": "cnmn_015",
       "nameEn": "Classic Bites 20 PCS",
-      "nameAr": "Classic Bites 20 PCS",
+      "nameAr": "كلاسيك بايتس ٢٠ قطعة",
       "descriptionAr": "",
       "price": 300.0,
       "category": "CNMN BOX TO GO 20 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٢٠ قطعة"
     },
     {
       "id": "cnmn_016",
       "nameEn": "Chocolate Bites 20 PCS",
-      "nameAr": "Chocolate Bites 20 PCS",
+      "nameAr": "شوكولاتة بايتس ٢٠ قطعة",
       "descriptionAr": "",
       "price": 350.0,
       "category": "CNMN BOX TO GO 20 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٢٠ قطعة"
     },
     {
       "id": "cnmn_017",
       "nameEn": "Caramel Nuts Bites 20 PCS",
-      "nameAr": "Caramel Nuts Bites 20 PCS",
+      "nameAr": "كراميل مكسرات بايتس ٢٠ قطعة",
       "descriptionAr": "",
       "price": 375.0,
       "category": "CNMN BOX TO GO 20 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٢٠ قطعة"
     },
     {
       "id": "cnmn_018",
       "nameEn": "Caramel Pecan Bites 20 PCS",
-      "nameAr": "Caramel Pecan Bites 20 PCS",
+      "nameAr": "كراميل بيكان بايتس ٢٠ قطعة",
       "descriptionAr": "",
       "price": 430.0,
       "category": "CNMN BOX TO GO 20 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٢٠ قطعة"
     },
     {
       "id": "cnmn_019",
       "nameEn": "Mix Bites 20 PCS",
-      "nameAr": "Mix Bites 20 PCS",
+      "nameAr": "ميكس بايتس ٢٠ قطعة",
       "descriptionAr": "",
       "price": 375.0,
       "category": "CNMN BOX TO GO 20 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٢٠ قطعة"
     },
     {
       "id": "cnmn_020",
       "nameEn": "Mix Pecan Bites 20 PCS",
-      "nameAr": "Mix Pecan Bites 20 PCS",
+      "nameAr": "ميكس بيكان بايتس ٢٠ قطعة",
       "descriptionAr": "",
       "price": 400.0,
       "category": "CNMN BOX TO GO 20 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بوكس تو جو ٢٠ قطعة"
     },
     {
       "id": "cnmn_021",
       "nameEn": "Classic cheese cake",
-      "nameAr": "Classic cheese cake",
+      "nameAr": "تشيز كيك كلاسيك",
       "descriptionAr": "",
       "price": 100.0,
       "category": "CHEESE CAKE",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تشيز كيك"
     },
     {
       "id": "cnmn_022",
       "nameEn": "Lotus cheese cake",
-      "nameAr": "Lotus cheese cake",
+      "nameAr": "تشيز كيك لوتس",
       "descriptionAr": "",
       "price": 120.0,
       "category": "CHEESE CAKE",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تشيز كيك"
     },
     {
       "id": "cnmn_023",
       "nameEn": "Pistachio cheese cake",
-      "nameAr": "Pistachio cheese cake",
+      "nameAr": "تشيز كيك فستق",
       "descriptionAr": "",
       "price": 120.0,
       "category": "CHEESE CAKE",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تشيز كيك"
     },
     {
       "id": "cnmn_024",
       "nameEn": "Mix berries cheese cake",
-      "nameAr": "Mix berries cheese cake",
+      "nameAr": "تشيز كيك ميكس بيري",
       "descriptionAr": "",
       "price": 120.0,
       "category": "CHEESE CAKE",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تشيز كيك"
     },
     {
       "id": "cnmn_025",
       "nameEn": "Carmel cheese cake",
-      "nameAr": "Carmel cheese cake",
+      "nameAr": "تشيز كيك كراميل",
       "descriptionAr": "",
       "price": 120.0,
       "category": "CHEESE CAKE",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تشيز كيك"
     },
     {
       "id": "cnmn_026",
       "nameEn": "Classic roll",
-      "nameAr": "Classic roll",
+      "nameAr": "سينامون كلاسيك رول",
       "descriptionAr": "",
       "price": 110.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_027",
       "nameEn": "Chocolate roll - Cinnamon roll",
-      "nameAr": "Chocolate roll - Cinnamon roll",
+      "nameAr": "شوكولاتة رول - سينامون رول",
       "descriptionAr": "",
       "price": 120.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_028",
       "nameEn": "CNMN Caramel",
-      "nameAr": "CNMN Caramel",
+      "nameAr": "سينامون كراميل",
       "descriptionAr": "",
       "price": 120.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_029",
       "nameEn": "Chocolate hazelnut roll",
-      "nameAr": "Chocolate hazelnut roll",
+      "nameAr": "شوكولاتة بندق",
       "descriptionAr": "",
       "price": 130.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_030",
       "nameEn": "Chocolate nuts roll",
-      "nameAr": "Chocolate nuts roll",
+      "nameAr": "شوكولاتة رول مكسرات",
       "descriptionAr": "",
       "price": 135.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_031",
       "nameEn": "Caramel nuts roll",
-      "nameAr": "Caramel nuts roll",
+      "nameAr": "كراميل رول مكسرات",
       "descriptionAr": "",
       "price": 135.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_032",
       "nameEn": "Pecan caramel - Chocolat Pecan roll",
-      "nameAr": "Pecan caramel - Chocolat Pecan roll",
+      "nameAr": "كراميل بيكان رول",
       "descriptionAr": "",
       "price": 160.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_033",
       "nameEn": "Oreo or Lotus roll",
-      "nameAr": "Oreo or Lotus roll",
+      "nameAr": "رول أوريو أو لوتس",
       "descriptionAr": "",
       "price": 130.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_034",
       "nameEn": "Strawberry roll",
-      "nameAr": "Strawberry roll",
+      "nameAr": "رول الفراولة",
       "descriptionAr": "",
       "price": 130.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_035",
       "nameEn": "Blueberry roll",
-      "nameAr": "Blueberry roll",
+      "nameAr": "رول التوت الأزرق",
       "descriptionAr": "",
       "price": 130.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_036",
       "nameEn": "Pistachio roll",
-      "nameAr": "Pistachio roll",
+      "nameAr": "رول الفستق",
       "descriptionAr": "",
       "price": 160.0,
       "category": "CLASSIC FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كلاسيك من الفرن"
     },
     {
       "id": "cnmn_037",
       "nameEn": "Mini Classic roll",
-      "nameAr": "Mini Classic roll",
+      "nameAr": "ميني كلاسيك رول",
       "descriptionAr": "",
       "price": 65.0,
       "category": "MINI FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "ميني من الفرن"
     },
     {
       "id": "cnmn_038",
       "nameEn": "Mini OREO roll - Mini Lotus roll",
-      "nameAr": "Mini OREO roll - Mini Lotus roll",
+      "nameAr": "ميني أوريو رول - ميني لوتس رول",
       "descriptionAr": "",
       "price": 75.0,
       "category": "MINI FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "ميني من الفرن"
     },
     {
       "id": "cnmn_039",
       "nameEn": "Mini Chocolate roll",
-      "nameAr": "Mini Chocolate roll",
+      "nameAr": "ميني شوكولاتة رول",
       "descriptionAr": "",
       "price": 70.0,
       "category": "MINI FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "ميني من الفرن"
     },
     {
       "id": "cnmn_040",
       "nameEn": "Mini Caramel & Nuts roll",
-      "nameAr": "Mini Caramel & Nuts roll",
+      "nameAr": "ميني كراميل ومكسرات",
       "descriptionAr": "",
       "price": 90.0,
       "category": "MINI FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "ميني من الفرن"
     },
     {
       "id": "cnmn_041",
       "nameEn": "Mini Pecan Caramel roll",
-      "nameAr": "Mini Pecan Caramel roll",
+      "nameAr": "ميني بيكان كراميل",
       "descriptionAr": "",
       "price": 100.0,
       "category": "MINI FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "ميني من الفرن"
     },
     {
       "id": "cnmn_042",
       "nameEn": "Mini Strawberry Or Blueberry roll",
-      "nameAr": "Mini Strawberry Or Blueberry roll",
+      "nameAr": "ميني رول الفراولة أو التوت الأزرق",
       "descriptionAr": "",
       "price": 85.0,
       "category": "MINI FROM THE OVEN",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "ميني من الفرن"
     },
     {
       "id": "cnmn_043",
       "nameEn": "Classic 5 Bites",
-      "nameAr": "Classic 5 Bites",
+      "nameAr": "سينامون كلاسيك ٥ قطع",
       "descriptionAr": "",
       "price": 80.0,
       "category": "BITES ROLL 5 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بايتس رول ٥ قطع"
     },
     {
       "id": "cnmn_044",
       "nameEn": "Carmel & Nuts Bites",
-      "nameAr": "Carmel & Nuts Bites",
+      "nameAr": "سينامون كراميل ومكسرات ٥ قطع",
       "descriptionAr": "",
       "price": 100.0,
       "category": "BITES ROLL 5 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بايتس رول ٥ قطع"
     },
     {
       "id": "cnmn_045",
       "nameEn": "Carmel & Pecans Bites",
-      "nameAr": "Carmel & Pecans Bites",
+      "nameAr": "كراميل وبيكان ٥ قطع",
       "descriptionAr": "",
       "price": 110.0,
       "category": "BITES ROLL 5 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بايتس رول ٥ قطع"
     },
     {
       "id": "cnmn_046",
       "nameEn": "Chocos Bites",
-      "nameAr": "Chocos Bites",
+      "nameAr": "شوكولاتة ٥ قطع",
       "descriptionAr": "",
       "price": 95.0,
       "category": "BITES ROLL 5 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بايتس رول ٥ قطع"
     },
     {
       "id": "cnmn_047",
       "nameEn": "Mix Pecans Bites",
-      "nameAr": "Mix Pecans Bites",
+      "nameAr": "ميكس بيكان ٥ قطع",
       "descriptionAr": "",
       "price": 110.0,
       "category": "BITES ROLL 5 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بايتس رول ٥ قطع"
     },
     {
       "id": "cnmn_048",
       "nameEn": "Mix Nuts Bites",
-      "nameAr": "Mix Nuts Bites",
+      "nameAr": "ميكس مكسرات ٥ قطع",
       "descriptionAr": "",
       "price": 100.0,
       "category": "BITES ROLL 5 PCS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "بايتس رول ٥ قطع"
     },
     {
       "id": "cnmn_049",
       "nameEn": "TIRAMISU",
-      "nameAr": "TIRAMISU",
+      "nameAr": "تيراميسو",
       "descriptionAr": "",
       "price": 125.0,
       "category": "TIRAMISU & CUP",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تيراميسو وكوب"
     },
     {
       "id": "cnmn_050",
       "nameEn": "TIRAMISU Pistachio",
-      "nameAr": "TIRAMISU Pistachio",
+      "nameAr": "تيراميسو فستق",
       "descriptionAr": "",
       "price": 140.0,
       "category": "TIRAMISU & CUP",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تيراميسو وكوب"
     },
     {
       "id": "cnmn_051",
       "nameEn": "TIRAMISU Lotus",
-      "nameAr": "TIRAMISU Lotus",
+      "nameAr": "تيراميسو لوتس",
       "descriptionAr": "",
       "price": 140.0,
       "category": "TIRAMISU & CUP",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تيراميسو وكوب"
     },
     {
       "id": "cnmn_052",
       "nameEn": "cnmn cup classic",
-      "nameAr": "cnmn cup classic",
+      "nameAr": "كوب سينامون كلاسيك",
       "descriptionAr": "",
       "price": 70.0,
       "category": "TIRAMISU & CUP",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تيراميسو وكوب"
     },
     {
       "id": "cnmn_053",
       "nameEn": "cnmn cup chocolate",
-      "nameAr": "cnmn cup chocolate",
+      "nameAr": "كوب سينامون شوكولاتة",
       "descriptionAr": "",
       "price": 75.0,
       "category": "TIRAMISU & CUP",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تيراميسو وكوب"
     },
     {
       "id": "cnmn_054",
       "nameEn": "cnmn cup caramel",
-      "nameAr": "cnmn cup caramel",
+      "nameAr": "كوب سينامون كراميل",
       "descriptionAr": "",
       "price": 75.0,
       "category": "TIRAMISU & CUP",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "تيراميسو وكوب"
     },
     {
       "id": "cnmn_055",
       "nameEn": "Extra Pecan",
-      "nameAr": "Extra Pecan",
+      "nameAr": "إضافة بيكان",
       "descriptionAr": "",
       "price": 60.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_056",
       "nameEn": "Extra Nuts",
-      "nameAr": "Extra Nuts",
+      "nameAr": "إضافة مكسرات",
       "descriptionAr": "",
       "price": 50.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_057",
       "nameEn": "Extra Frosting",
-      "nameAr": "Extra Frosting",
+      "nameAr": "إضافة فروستنج",
       "descriptionAr": "",
       "price": 35.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_058",
       "nameEn": "Extra Sauce Chocolate",
-      "nameAr": "Extra Sauce Chocolate",
+      "nameAr": "إضافة صوص شوكليت",
       "descriptionAr": "",
       "price": 40.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_059",
       "nameEn": "Extra Topping Caramel",
-      "nameAr": "Extra Topping Caramel",
+      "nameAr": "إضافة كراميل",
       "descriptionAr": "",
       "price": 40.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_060",
       "nameEn": "Extra Caramel Frosting",
-      "nameAr": "Extra Caramel Frosting",
+      "nameAr": "إضافة كراميل فروستنج",
       "descriptionAr": "",
       "price": 40.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_061",
       "nameEn": "Extra Strawberry",
-      "nameAr": "Extra Strawberry",
+      "nameAr": "إضافة فراولة",
       "descriptionAr": "",
       "price": 40.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_062",
       "nameEn": "Extra Blueberry",
-      "nameAr": "Extra Blueberry",
+      "nameAr": "إضافة توت أزرق",
       "descriptionAr": "",
       "price": 40.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_063",
       "nameEn": "Extra Pistachio",
-      "nameAr": "Extra Pistachio",
+      "nameAr": "إضافة فستق",
       "descriptionAr": "",
       "price": 60.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_064",
       "nameEn": "Extra Lotus & Extra Oreo",
-      "nameAr": "Extra Lotus & Extra Oreo",
+      "nameAr": "إضافة لوتس وأوريو",
       "descriptionAr": "",
       "price": 45.0,
       "category": "EXTRA",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "إضافات"
     },
     {
       "id": "cnmn_065",
       "nameEn": "water",
-      "nameAr": "water",
+      "nameAr": "مياه",
       "descriptionAr": "",
       "price": 15.0,
       "category": "SOFT DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات"
     },
     {
       "id": "cnmn_066",
       "nameEn": "soft drinks",
-      "nameAr": "soft drinks",
+      "nameAr": "مياه غازية",
       "descriptionAr": "",
       "price": 35.0,
       "category": "SOFT DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات"
     },
     {
       "id": "cnmn_067",
       "nameEn": "Espresso (S)",
-      "nameAr": "Espresso (S)",
+      "nameAr": "إسبريسو (صغير)",
       "descriptionAr": "",
       "price": 65.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_068",
       "nameEn": "Espresso (M)",
-      "nameAr": "Espresso (M)",
+      "nameAr": "إسبريسو (وسط)",
       "descriptionAr": "",
       "price": 70.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_069",
       "nameEn": "Cappuccino (S)",
-      "nameAr": "Cappuccino (S)",
+      "nameAr": "كابتشينو (صغير)",
       "descriptionAr": "",
       "price": 80.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_070",
       "nameEn": "Cappuccino (M)",
-      "nameAr": "Cappuccino (M)",
+      "nameAr": "كابتشينو (وسط)",
       "descriptionAr": "",
       "price": 90.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_071",
       "nameEn": "Latte (S)",
-      "nameAr": "Latte (S)",
+      "nameAr": "لاتيه (صغير)",
       "descriptionAr": "",
       "price": 80.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_072",
       "nameEn": "Latte (M)",
-      "nameAr": "Latte (M)",
+      "nameAr": "لاتيه (وسط)",
       "descriptionAr": "",
       "price": 90.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_073",
       "nameEn": "Mocha (S)",
-      "nameAr": "Mocha (S)",
+      "nameAr": "موكا (صغير)",
       "descriptionAr": "",
       "price": 85.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_074",
       "nameEn": "Mocha (M)",
-      "nameAr": "Mocha (M)",
+      "nameAr": "موكا (وسط)",
       "descriptionAr": "",
       "price": 95.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_075",
       "nameEn": "Americano (S)",
-      "nameAr": "Americano (S)",
+      "nameAr": "أمريكانو (صغير)",
       "descriptionAr": "",
       "price": 70.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_076",
       "nameEn": "Americano (M)",
-      "nameAr": "Americano (M)",
+      "nameAr": "أمريكانو (وسط)",
       "descriptionAr": "",
       "price": 75.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_077",
       "nameEn": "Hot Chocolate (S)",
-      "nameAr": "Hot Chocolate (S)",
+      "nameAr": "هوت شوكليت (صغير)",
       "descriptionAr": "",
       "price": 80.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_078",
       "nameEn": "Hot Chocolate (M)",
-      "nameAr": "Hot Chocolate (M)",
+      "nameAr": "هوت شوكليت (وسط)",
       "descriptionAr": "",
       "price": 90.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_079",
       "nameEn": "Caramel Latte (S)",
-      "nameAr": "Caramel Latte (S)",
+      "nameAr": "كراميل لاتيه (صغير)",
       "descriptionAr": "",
       "price": 85.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_080",
       "nameEn": "Caramel Latte (M)",
-      "nameAr": "Caramel Latte (M)",
+      "nameAr": "كراميل لاتيه (وسط)",
       "descriptionAr": "",
       "price": 95.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_081",
       "nameEn": "French Coffee (S)",
-      "nameAr": "French Coffee (S)",
+      "nameAr": "قهوة فرنساوي (صغير)",
       "descriptionAr": "",
       "price": 70.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_082",
       "nameEn": "French Coffee (M)",
-      "nameAr": "French Coffee (M)",
+      "nameAr": "قهوة فرنساوي (وسط)",
       "descriptionAr": "",
       "price": 80.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_083",
       "nameEn": "Spanish Latte (S)",
-      "nameAr": "Spanish Latte (S)",
+      "nameAr": "سبانيش لاتيه (صغير)",
       "descriptionAr": "",
       "price": 90.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_084",
       "nameEn": "Spanish Latte (M)",
-      "nameAr": "Spanish Latte (M)",
+      "nameAr": "سبانيش لاتيه (وسط)",
       "descriptionAr": "",
       "price": 100.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_085",
       "nameEn": "Turkish Coffee (S)",
-      "nameAr": "Turkish Coffee (S)",
+      "nameAr": "قهوة تركي (صغير)",
       "descriptionAr": "",
       "price": 60.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_086",
       "nameEn": "Turkish Coffee (M)",
-      "nameAr": "Turkish Coffee (M)",
+      "nameAr": "قهوة تركي (وسط)",
       "descriptionAr": "",
       "price": 65.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_087",
       "nameEn": "Hot Tea",
-      "nameAr": "Hot Tea",
+      "nameAr": "شاي",
       "descriptionAr": "",
       "price": 45.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_088",
       "nameEn": "Hot Tea with Milk",
-      "nameAr": "Hot Tea with Milk",
+      "nameAr": "شاي بالحليب",
       "descriptionAr": "",
       "price": 65.0,
       "category": "HOT SPECIALTY DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات ساخنة"
     },
     {
       "id": "cnmn_089",
       "nameEn": "Iced Vanilla Latte",
-      "nameAr": "Iced Vanilla Latte",
+      "nameAr": "آيس فانيلا لاتيه",
       "descriptionAr": "",
       "price": 110.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_090",
       "nameEn": "Iced Caramel Latte",
-      "nameAr": "Iced Caramel Latte",
+      "nameAr": "آيس كراميل لاتيه",
       "descriptionAr": "",
       "price": 110.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_091",
       "nameEn": "Iced Mocha",
-      "nameAr": "Iced Mocha",
+      "nameAr": "آيس موكا",
       "descriptionAr": "",
       "price": 110.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_092",
       "nameEn": "Iced Chocolate",
-      "nameAr": "Iced Chocolate",
+      "nameAr": "آيس شوكليت",
       "descriptionAr": "",
       "price": 105.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_093",
       "nameEn": "Iced Vanilla",
-      "nameAr": "Iced Vanilla",
+      "nameAr": "آيس فانيلا",
       "descriptionAr": "",
       "price": 105.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_094",
       "nameEn": "Iced Caramel",
-      "nameAr": "Iced Caramel",
+      "nameAr": "آيس كراميل",
       "descriptionAr": "",
       "price": 105.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_095",
       "nameEn": "Iced Latte",
-      "nameAr": "Iced Latte",
+      "nameAr": "آيس لاتيه",
       "descriptionAr": "",
       "price": 105.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_096",
       "nameEn": "Iced Americano",
-      "nameAr": "Iced Americano",
+      "nameAr": "آيس أمريكانو",
       "descriptionAr": "",
       "price": 90.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_097",
       "nameEn": "Iced Frappe",
-      "nameAr": "Iced Frappe",
+      "nameAr": "آيس فرابيه",
       "descriptionAr": "",
       "price": 125.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_098",
       "nameEn": "Iced Spanish Latte",
-      "nameAr": "Iced Spanish Latte",
+      "nameAr": "آيس سبانيش لاتيه",
       "descriptionAr": "",
       "price": 125.0,
       "category": "ICED DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "مشروبات باردة"
     },
     {
       "id": "cnmn_099",
       "nameEn": "Iced Mojito Mint",
-      "nameAr": "Iced Mojito Mint",
+      "nameAr": "آيس موجيتو نعناع",
       "descriptionAr": "",
       "price": 125.0,
       "category": "MOJITO DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "موجيتو"
     },
     {
       "id": "cnmn_100",
       "nameEn": "Iced Mojito Peach",
-      "nameAr": "Iced Mojito Peach",
+      "nameAr": "آيس موجيتو خوخ",
       "descriptionAr": "",
       "price": 125.0,
       "category": "MOJITO DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "موجيتو"
     },
     {
       "id": "cnmn_101",
       "nameEn": "Iced Mojito Blue",
-      "nameAr": "Iced Mojito Blue",
+      "nameAr": "آيس موجيتو أزرق",
       "descriptionAr": "",
       "price": 125.0,
       "category": "MOJITO DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "موجيتو"
     },
     {
       "id": "cnmn_102",
       "nameEn": "Classic Matcha",
-      "nameAr": "Classic Matcha",
+      "nameAr": "ماتشا كلاسيك",
       "descriptionAr": "",
       "price": 125.0,
       "category": "MATCHA DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "ماتشا"
     },
     {
       "id": "cnmn_103",
       "nameEn": "Blueberry Matcha",
-      "nameAr": "Blueberry Matcha",
+      "nameAr": "ماتشا توت أزرق",
       "descriptionAr": "",
       "price": 140.0,
       "category": "MATCHA DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "ماتشا"
     },
     {
       "id": "cnmn_104",
       "nameEn": "Strawberry Matcha",
-      "nameAr": "Strawberry Matcha",
+      "nameAr": "ماتشا فراولة",
       "descriptionAr": "",
       "price": 140.0,
       "category": "MATCHA DRINKS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "ماتشا"
     },
     {
       "id": "cnmn_105",
       "nameEn": "HAPPINESS COMBO",
-      "nameAr": "HAPPINESS COMBO",
+      "nameAr": "كومبو السعادة",
       "descriptionAr": "Your choice of Classic Roll / Chocolate Roll / Caramel Roll + HOT DRINK",
       "price": 160.0,
       "category": "COMBOS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كومبو"
     },
     {
       "id": "cnmn_106",
       "nameEn": "SAVING COMBO",
-      "nameAr": "SAVING COMBO",
+      "nameAr": "كومبو التوفير",
       "descriptionAr": "Your choice of Classic Roll / Chocolate Roll / Caramel Roll + ICED DRINK",
       "price": 175.0,
       "category": "COMBOS",
       "isAvailable": true,
-      "preparationTimeMin": 15
+      "preparationTimeMin": 15,
+      "categoryAr": "كومبو"
     }
   ],
   "latitude": 29.9539,
