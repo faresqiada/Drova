@@ -14,6 +14,7 @@ sealed class Screen(val route: String) {
     object RestaurantOnboarding : Screen("restaurant_onboarding")
     object CaptainApplication : Screen("captain_application")
     object CaptainPending : Screen("captain_pending")
+    object CaptainRejected : Screen("captain_rejected")
 
     // Role-specific main entry screens
     object CustomerHome : Screen("customer_home")

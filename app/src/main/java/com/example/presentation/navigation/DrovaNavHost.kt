@@ -3,6 +3,8 @@ package com.example.presentation.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,6 +30,7 @@ import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.presentation.support.ContactUsScreen
 import com.example.presentation.auth.CaptainApplicationScreen
 import com.example.presentation.auth.CaptainPendingScreen
+import com.example.presentation.auth.CaptainRejectedScreen
 import com.example.presentation.auth.CustomerDetailsScreen
 import com.example.presentation.auth.RestaurantOnboardingScreen
 import com.example.presentation.roleselection.RoleSelectionScreen
@@ -44,6 +47,8 @@ fun DrovaNavHost(
     captainViewModel: CaptainViewModel = viewModel()
 ) {
     val selectedRole by authViewModel.selectedRole.collectAsState()
+    // The refusal reason travels from sign-in to the screen that shows it.
+    var rejectionReason by remember { mutableStateOf("") }
 
     NavHost(
         navController = navController,
@@ -106,6 +111,10 @@ fun DrovaNavHost(
                 },
                 onPendingApproval = {
                     navController.navigate(Screen.CaptainPending.route)
+                },
+                onApplicationRejected = { reason ->
+                    rejectionReason = reason
+                    navController.navigate(Screen.CaptainRejected.route)
                 },
                 onNavigateToRegister = {
                     navController.navigate(Screen.Register.route)
@@ -199,6 +208,18 @@ fun DrovaNavHost(
                     navController.navigate(Screen.CaptainPending.route)
                 },
                 onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.CaptainRejected.route) {
+            CaptainRejectedScreen(
+                reason = rejectionReason,
+                onBackToLogin = {
+                    authViewModel.logout()
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             )
         }
 

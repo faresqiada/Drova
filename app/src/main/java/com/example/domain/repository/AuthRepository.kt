@@ -13,6 +13,9 @@ sealed class AuthResult {
     data class Success(val user: User) : AuthResult()
     data class PendingApproval(val messageAr: String, val messageEn: String) : AuthResult()
 
+    /** The application was reviewed and refused; the reason is shown to the applicant. */
+    data class ApplicationRejected(val messageAr: String, val messageEn: String) : AuthResult()
+
     /** Signed in, but this account has no profile yet: the app has to collect it before entry. */
     data class NeedsProfile(val role: UserRole) : AuthResult()
     data class Error(val messageAr: String, val messageEn: String) : AuthResult()

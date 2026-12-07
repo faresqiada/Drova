@@ -107,6 +107,14 @@ class AuthRepositoryImpl(
                 "CAPTAIN" -> UserRole.CAPTAIN
                 "RESTAURANT" -> UserRole.RESTAURANT
                 "ADMIN" -> UserRole.ADMIN
+                "CAPTAIN_REJECTED", "RESTAURANT_REJECTED" -> return AuthResult.ApplicationRejected(
+                    messageAr = text("rejection_reason")
+                        ?.let { "تم رفض طلبك. السبب: $it" }
+                        ?: "تم رفض طلبك. تواصل مع الإدارة لمعرفة السبب.",
+                    messageEn = text("rejection_reason")
+                        ?.let { "Your application was rejected. Reason: $it" }
+                        ?: "Your application was rejected. Contact the administration for the reason."
+                )
                 "CAPTAIN_PENDING", "RESTAURANT_PENDING" -> return AuthResult.PendingApproval(
                     messageAr = "طلبك تحت المراجعة. هيتفعّل حسابك بعد الموافقة، وهيوصلك إيميل بالتفعيل.",
                     messageEn = "Your application is under review. Your account is activated after approval and you will get an activation email."
@@ -307,6 +315,13 @@ class AuthRepositoryImpl(
                         messageAr = "تعذر العثور على حساب Firebase.",
                         messageEn = "Firebase account was not found."
                     )
+                // A verified account with no profile yet is sent to the screen that collects it.
+                val profile = FirebaseFirestore.getInstance()
+                    .collection("users")
+                    .document(firebaseUser.uid)
+                    .get()
+                    .await()
+                if (!profile.exists()) return AuthResult.NeedsProfile(selectedRole.value)
                 return completeVerifiedFirebaseUser(firebaseUser)
             } catch (error: Exception) {
                 // Do not fall through to the legacy server for email accounts. That would

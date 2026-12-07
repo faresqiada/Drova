@@ -23,6 +23,8 @@ sealed interface AuthUiState {
     data class Success(val user: User) : AuthUiState
     data class PendingApproval(val messageAr: String, val messageEn: String) : AuthUiState
 
+    data class ApplicationRejected(val messageAr: String, val messageEn: String) : AuthUiState
+
     /** Signed in but no profile yet: the app has to collect it before entry. */
     data class NeedsProfile(val role: UserRole) : AuthUiState
     data class Error(val messageAr: String, val messageEn: String) : AuthUiState
@@ -55,6 +57,7 @@ class AuthViewModel(
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -67,6 +70,7 @@ class AuthViewModel(
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -96,6 +100,7 @@ class AuthViewModel(
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -108,6 +113,7 @@ class AuthViewModel(
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -126,6 +132,7 @@ class AuthViewModel(
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -144,6 +151,7 @@ class AuthViewModel(
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -156,6 +164,7 @@ class AuthViewModel(
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -179,6 +188,7 @@ class AuthViewModel(
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -205,6 +215,7 @@ class AuthViewModel(
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }

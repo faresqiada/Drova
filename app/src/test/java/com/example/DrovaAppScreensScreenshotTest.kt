@@ -124,6 +124,7 @@ class DrovaAppScreensScreenshotTest {
             onLoginSuccess = {},
             onNeedsProfile = {},
             onPendingApproval = {},
+            onApplicationRejected = {},
             onNavigateToRegister = {},
             onChangeRoleClick = {},
             onBackClick = {}

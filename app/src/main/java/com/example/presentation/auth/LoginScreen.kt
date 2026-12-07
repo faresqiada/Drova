@@ -40,6 +40,7 @@ fun LoginScreen(
     onLoginSuccess: (UserRole) -> Unit,
     onNeedsProfile: (UserRole) -> Unit,
     onPendingApproval: () -> Unit,
+    onApplicationRejected: (String) -> Unit,
     onNavigateToRegister: () -> Unit,
     onChangeRoleClick: () -> Unit,
     onBackClick: () -> Unit,
@@ -62,6 +63,7 @@ fun LoginScreen(
             is AuthUiState.Success -> onLoginSuccess(state.user.role)
             is AuthUiState.NeedsProfile -> onNeedsProfile(state.role)
             is AuthUiState.PendingApproval -> onPendingApproval()
+            is AuthUiState.ApplicationRejected -> onApplicationRejected(state.messageAr)
             else -> Unit
         }
     }

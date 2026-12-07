@@ -158,6 +158,20 @@ class AdminRepositoryImpl(
                 if (requestSnapshot.getString("status")?.uppercase() != "PENDING") {
                     throw AssignmentTransactionException("طلب التعيين لم يعد معلقًا.", "The assignment request is no longer pending.")
                 }
+                val requestedRole = requestSnapshot.getString("requestedRole")?.uppercase()
+                val userId = requestSnapshot.getString("requesterUid")
+                if (requestedRole in setOf("CAPTAIN", "RESTAURANT") && !userId.isNullOrBlank()) {
+                    // The applicant's own profile records the refusal, so the app can show it.
+                    transaction.set(
+                        firestore.collection("users").document(userId),
+                        mapOf(
+                            "role" to "${requestedRole}_REJECTED",
+                            "rejection_reason" to reason.trim(),
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        ),
+                        com.google.firebase.firestore.SetOptions.merge()
+                    )
+                }
                 transaction.update(requestReference, mapOf(
                     "status" to "REJECTED",
                     "rejectedByAdminUid" to adminUid,
