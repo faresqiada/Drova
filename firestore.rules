@@ -256,6 +256,75 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // A restaurant asks for a captain to carry one of its own orders.
+    match /delivery_requests/{requestId} {
+      allow read: if isAdmin()
+        || (isRestaurant() && resource.data.restaurantId == request.auth.uid);
+
+      allow create: if isRestaurant()
+        && request.resource.data.restaurantId == request.auth.uid
+        && request.resource.data.status == 'PENDING'
+        && request.resource.data.keys().hasOnly([
+          'restaurantId', 'orderId', 'status', 'note', 'requestedByUid', 'createdAt', 'updatedAt'
+        ]);
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'captainId', 'adminUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Complaints raised by a restaurant or a customer; only the author and an admin read them.
+    match /complaints/{complaintId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.authorUid == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.status == 'OPEN'
+        && request.resource.data.keys().hasOnly([
+          'authorUid', 'authorRole', 'subject', 'body', 'orderId', 'status', 'createdAt', 'updatedAt'
+        ]);
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'adminReply', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Chat between a restaurant and the captain carrying its orders.
+    match /chats/{chatId} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid in resource.data.participants);
+
+      allow create: if signedIn()
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.keys().hasOnly([
+          'participants', 'orderId', 'restaurantId', 'captainId', 'lastMessage', 'createdAt', 'updatedAt'
+        ]);
+
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isAdmin()
+          || (signedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants);
+
+        allow create: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['senderUid', 'text', 'createdAt']);
+
+        allow update, delete: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
