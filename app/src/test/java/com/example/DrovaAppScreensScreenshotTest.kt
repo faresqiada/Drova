@@ -122,6 +122,8 @@ class DrovaAppScreensScreenshotTest {
         LoginScreen(
             authViewModel = AuthViewModel(ScreenshotAuthRepository()),
             onLoginSuccess = {},
+            onNeedsProfile = {},
+            onPendingApproval = {},
             onNavigateToRegister = {},
             onChangeRoleClick = {},
             onBackClick = {}
@@ -165,6 +167,7 @@ class DrovaAppScreensScreenshotTest {
         RegisterScreen(
             authViewModel = AuthViewModel(ScreenshotAuthRepository()),
             onRegisterSuccess = {},
+            onCaptainApplication = {},
             onNavigateToLogin = {},
             onChangeRoleClick = {},
             onBackClick = {}

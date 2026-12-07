@@ -25,7 +25,7 @@ import com.example.ui.theme.*
  * Collects the name, the phone and the full address the orders will be delivered to.
  */
 @Composable
-fun CustomerProfileScreen(
+fun CustomerDetailsScreen(
     authViewModel: AuthViewModel,
     onProfileSaved: (UserRole) -> Unit,
     onBackClick: () -> Unit,

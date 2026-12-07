@@ -28,7 +28,7 @@ import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.presentation.support.ContactUsScreen
 import com.example.presentation.auth.CaptainApplicationScreen
 import com.example.presentation.auth.CaptainPendingScreen
-import com.example.presentation.auth.CustomerProfileScreen
+import com.example.presentation.auth.CustomerDetailsScreen
 import com.example.presentation.auth.RestaurantOnboardingScreen
 import com.example.presentation.roleselection.RoleSelectionScreen
 import com.example.presentation.splash.SplashScreen
@@ -168,7 +168,7 @@ fun DrovaNavHost(
         }
 
         composable(Screen.CustomerProfile.route) {
-            CustomerProfileScreen(
+            CustomerDetailsScreen(
                 authViewModel = authViewModel,
                 onProfileSaved = { role ->
                     navController.navigate(RoleDestination.routeFor(role)) {
