@@ -1,7 +1,7 @@
 package com.example.data.local.source
 
 import com.example.BuildConfig
-import com.example.data.mock.DrovaMockData
+import com.example.data.seed.CnmnFactorySeed
 import com.example.domain.model.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +18,7 @@ interface OrderLocalDataSource {
 }
 
 class OrderLocalDataSourceImpl(
-    initialOrders: List<Order> = if (BuildConfig.DEBUG) DrovaMockData.sampleOrders else emptyList()
+    initialOrders: List<Order> = emptyList()
 ) : OrderLocalDataSource {
     private val _orders = MutableStateFlow(initialOrders)
     override val ordersFlow: StateFlow<List<Order>> = _orders.asStateFlow()
@@ -80,7 +80,7 @@ interface RestaurantLocalDataSource {
 }
 
 class RestaurantLocalDataSourceImpl(
-    initialRestaurants: List<Restaurant> = if (BuildConfig.DEBUG) DrovaMockData.sampleRestaurants else emptyList()
+    initialRestaurants: List<Restaurant> = if (BuildConfig.DEBUG) listOf(CnmnFactorySeed.restaurant) else emptyList()
 ) : RestaurantLocalDataSource {
     private val _restaurants = MutableStateFlow(initialRestaurants)
     override val restaurantsFlow: StateFlow<List<Restaurant>> = _restaurants.asStateFlow()

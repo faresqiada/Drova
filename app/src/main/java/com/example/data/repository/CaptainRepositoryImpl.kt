@@ -1,7 +1,6 @@
 package com.example.data.repository
 
 import com.example.BuildConfig
-import com.example.data.mock.DrovaMockData
 import com.example.data.remote.dto.*
 import com.example.domain.model.*
 import com.example.domain.repository.CaptainRepository
@@ -67,7 +66,7 @@ class CaptainRepositoryImpl(
     override val captainMode: StateFlow<CaptainMode> = _captainMode.asStateFlow()
 
     private val _earnings = MutableStateFlow(
-        if (BuildConfig.DEBUG) DrovaMockData.defaultEarnings else CaptainEarnings(
+        CaptainEarnings(
             todayDeliveriesCount = 0,
             todayNetEarningsEgp = 0.0,
             weekEarningsEgp = 0.0,
@@ -83,7 +82,7 @@ class CaptainRepositoryImpl(
     override val earnings: StateFlow<CaptainEarnings> = _earnings.asStateFlow()
 
     private val _shiftData = MutableStateFlow(
-        if (BuildConfig.DEBUG) DrovaMockData.defaultShiftData else CaptainShiftData(
+        CaptainShiftData(
             isShiftActive = false,
             shiftStartFormatted = "",
             hoursWorked = 0.0,
@@ -101,13 +100,13 @@ class CaptainRepositoryImpl(
     private val _activeTask = MutableStateFlow<DeliveryTask?>(null)
     override val activeTask: StateFlow<DeliveryTask?> = _activeTask.asStateFlow()
 
-    private val _completedTasks = MutableStateFlow(if (BuildConfig.DEBUG) DrovaMockData.sampleCompletedTasks else emptyList())
+    private val _completedTasks = MutableStateFlow(emptyList())
     override val completedTasks: StateFlow<List<DeliveryTask>> = _completedTasks.asStateFlow()
 
-    private val _transactions = MutableStateFlow(if (BuildConfig.DEBUG) DrovaMockData.sampleTransactions else emptyList())
+    private val _transactions = MutableStateFlow(emptyList())
     override val transactions: StateFlow<List<CaptainTransaction>> = _transactions.asStateFlow()
 
-    private val _notifications = MutableStateFlow(if (BuildConfig.DEBUG) DrovaMockData.sampleCaptainNotifications else emptyList())
+    private val _notifications = MutableStateFlow(emptyList())
     override val notifications: StateFlow<List<CaptainNotification>> = _notifications.asStateFlow()
 
     private val _availableTasks = MutableStateFlow<List<DeliveryTask>>(emptyList())

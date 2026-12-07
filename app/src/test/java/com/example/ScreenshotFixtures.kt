@@ -3,7 +3,7 @@ package com.example
 import android.app.Activity
 import com.example.core.result.DrovaError
 import com.example.core.result.DrovaResult
-import com.example.data.mock.DrovaMockData
+import com.example.data.seed.CnmnFactorySeed
 import com.example.domain.model.CaptainMode
 import com.example.domain.model.MenuItem
 import com.example.domain.model.Order
@@ -45,50 +45,20 @@ import java.io.File
  * so the real screens can be rendered without Firebase.
  */
 /**
- * One order, one story. The customer home banner, the cart and the tracking screen
- * all describe these same three lines, with one code and one total.
+ * The only restaurant that exists today: CNMN factory with its own menu, from the
+ * seed the owner gave us. Nothing here is invented, so screens that would need an
+ * order, a customer or a captain render their empty state instead.
  */
-val screenshotStoryRestaurant: Restaurant = DrovaMockData.sampleRestaurants.first()
-
-val screenshotStoryLines: List<OrderItem> = screenshotStoryRestaurant.menu.take(3)
-    .mapIndexed { index, item ->
-        OrderItem(
-            id = "i${index + 1}",
-            nameAr = item.nameAr,
-            nameEn = item.nameEn,
-            quantity = index + 1,
-            unitPriceEgp = item.price
-        )
-    }
-
-val screenshotStorySubtotal: Double = screenshotStoryLines.sumOf { it.totalEgp }
-
-/** The address the checkout screen shows, so the receipt names the same door. */
-val screenshotStoryAddress: SavedAddress = DrovaMockData.sampleAddresses.first()
-
-val screenshotStoryOrder: Order = DrovaMockData.sampleOrders.first().copy(
-    deliveryAddressAr = "${screenshotStoryAddress.detailedAddressAr} — ${screenshotStoryAddress.districtAr}",
-    items = screenshotStoryLines,
-    subtotalEgp = screenshotStorySubtotal,
-    deliveryFeeEgp = screenshotStoryRestaurant.deliveryFeeEgp,
-    platformFeeEgp = 0.0,
-    discountEgp = 0.0,
-    totalEgp = screenshotStorySubtotal + screenshotStoryRestaurant.deliveryFeeEgp + 5.0,
-    restaurantId = screenshotStoryRestaurant.id,
-    restaurantNameAr = screenshotStoryRestaurant.nameAr,
-    restaurantAddressAr = screenshotStoryRestaurant.addressAr,
-    restaurantPhone = screenshotStoryRestaurant.phone
-)
+val screenshotStoryRestaurant: Restaurant = CnmnFactorySeed.restaurant
 
 class ScreenshotRestaurantRepository(
-    private val items: List<Restaurant> = DrovaMockData.sampleRestaurants.map { restaurant ->
-        // The sample data points at remote photos. The harness runs with no network,
-        // so it asks for the local placeholder instead of letting Coil throw off-screen.
-        restaurant.copy(
+    // CNMN has no photos of its own yet, so its menu renders without invented ones.
+    private val items: List<Restaurant> = listOf(
+        CnmnFactorySeed.restaurant.copy(
             imageUrl = null,
-            menu = restaurant.menu.map { it.copy(imageUri = null) }
+            menu = CnmnFactorySeed.restaurant.menu.map { it.copy(imageUri = null) }
         )
-    }
+    )
 ) : RestaurantRepository {
 
     override val restaurants: StateFlow<List<Restaurant>> = MutableStateFlow(items)
@@ -126,9 +96,8 @@ class ScreenshotOrderRepository : OrderRepository {
 
     // The restaurant dashboard reads allOrders; without a few sample rows its
     // KPI cards render every counter as an Arabic zero.
-    override val allOrders: StateFlow<List<Order>> = MutableStateFlow(
-        listOf(screenshotStoryOrder) + DrovaMockData.sampleOrders.drop(1)
-    )
+    // No orders exist yet, so every order screen shows its empty state.
+    override val allOrders: StateFlow<List<Order>> = MutableStateFlow(emptyList())
 
     override fun getCustomerOrders(customerId: String): List<Order> = emptyList()
 
@@ -280,17 +249,37 @@ class MainDispatcherRule(
 class ScreenshotCaptainRepository : CaptainRepository {
     override val isOnline: MutableStateFlow<Boolean> = MutableStateFlow(true)
     override val captainMode = MutableStateFlow(CaptainMode.FREE_MODE)
-    override val earnings: MutableStateFlow<CaptainEarnings> = MutableStateFlow(DrovaMockData.defaultEarnings)
-    override val shiftData: MutableStateFlow<CaptainShiftData> = MutableStateFlow(DrovaMockData.defaultShiftData)
-    override val availableTasks: MutableStateFlow<List<DeliveryTask>> =
-        MutableStateFlow(DrovaMockData.sampleDeliveryTasks)
+    override val earnings: MutableStateFlow<CaptainEarnings> = MutableStateFlow(
+        CaptainEarnings(
+            todayDeliveriesCount = 0,
+            todayNetEarningsEgp = 0.0,
+            weekEarningsEgp = 0.0,
+            walletBalanceEgp = 0.0,
+            pendingPayoutEgp = 0.0,
+            baseEarningsEgp = 0.0,
+            bonusesEgp = 0.0,
+            deductionsEgp = 0.0,
+            acceptanceRatePercent = 0,
+            onTimeDeliveryRatePercent = 0
+        )
+    )
+    override val shiftData: MutableStateFlow<CaptainShiftData> = MutableStateFlow(
+        CaptainShiftData(
+            isShiftActive = false,
+            shiftStartFormatted = "",
+            hoursWorked = 0.0,
+            scheduledHours = 0.0,
+            hourlyGuaranteedRateEgp = 0.0,
+            shiftBaseEarningsEgp = 0.0,
+            shiftDeliveriesBonusEgp = 0.0,
+            totalShiftEarningsEgp = 0.0
+        )
+    )
+    override val availableTasks: MutableStateFlow<List<DeliveryTask>> = MutableStateFlow(emptyList())
     override val activeTask: MutableStateFlow<DeliveryTask?> = MutableStateFlow(null)
-    override val completedTasks: MutableStateFlow<List<DeliveryTask>> =
-        MutableStateFlow(DrovaMockData.sampleCompletedTasks)
-    override val transactions: MutableStateFlow<List<CaptainTransaction>> =
-        MutableStateFlow(DrovaMockData.sampleTransactions)
-    override val notifications: MutableStateFlow<List<CaptainNotification>> =
-        MutableStateFlow(DrovaMockData.sampleCaptainNotifications)
+    override val completedTasks: MutableStateFlow<List<DeliveryTask>> = MutableStateFlow(emptyList())
+    override val transactions: MutableStateFlow<List<CaptainTransaction>> = MutableStateFlow(emptyList())
+    override val notifications: MutableStateFlow<List<CaptainNotification>> = MutableStateFlow(emptyList())
 
     override suspend fun toggleOnlineStatus(online: Boolean) {
         isOnline.value = online
@@ -322,36 +311,12 @@ class ScreenshotCaptainRepository : CaptainRepository {
  * The rows are fixture samples, not production records.
  */
 class ScreenshotAdminRepository : AdminRepository {
-    override val orders = MutableStateFlow(
-        listOf("DELIVERED", "DELIVERED", "COMPLETED", "PREPARING", "ON_THE_WAY", "CANCELLED")
-            .mapIndexed { index, status ->
-                AdminRecord("order-$index", mapOf("status" to status, "code" to "DRV-90${10 + index}"))
-            }
-    )
-    override val restaurants = MutableStateFlow(
-        listOf("أبو رامي", "بيتزا مريوطية", "كافيه سموحة", "مشويات سيدي بشر")
-            .mapIndexed { index, name -> AdminRecord("restaurant-$index", mapOf("name" to name)) }
-    )
-    override val captains = MutableStateFlow(
-        listOf("محمد ع.", "أحمد س.", "كريم ف.")
-            .mapIndexed { index, name -> AdminRecord("captain-$index", mapOf("name" to name)) }
-    )
-    override val users = MutableStateFlow(
-        (1..12).map { AdminRecord("user-$it", mapOf("name" to "مستخدم $it")) }
-    )
-    override val assignmentRequests = MutableStateFlow(
-        listOf(
-            AdminRecord("assignment-1", mapOf("status" to "PENDING")),
-            AdminRecord("assignment-2", mapOf("status" to "APPROVED"))
-        )
-    )
-    override val roleRequests = MutableStateFlow(
-        listOf(
-            AdminRecord("role-1", mapOf("status" to "PENDING")),
-            AdminRecord("role-2", mapOf("status" to "PENDING")),
-            AdminRecord("role-3", mapOf("status" to "APPROVED"))
-        )
-    )
+    override val orders = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val restaurants = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val captains = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val users = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val assignmentRequests = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val roleRequests = MutableStateFlow<List<AdminRecord>>(emptyList())
     override val lastError = MutableStateFlow<String?>(null)
 
     override fun startRealtime() = Unit

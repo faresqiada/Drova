@@ -82,7 +82,7 @@ fun RestaurantDashboardScreen(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = restaurant?.nameAr ?: (currentUser?.businessName ?: "شاورما الريم"),
+                                    text = restaurant?.nameAr ?: (currentUser?.businessName ?: ""),
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Black,
                                         color = DrovaTextPrimary

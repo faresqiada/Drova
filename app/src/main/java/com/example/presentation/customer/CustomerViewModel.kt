@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.BuildConfig
 import com.example.core.di.ServiceLocator
-import com.example.data.mock.DrovaMockData
 import com.example.domain.model.*
 import com.example.domain.repository.AuthRepository
 import com.example.domain.repository.OrderRepository
@@ -62,14 +61,12 @@ class CustomerViewModel(
         isDefault = false
     )
 
-    private val _savedAddresses = MutableStateFlow(
-        if (BuildConfig.DEBUG) DrovaMockData.sampleAddresses else emptyList()
-    )
+    // No address is invented here: the list fills from the customer's own saved
+    // addresses, and the screens ask for one until there is a real address.
+    private val _savedAddresses = MutableStateFlow<List<SavedAddress>>(emptyList())
     val savedAddresses: StateFlow<List<SavedAddress>> = _savedAddresses.asStateFlow()
 
-    private val _selectedAddress = MutableStateFlow(
-        if (BuildConfig.DEBUG) DrovaMockData.sampleAddresses.first() else noRealAddress
-    )
+    private val _selectedAddress = MutableStateFlow(noRealAddress)
     val selectedAddress: StateFlow<SavedAddress> = _selectedAddress.asStateFlow()
 
     // ==========================================

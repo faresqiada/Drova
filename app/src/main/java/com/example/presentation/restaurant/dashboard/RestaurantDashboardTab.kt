@@ -460,7 +460,7 @@ private fun StoreStatusHeroCard(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = restaurant?.nameAr ?: "شاورما الريم",
+                            text = restaurant?.nameAr ?: "",
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Black,
                                 color = DrovaTextPrimary

@@ -36,7 +36,7 @@ import com.example.presentation.customer.CustomerViewModel
 import com.example.presentation.roleselection.RoleSelectionScreen
 import com.example.presentation.splash.SplashScreen
 import com.example.presentation.welcome.WelcomeScreen
-import com.example.data.mock.DrovaMockData
+import com.example.data.seed.CnmnFactorySeed
 import com.example.ui.theme.DrovaTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import com.example.core.designsystem.DrovaRtlProvider
@@ -75,7 +75,7 @@ class DrovaAppScreensScreenshotTest {
             restaurantRepository = ScreenshotRestaurantRepository(),
             orderRepository = ScreenshotOrderRepository()
         )
-        val restaurant = DrovaMockData.sampleRestaurants.first()
+        val restaurant = CnmnFactorySeed.restaurant
         restaurant.menu.take(3).forEachIndexed { index, item ->
             viewModel.addToCart(restaurant, item, index + 1)
         }
@@ -161,15 +161,6 @@ class DrovaAppScreensScreenshotTest {
     }
 
     @Test
-    fun orderTracking() {
-        val viewModel = customerViewModel()
-        // The cart's own three lines, so home, cart and tracking tell one story.
-        capture("app-09-order-tracking") {
-            OrderTrackingScreen(order = screenshotStoryOrder, viewModel = viewModel, mapEnabled = false)
-        }
-    }
-
-    @Test
     fun register() = capture("app-05-register") {
         RegisterScreen(
             authViewModel = AuthViewModel(ScreenshotAuthRepository()),
@@ -187,14 +178,6 @@ class DrovaAppScreensScreenshotTest {
     }
 
     @Test
-    fun orderDetail() {
-        val viewModel = customerViewModel()
-        capture("app-11-order-detail") {
-            OrderDetailScreen(order = screenshotStoryOrder, viewModel = viewModel)
-        }
-    }
-
-    @Test
     fun customerProfile() {
         val viewModel = customerViewModel()
         capture("app-12-profile") {
@@ -203,7 +186,7 @@ class DrovaAppScreensScreenshotTest {
                     id = "customer-1",
                     fullName = "فارس فارس",
                     phone = "+201002429787",
-                    email = "fares@example.com",
+                    email = "",
                     role = UserRole.CUSTOMER
                 ),
                 viewModel = viewModel,

@@ -28,7 +28,7 @@ data class Restaurant(
     val addressAr: String,
     val imageUrl: String? = null,
     val phone: String = "+20 100 887 9922",
-    val descriptionAr: String = "أشهى المأكولات السورية والمشويات على الفحم بتتبيلة الريم الخاصة وخبرة تمتد لأكثر من 15 عاماً",
+    val descriptionAr: String = "",
     val openingHours: String = "11:00 ص - 02:00 ص (يومياً)",
     val commissionRatePercent: Double = 12.0,
     val activeSubscriptionTier: String = "DROVA Pro Partner",

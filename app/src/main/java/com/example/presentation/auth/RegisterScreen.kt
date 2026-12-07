@@ -348,7 +348,7 @@ fun RegisterScreen(
                             value = businessName,
                             onValueChange = { businessName = it },
                             label = if (isAr) "اسم المطعم / العلامة التجارية" else "Restaurant Brand Name",
-                            placeholder = if (isAr) "مثال: شاورما الريم" else "e.g. Al Reem Shawarma",
+                            placeholder = if (isAr) "اسم المطعم" else "Restaurant name",
                             leadingIcon = Icons.Default.Storefront,
                             testTag = "reg_restaurant_name"
                         )
