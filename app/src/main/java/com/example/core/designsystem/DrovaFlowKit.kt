@@ -343,7 +343,25 @@ fun DrovaFlowBottomBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Surface(
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = totalLabel,
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 12.sp,
+                            color = DrovaFlowColor.Muted
+                        )
+                    )
+                    Text(
+                        text = totalValue,
+                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Black,
+                            fontSize = 26.sp,
+                            color = DrovaFlowColor.Ink
+                        )
+                    )
+                }
+            }
+                    Surface(
                     shape = RoundedCornerShape(100.dp),
                     color = if (enabled) DrovaFlowColor.Primary else DrovaFlowColor.Primary.copy(alpha = 0.4f),
                     modifier = Modifier
@@ -375,25 +393,7 @@ fun DrovaFlowBottomBar(
                         }
                     }
                 }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = totalLabel,
-                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 12.sp,
-                            color = DrovaFlowColor.Muted
-                        )
-                    )
-                    Text(
-                        text = totalValue,
-                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.Black,
-                            fontSize = 26.sp,
-                            color = DrovaFlowColor.Ink
-                        )
-                    )
-                }
-            }
-        }
+    }
     }
 }
 

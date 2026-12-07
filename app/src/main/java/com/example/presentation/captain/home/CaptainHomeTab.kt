@@ -443,7 +443,7 @@ fun CaptainHomeTab(
                         color = DrovaTurquoiseLight
                     ) {
                         Text(
-                            text = "${availableTasks.size} ${if (isAr) "طلبات متاحة" else "available"}",
+                            text = "${drovaCount(availableTasks.size)} ${if (isAr) "طلبات متاحة" else "available"}",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = DrovaTurquoiseHover
@@ -651,7 +651,7 @@ private fun DeliveryRequestCard(
                                 color = DrovaSuccessContainer
                             ) {
                                 Text(
-                                    text = "+${task.bonusEgp} حافز",
+                                    text = "حافز ${drovaPrice(task.bonusEgp)}",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         color = DrovaSuccessText,
                                         fontWeight = FontWeight.Bold,

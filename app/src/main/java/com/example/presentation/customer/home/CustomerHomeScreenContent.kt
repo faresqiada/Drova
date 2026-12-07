@@ -238,7 +238,7 @@ fun CustomerHomeScreenContent(
                     )
                 )
                 Text(
-                    text = "${restaurants.size} ${if (isAr) "مطاعم متاحة" else "available"}",
+                    text = "${drovaCount(restaurants.size)} ${if (isAr) "مطاعم متاحة" else "available"}",
                     style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                 )
             }
@@ -574,7 +574,7 @@ private fun FeaturedRestaurantCard(
                     )
                     Spacer(modifier = Modifier.width(3.dp))
                     Text(
-                        text = "${restaurant.rating}",
+                        text = drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
                             color = DrovaTextPrimary,
@@ -739,7 +739,7 @@ private fun RestaurantListItem(
                         )
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
-                            text = "${restaurant.rating}",
+                            text = drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = DrovaTurquoiseHover,

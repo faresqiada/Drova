@@ -198,7 +198,7 @@ fun CaptainDashboardScreen(
                                             contentColor = Color.White
                                         ) {
                                             Text(
-                                                text = if (tab == CaptainMainTab.ACTIVE_TRIP) "!" else "$badgeCount",
+                                                text = if (tab == CaptainMainTab.ACTIVE_TRIP) "!" else drovaCount(badgeCount),
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 10.sp
                                             )

@@ -134,7 +134,7 @@ fun RestaurantDashboardTab(
                     KpiMetricCard(
                         title = if (isAr) "مبيعات اليوم" else "Today's Sales",
                         value = "${drovaPrice0(todaySalesEgp)}",
-                        subtitle = if (isAr) "$todayOrdersCount طلبات مسجلة" else "$todayOrdersCount orders",
+                        subtitle = if (isAr) "${drovaCount(todayOrdersCount)} طلبات مسجلة" else "${drovaCount(todayOrdersCount)} orders",
                         icon = Icons.Default.Payments,
                         containerColor = DrovaCharcoal,
                         contentColor = DrovaCyanAccent,
@@ -158,25 +158,25 @@ fun RestaurantDashboardTab(
                 ) {
                     MiniKpiCard(
                         title = if (isAr) "طلب معلق" else "Pending",
-                        count = "$pendingActionsCount",
+                        count = drovaCount(pendingActionsCount),
                         color = if (pendingActionsCount > 0) DrovaWarning else DrovaTextSecondary,
                         modifier = Modifier.weight(1f)
                     )
                     MiniKpiCard(
                         title = if (isAr) "في المطبخ" else "In Kitchen",
-                        count = "$preparingOrdersCount",
+                        count = drovaCount(preparingOrdersCount),
                         color = DrovaTurquoise,
                         modifier = Modifier.weight(1f)
                     )
                     MiniKpiCard(
                         title = if (isAr) "جاهز للاستلام" else "Ready",
-                        count = "$readyOrdersCount",
+                        count = drovaCount(readyOrdersCount),
                         color = DrovaCyanAccent,
                         modifier = Modifier.weight(1f)
                     )
                     MiniKpiCard(
                         title = if (isAr) "نشطة إجمالاً" else "Active",
-                        count = "$activeOrdersCount",
+                        count = drovaCount(activeOrdersCount),
                         color = DrovaCharcoal,
                         modifier = Modifier.weight(1f)
                     )

@@ -310,7 +310,7 @@ private fun RestaurantHeaderSection(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "${restaurant.rating}",
+                                text = drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = DrovaTextPrimary

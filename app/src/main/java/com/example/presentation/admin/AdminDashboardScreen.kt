@@ -212,7 +212,7 @@ private fun AdminHome(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text("طلب اعتماد جديد", fontWeight = FontWeight.Bold, color = DrovaCharcoal)
-                    Text("لديك $pendingRoleRequests طلبًا معلقًا لمراجعته وقبوله أو رفضه.", color = DrovaCharcoal)
+                    Text("لديك ${drovaCount(pendingRoleRequests)} طلبًا معلقًا لمراجعته وقبوله أو رفضه.", color = DrovaCharcoal)
                 }
             }
         }

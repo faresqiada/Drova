@@ -96,7 +96,7 @@ fun RestaurantProfileTab(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "${restaurant?.categoryAr ?: "شاورما ومشويات"} • ⭐ ${restaurant?.rating ?: 4.8} (${restaurant?.reviewCount ?: 1420} تقييم)",
+                                text = "${restaurant?.categoryAr ?: "شاورما ومشويات"} • ⭐ ${drovaDigits((restaurant?.rating ?: 4.8).toString())} (${drovaCount(restaurant?.reviewCount ?: 1420)} تقييم)",
                                 style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                             )
                         }
