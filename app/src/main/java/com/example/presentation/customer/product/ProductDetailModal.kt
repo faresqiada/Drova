@@ -221,7 +221,7 @@ fun ProductDetailModal(
                         }
 
                         Text(
-                            text = "$quantity",
+                            text = drovaCount(quantity),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = DrovaTextPrimary,
@@ -248,7 +248,7 @@ fun ProductDetailModal(
                 // Add to Cart Button
                 DrovaPrimaryButton(
                     text = if (item.isAvailable)
-                        "${if (isAr) "إضافة للسلة" else "Add to Basket"} · ${totalPrice} ج.م"
+                        "${if (isAr) "إضافة للسلة" else "Add to Basket"} · ${drovaPrice(totalPrice, "ج.م")}"
                     else
                         if (isAr) "غير متوفر حالياً" else "Currently Unavailable",
                     onClick = {

@@ -13,6 +13,7 @@ import com.example.domain.model.OrderTimelineEvent
 import com.example.domain.model.PickupProof
 import com.example.domain.model.PickupProofConfirmation
 import com.example.domain.model.Restaurant
+import com.example.domain.model.SavedAddress
 import com.example.domain.model.User
 import com.example.domain.model.UserRole
 import com.example.domain.model.CaptainEarnings
@@ -62,7 +63,11 @@ val screenshotStoryLines: List<OrderItem> = screenshotStoryRestaurant.menu.take(
 
 val screenshotStorySubtotal: Double = screenshotStoryLines.sumOf { it.totalEgp }
 
+/** The address the checkout screen shows, so the receipt names the same door. */
+val screenshotStoryAddress: SavedAddress = DrovaMockData.sampleAddresses.first()
+
 val screenshotStoryOrder: Order = DrovaMockData.sampleOrders.first().copy(
+    deliveryAddressAr = "${screenshotStoryAddress.detailedAddressAr} — ${screenshotStoryAddress.districtAr}",
     items = screenshotStoryLines,
     subtotalEgp = screenshotStorySubtotal,
     deliveryFeeEgp = screenshotStoryRestaurant.deliveryFeeEgp,
