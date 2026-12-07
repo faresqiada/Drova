@@ -22,11 +22,11 @@ object CnmnFirstRunSeed {
     suspend fun seedIfMissing(ownerUid: String): Boolean {
         if (ownerUid.isBlank()) return false
         return try {
-            val document = FirebaseFirestore.getInstance()
+            val reference = FirebaseFirestore.getInstance()
                 .collection(COLLECTION)
                 .document(ownerUid)
-            if (document.get().await().exists()) return false
-            document.set(document(ownerUid)).await()
+            if (reference.get().await().exists()) return false
+            reference.set(document(ownerUid)).await()
             true
         } catch (_: Exception) {
             false
