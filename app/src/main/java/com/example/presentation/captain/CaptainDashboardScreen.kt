@@ -69,6 +69,18 @@ fun CaptainDashboardScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    IconButton(
+                        onClick = onLogout,
+                        modifier = Modifier.testTag("btn_logout_topbar_captain")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Logout,
+                            contentDescription = "خروج",
+                            tint = DrovaTextSecondary
+                        )
+                    }
+                },
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         DrovaApprovedMark(size = 32.dp)
@@ -148,17 +160,6 @@ fun CaptainDashboardScreen(
                         }
                     }
 
-                    // Logout Icon
-                    IconButton(
-                        onClick = onLogout,
-                        modifier = Modifier.testTag("btn_logout_topbar_captain")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Logout,
-                            contentDescription = "خروج",
-                            tint = DrovaTextSecondary
-                        )
-                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,

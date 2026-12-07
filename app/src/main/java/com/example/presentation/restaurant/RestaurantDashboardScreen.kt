@@ -64,6 +64,19 @@ fun RestaurantDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        IconButton(
+                            onClick = onLogout,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .testTag("restaurant_logout_topbar")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Logout,
+                                contentDescription = "خروج",
+                                tint = DrovaTextSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             DrovaApprovedMark(size = 32.dp)
                             Spacer(modifier = Modifier.width(10.dp))
@@ -101,20 +114,6 @@ fun RestaurantDashboardScreen(
                             DrovaRoleBadge(role = UserRole.RESTAURANT)
                             Spacer(modifier = Modifier.width(8.dp))
                             DrovaLanguageToggle()
-                            Spacer(modifier = Modifier.width(6.dp))
-                            IconButton(
-                                onClick = onLogout,
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .testTag("restaurant_logout_topbar")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Logout,
-                                    contentDescription = "خروج",
-                                    tint = DrovaTextSecondary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
                         }
                     }
                 }

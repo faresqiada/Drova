@@ -7,7 +7,7 @@ enum class CaptainMode(
     val descriptionEn: String
 ) {
     FREE_MODE(
-        titleAr = "العمل الحر (Free Mode)",
+        titleAr = "العمل الحر",
         titleEn = "Free Mode",
         descriptionAr = "قبول الطلبات حسب رغبتك وموقعك مع احتساب العائد لكل رحلة",
         descriptionEn = "Accept trips on-demand with flexible per-delivery earnings"

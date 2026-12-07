@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.example.domain.model.CaptainMode
+import com.example.domain.model.OrderItem
 import com.example.domain.model.User
 import com.example.domain.model.UserRole
 import com.example.domain.repository.AuthRepository
@@ -153,8 +154,15 @@ class DrovaAppScreensScreenshotTest {
     @Test
     fun orderTracking() {
         val viewModel = customerViewModel()
+        // Same three lines as the cart, so the whole flow tells one story.
+        val restaurant = DrovaMockData.sampleRestaurants.first()
+        val order = DrovaMockData.sampleOrders.first().copy(
+            items = restaurant.menu.take(3).mapIndexed { index, item ->
+                OrderItem("i${index + 1}", item.nameAr, item.nameEn, index + 1, item.price)
+            }
+        )
         capture("app-09-order-tracking") {
-            OrderTrackingScreen(order = DrovaMockData.sampleOrders.first(), viewModel = viewModel)
+            OrderTrackingScreen(order = order, viewModel = viewModel)
         }
     }
 

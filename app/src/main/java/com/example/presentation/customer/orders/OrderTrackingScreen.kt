@@ -55,11 +55,7 @@ fun OrderTrackingScreen(
                 // One numeral system only: the order code is printed as it is issued,
                 // because a Latin prefix next to Arabic-Indic digits reorders.
                 title = order.orderNumber,
-                subtitle = if (order.status.isFailure) {
-                    if (isAr) "الطلب متوقف" else "Order stopped"
-                } else {
-                    order.status.titleAr
-                },
+                subtitle = order.restaurantNameAr,
                 onBack = { viewModel.navigateBack() }
             )
         },

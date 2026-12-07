@@ -541,7 +541,7 @@ fun DrovaLanguageToggle(modifier: Modifier = Modifier) {
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = if (isAr) "EN" else "عربي",
+                text = if (isAr) "إنجليزي" else "عربي",
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
                     color = DrovaTextPrimary,

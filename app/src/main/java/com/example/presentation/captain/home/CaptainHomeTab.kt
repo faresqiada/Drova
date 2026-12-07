@@ -150,7 +150,7 @@ fun CaptainHomeTab(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = if (isAr) "نظام الوردية (Shift)" else "Shift Mode",
+                                        text = if (isAr) "نظام الوردية" else "Shift Mode",
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontWeight = FontWeight.Bold,
                                             color = if (captainMode == CaptainMode.SHIFT_MODE) Color.White else DrovaTextSecondary,
@@ -180,7 +180,7 @@ fun CaptainHomeTab(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = if (isAr) "العمل الحر (Free)" else "Free Mode",
+                                        text = if (isAr) "العمل الحر" else "Free Mode",
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontWeight = FontWeight.Bold,
                                             color = if (captainMode == CaptainMode.FREE_MODE) Color.White else DrovaTextSecondary,
