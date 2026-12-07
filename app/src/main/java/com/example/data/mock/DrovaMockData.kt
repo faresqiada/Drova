@@ -227,7 +227,7 @@ object DrovaMockData {
             totalEgp = 365.0,
             status = OrderStatus.CREATED,
             paymentMethod = PaymentMethod.CASH_ON_DELIVERY,
-            createdAtFormatted = "الآن، منذ دقيقتين",
+            createdAtFormatted = "منذ دقيقتين",
             estimatedArrivalMin = 25,
             specialInstructions = "يرجى تسليم الطلب عند الباب الخارجي للبرج"
         ),

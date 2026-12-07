@@ -80,6 +80,21 @@ fun RestaurantDashboardTab(
         )
     }
 
+    // The alert's own copy carries a sample amount from the debug seed. When its order is
+    // in the list, the banner states that order's real total instead, so the banner and
+    // the order card can never disagree.
+    val alertOrder = activeAlert?.orderId?.let { id -> restaurantOrders.firstOrNull { it.id == id } }
+    val shownAlert = activeAlert?.let { alert ->
+        if (alertOrder == null) {
+            alert
+        } else {
+            alert.copy(
+                messageAr = "طلب جديد من ${alertOrder.customerName} بقيمة ${drovaPrice(alertOrder.totalEgp)} بانتظار التأكيد",
+                messageEn = "New order from ${alertOrder.customerName} worth ${drovaPrice(alertOrder.totalEgp)} awaiting your confirmation"
+            )
+        }
+    }
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -97,13 +112,13 @@ fun RestaurantDashboardTab(
         }
 
         // 2. Interactive Alert Banner (if active)
-        if (activeAlert != null) {
+        if (shownAlert != null) {
             item {
                 RestaurantAlertBanner(
-                    alert = activeAlert!!,
+                    alert = shownAlert,
                     onDismiss = { restaurantViewModel.dismissAlert() },
                     onAction = {
-                        val orderId = activeAlert?.orderId
+                        val orderId = shownAlert.orderId
                         if (orderId != null) {
                             val order = restaurantOrders.find { it.id == orderId }
                             if (order != null) {
@@ -701,7 +716,7 @@ private fun DashboardOrderActionCard(
                 }
 
                 Text(
-                    text = "${drovaPrice(order.subtotalEgp)}",
+                    text = "${drovaPrice(order.totalEgp)}",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Black,
                         color = DrovaTurquoiseHover
@@ -722,7 +737,7 @@ private fun DashboardOrderActionCard(
 
             // Items summary
             Text(
-                text = order.items.joinToString(" + ") { "${it.quantity}x ${it.nameAr}" },
+                text = order.items.joinToString(" + ") { "${drovaCount(it.quantity)} × ${it.nameAr}" },
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = FontWeight.Medium,
                     color = DrovaTextPrimary
