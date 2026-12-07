@@ -35,6 +35,7 @@ import com.example.presentation.splash.SplashScreen
 import com.example.presentation.welcome.WelcomeScreen
 import com.example.data.mock.DrovaMockData
 import com.example.ui.theme.DrovaTheme
+import com.example.core.designsystem.DrovaRtlProvider
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -79,7 +80,11 @@ class DrovaAppScreensScreenshotTest {
     private fun capture(name: String, content: @Composable () -> Unit) {
         composeTestRule.setContent {
             DrovaTheme {
-                content()
+                // MainActivity wraps the app in DrovaRtlProvider; the harness must
+                // match it, otherwise every render is mirrored against the real app.
+                DrovaRtlProvider {
+                    content()
+                }
             }
         }
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()

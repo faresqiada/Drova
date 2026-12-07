@@ -275,14 +275,41 @@ class ScreenshotCaptainRepository : CaptainRepository {
     override suspend fun clearAllNotifications() = Unit
 }
 
-/** Empty, quiet admin data so the admin dashboard can be rendered without Firebase. */
+/**
+ * Sample admin data so the dashboard renders without Firebase.
+ * The rows are fixture samples, not production records.
+ */
 class ScreenshotAdminRepository : AdminRepository {
-    override val orders = MutableStateFlow<List<AdminRecord>>(emptyList())
-    override val restaurants = MutableStateFlow<List<AdminRecord>>(emptyList())
-    override val captains = MutableStateFlow<List<AdminRecord>>(emptyList())
-    override val users = MutableStateFlow<List<AdminRecord>>(emptyList())
-    override val assignmentRequests = MutableStateFlow<List<AdminRecord>>(emptyList())
-    override val roleRequests = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val orders = MutableStateFlow(
+        listOf("DELIVERED", "DELIVERED", "COMPLETED", "PREPARING", "ON_THE_WAY", "CANCELLED")
+            .mapIndexed { index, status ->
+                AdminRecord("order-$index", mapOf("status" to status, "code" to "DRV-90${10 + index}"))
+            }
+    )
+    override val restaurants = MutableStateFlow(
+        listOf("أبو رامي", "بيتزا مريوطية", "كافيه سموحة", "مشويات سيدي بشر")
+            .mapIndexed { index, name -> AdminRecord("restaurant-$index", mapOf("name" to name)) }
+    )
+    override val captains = MutableStateFlow(
+        listOf("محمد ع.", "أحمد س.", "كريم ف.")
+            .mapIndexed { index, name -> AdminRecord("captain-$index", mapOf("name" to name)) }
+    )
+    override val users = MutableStateFlow(
+        (1..12).map { AdminRecord("user-$it", mapOf("name" to "مستخدم $it")) }
+    )
+    override val assignmentRequests = MutableStateFlow(
+        listOf(
+            AdminRecord("assignment-1", mapOf("status" to "PENDING")),
+            AdminRecord("assignment-2", mapOf("status" to "APPROVED"))
+        )
+    )
+    override val roleRequests = MutableStateFlow(
+        listOf(
+            AdminRecord("role-1", mapOf("status" to "PENDING")),
+            AdminRecord("role-2", mapOf("status" to "PENDING")),
+            AdminRecord("role-3", mapOf("status" to "APPROVED"))
+        )
+    )
     override val lastError = MutableStateFlow<String?>(null)
 
     override fun startRealtime() = Unit
