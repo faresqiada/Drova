@@ -73,7 +73,7 @@ class DrovaAppScreensScreenshotTest {
     @Test
     fun login() = capture("app-04-login") {
         LoginScreen(
-            authViewModel = AuthViewModel(FakeAuthRepository()),
+            authViewModel = AuthViewModel(ScreenshotAuthRepository()),
             onLoginSuccess = {},
             onNavigateToRegister = {},
             onChangeRoleClick = {},
@@ -84,7 +84,7 @@ class DrovaAppScreensScreenshotTest {
     @Test
     fun register() = capture("app-05-register") {
         RegisterScreen(
-            authViewModel = AuthViewModel(FakeAuthRepository()),
+            authViewModel = AuthViewModel(ScreenshotAuthRepository()),
             onRegisterSuccess = {},
             onNavigateToLogin = {},
             onChangeRoleClick = {},
@@ -94,7 +94,7 @@ class DrovaAppScreensScreenshotTest {
 }
 
 /** Quiet stand-in for the Firebase-backed repository so the auth screens can be rendered. */
-private class FakeAuthRepository : AuthRepository {
+private class ScreenshotAuthRepository : AuthRepository {
     private val role = MutableStateFlow(UserRole.CUSTOMER)
     override val currentUser: StateFlow<User?> = MutableStateFlow(null)
     override val firebaseUid: StateFlow<String?> = MutableStateFlow(null)
