@@ -430,7 +430,7 @@ class RestaurantViewModel(
     private val _activeAlert = MutableStateFlow<RestaurantAlert?>(
         if (BuildConfig.DEBUG) {
             RestaurantAlert(
-                titleAr = "طلب جديد وارد " + "\u2066(#DRV-9012)\u2069",
+                titleAr = "طلب جديد وارد " + "\u2066(DRV-9012)\u2069",
                 titleEn = "New Order Incoming! (#DRV-9012)",
                 messageAr = "طلب جديد من سارة إبراهيم بقيمة ٣٦٥٫٠ ج.م بانتظار التأكيد",
                 messageEn = "New order awaiting your confirmation",

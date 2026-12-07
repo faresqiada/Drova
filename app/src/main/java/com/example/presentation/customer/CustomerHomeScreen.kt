@@ -348,7 +348,7 @@ fun CustomerHomeScreen(
                                     )
                                 )
                                 Text(
-                                    text = "${addr.detailedAddressAr} - ${addr.districtAr}",
+                                    text = drovaLocalizeDigits("${addr.detailedAddressAr} - ${addr.districtAr}"),
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         color = DrovaTextSecondary,
                                         fontSize = 11.sp

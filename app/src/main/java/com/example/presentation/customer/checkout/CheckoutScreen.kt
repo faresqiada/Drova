@@ -123,7 +123,7 @@ fun CheckoutScreen(
                                     )
                                 )
                                 Text(
-                                    text = "${selectedAddress.detailedAddressAr} — ${selectedAddress.districtAr}",
+                                    text = drovaLocalizeDigits("${selectedAddress.detailedAddressAr} — ${selectedAddress.districtAr}"),
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontSize = 12.sp,
                                         color = DrovaFlowColor.Muted
@@ -363,7 +363,7 @@ fun CheckoutScreen(
                                     )
                                 )
                                 Text(
-                                    text = "${addr.detailedAddressAr} — ${addr.districtAr}",
+                                    text = drovaLocalizeDigits("${addr.detailedAddressAr} — ${addr.districtAr}"),
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontSize = 12.sp,
                                         color = DrovaFlowColor.Muted

@@ -465,7 +465,7 @@ private fun AddressItemRow(address: SavedAddress) {
                     )
                 )
                 Text(
-                    text = address.detailedAddressAr,
+                    text = drovaLocalizeDigits(address.detailedAddressAr),
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = DrovaTextSecondary,
                         fontSize = 11.sp
