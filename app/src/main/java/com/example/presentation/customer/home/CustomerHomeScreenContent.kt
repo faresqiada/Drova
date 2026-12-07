@@ -516,19 +516,34 @@ private fun FeaturedRestaurantCard(
         contentPadding = PaddingValues(12.dp)
     ) {
         Column {
-            AsyncImage(
-                model = restaurant.imageUrl,
-                contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
-                placeholder = painterResource(drovaDishPhoto(restaurant.id)),
-                fallback = painterResource(drovaDishPhoto(restaurant.id)),
-                error = painterResource(drovaDishPhoto(restaurant.id)),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(112.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .testTag("featured_restaurant_image_${restaurant.id}")
-            )
+            // Coil paints nothing at all for a null model, so a card without a photo
+            // draws the local dish picture itself instead of leaving a white block.
+            if (restaurant.imageUrl.isNullOrBlank()) {
+                Image(
+                    painter = painterResource(drovaDishPhoto(restaurant.id)),
+                    contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(112.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .testTag("featured_restaurant_image_${restaurant.id}")
+                )
+            } else {
+                AsyncImage(
+                    model = restaurant.imageUrl,
+                    contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
+                    placeholder = painterResource(drovaDishPhoto(restaurant.id)),
+                    fallback = painterResource(drovaDishPhoto(restaurant.id)),
+                    error = painterResource(drovaDishPhoto(restaurant.id)),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(112.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .testTag("featured_restaurant_image_${restaurant.id}")
+                )
+            }
             Spacer(modifier = Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
