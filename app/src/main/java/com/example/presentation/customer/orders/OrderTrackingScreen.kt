@@ -67,7 +67,7 @@ fun OrderTrackingScreen(
                     DrovaSurface(
                         modifier = Modifier.fillMaxWidth().testTag("cancellation_reason_banner"),
                         style = DrovaSurfaceStyle.FLAT,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(20.dp),
                         contentPadding = PaddingValues(12.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -98,7 +98,7 @@ fun OrderTrackingScreen(
                     DrovaSurface(
                         modifier = Modifier.fillMaxWidth().testTag("rejection_reason_banner"),
                         style = DrovaSurfaceStyle.FLAT,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(20.dp),
                         contentPadding = PaddingValues(12.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -448,7 +448,7 @@ fun OrderTrackingScreen(
                             .testTag("tracking_cancel_order_btn"),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = DrovaError),
                         border = BorderStroke(1.dp, DrovaError.copy(alpha = 0.5f)),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(20.dp)
                     ) {
                         Text(
                             text = if (isAr) "إلغاء الطلب" else "Cancel Order",
@@ -519,7 +519,7 @@ private fun HeroOrderStatusCard(order: Order) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(100.dp),
                     color = if (order.status.isFailure) DrovaError.copy(alpha = 0.15f) else DrovaPrimary.copy(alpha = 0.3f)
                 ) {
                     Text(
@@ -662,7 +662,7 @@ private fun NineStageOrderStepper(currentStatus: OrderStatus) {
 
                 if (isCurrent) {
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = RoundedCornerShape(100.dp),
                         color = DrovaTurquoiseLight
                     ) {
                         Text(
@@ -745,7 +745,7 @@ private fun CaptainInfoCard(
             }
 
             Surface(
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = DrovaTurquoiseLight,
                 border = BorderStroke(1.dp, DrovaTurquoise.copy(alpha = 0.4f))
             ) {

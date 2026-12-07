@@ -176,7 +176,7 @@ fun CheckoutScreen(
                                 style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextMuted, fontSize = 12.sp)
                             )
                         },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = DrovaTurquoise,
                             unfocusedBorderColor = DrovaBorder,
@@ -344,7 +344,7 @@ fun CheckoutScreen(
                 savedAddresses.forEach { addr ->
                     val isSelected = addr.id == selectedAddress.id
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = if (isSelected) DrovaTurquoiseLight else DrovaSurface,
                         border = BorderStroke(1.dp, if (isSelected) DrovaTurquoise else DrovaBorder),
                         modifier = Modifier
@@ -411,7 +411,7 @@ private fun PaymentMethodOption(
     testTag: String
 ) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(20.dp),
         color = if (isSelected) DrovaTurquoiseLight else DrovaSurfaceVariant,
         border = BorderStroke(1.dp, if (isSelected) DrovaPrimary else DrovaBorder),
         modifier = Modifier
@@ -462,7 +462,7 @@ private fun PaymentMethodOption(
             }
 
             Surface(
-                shape = RoundedCornerShape(4.dp),
+                shape = RoundedCornerShape(100.dp),
                 color = badgeColor.copy(alpha = 0.15f)
             ) {
                 Text(

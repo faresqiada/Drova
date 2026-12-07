@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.domain.repository.AdminRecord
+import com.example.core.designsystem.drovaPageGradient
 import com.example.ui.theme.DrovaBackground
 import com.example.ui.theme.DrovaCharcoal
 import com.example.ui.theme.DrovaBorder
@@ -80,7 +81,7 @@ fun AdminDashboardScreen(
         AdminAccessState.Denied -> AccessDeniedState(onLogout, modifier)
         AdminAccessState.Authorized -> Scaffold(
             modifier = modifier.fillMaxSize(),
-            containerColor = DrovaBackground,
+            containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
                     title = { Text("DROVA Admin", fontWeight = FontWeight.Bold) },
@@ -300,7 +301,7 @@ private fun AdminRecordDetail(
             }
             item { Text("البيانات الموثقة من Firestore", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
             items(record.fields.entries.toList(), key = { it.key }) { (key, value) ->
-                Surface(color = DrovaSurface, shape = RoundedCornerShape(8.dp), border = androidx.compose.foundation.BorderStroke(1.dp, DrovaBorder), modifier = Modifier.fillMaxWidth()) {
+                Surface(color = DrovaSurface, shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, DrovaBorder), modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(10.dp)) {
                         Text(key, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Text(value?.toString() ?: "N/A", color = DrovaTextSecondary, fontSize = 13.sp)

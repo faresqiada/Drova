@@ -63,13 +63,15 @@ fun CaptainDashboardScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("captain_dashboard_screen"),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        DrovaMark(size = 32.dp)
+                        DrovaApprovedMark(size = 32.dp)
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -224,7 +226,7 @@ fun CaptainDashboardScreen(
                 }
             }
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Box(
             modifier = Modifier

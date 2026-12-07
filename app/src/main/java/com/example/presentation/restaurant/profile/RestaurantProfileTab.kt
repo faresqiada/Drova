@@ -80,7 +80,7 @@ fun RestaurantProfileTab(
                                 .clip(RoundedCornerShape(14.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            DrovaMark(size = 48.dp)
+                            DrovaApprovedMark(size = 48.dp)
                         }
 
                         Spacer(modifier = Modifier.width(14.dp))

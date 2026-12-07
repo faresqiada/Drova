@@ -84,7 +84,7 @@ fun CartScreen(
                     ) {
                         if (isBelowMinOrder) {
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 color = DrovaWarningContainer,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -116,13 +116,35 @@ fun CartScreen(
                             }
                         }
 
-                        DrovaPrimaryButton(
-                            text = if (isAr) "المتابعة لإتمام الطلب • ${total} ج.م" else "Proceed to Checkout • ${total} EGP",
-                            onClick = { viewModel.navigateToCheckout() },
-                            enabled = !isBelowMinOrder,
-                            trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
-                            testTag = "cart_proceed_to_checkout_btn"
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.padding(end = 12.dp)) {
+                                Text(
+                                    text = if (isAr) "الإجمالي" else "Total",
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        color = DrovaTextSecondary,
+                                        fontSize = 11.sp
+                                    )
+                                )
+                                Text(
+                                    text = "$total ${if (isAr) "ج.م" else "EGP"}",
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.Black,
+                                        color = DrovaTextPrimary,
+                                        fontSize = 17.sp
+                                    )
+                                )
+                            }
+                            DrovaPrimaryButton(
+                                text = if (isAr) "إتمام الطلب" else "Checkout",
+                                onClick = { viewModel.navigateToCheckout() },
+                                enabled = !isBelowMinOrder,
+                                modifier = Modifier.weight(1f),
+                                testTag = "cart_proceed_to_checkout_btn"
+                            )
+                        }
                     }
                 }
             }
@@ -151,7 +173,7 @@ fun CartScreen(
                         DrovaSurface(
                             modifier = Modifier.fillMaxWidth(),
                             style = DrovaSurfaceStyle.TONAL,
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(20.dp),
                             contentPadding = PaddingValues(12.dp)
                         ) {
                             Row(
@@ -187,7 +209,7 @@ fun CartScreen(
                                 }
 
                                 Surface(
-                                    shape = RoundedCornerShape(4.dp),
+                                    shape = RoundedCornerShape(100.dp),
                                     color = DrovaSurface,
                                     border = BorderStroke(1.dp, DrovaBorder)
                                 ) {
@@ -284,7 +306,7 @@ private fun CartItemRow(
             .fillMaxWidth()
             .testTag("cart_item_${item.menuItem.id}"),
         style = DrovaSurfaceStyle.FLAT,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(20.dp),
         contentPadding = PaddingValues(12.dp)
     ) {
         Row(
@@ -332,7 +354,7 @@ private fun CartItemRow(
             // Stepper and delete
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(14.dp),
                     color = DrovaSurfaceVariant,
                     border = BorderStroke(1.dp, DrovaBorder)
                 ) {

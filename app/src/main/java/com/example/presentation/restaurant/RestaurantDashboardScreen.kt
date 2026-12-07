@@ -46,6 +46,7 @@ fun RestaurantDashboardScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("restaurant_dashboard_screen"),
         topBar = {
             Surface(
@@ -64,7 +65,7 @@ fun RestaurantDashboardScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            DrovaMark(size = 32.dp)
+                            DrovaApprovedMark(size = 32.dp)
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
@@ -179,7 +180,7 @@ fun RestaurantDashboardScreen(
                 }
             }
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Box(
             modifier = Modifier
