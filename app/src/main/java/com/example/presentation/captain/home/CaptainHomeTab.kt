@@ -726,7 +726,7 @@ private fun DeliveryRequestCard(
                 }
 
                 Text(
-                    text = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) "💵 كاش (${task.orderTotalEgp} ج.م)" else "💳 دفع إلكتروني",
+                    text = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) "💵 كاش ${drovaPrice(task.orderTotalEgp)}" else "💳 دفع إلكتروني",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
                         color = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) DrovaWarningText else DrovaSuccessText

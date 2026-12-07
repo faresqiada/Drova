@@ -5,9 +5,9 @@ enum class CaptainMainTab(
     val titleEn: String
 ) {
     HOME("الرئيسية", "Home"),
-    ACTIVE_TRIP("الرحلة الحالية", "Active Trip"),
+    ACTIVE_TRIP("رحلتي", "Active Trip"),
     RADIO("اللاسلكي", "Radio"),
     MODES("الأنظمة", "Modes"),
     WALLET("المحفظة", "Wallet"),
-    PROFILE("الحساب والسجل", "Profile & History")
+    PROFILE("حسابي", "Profile")
 }
