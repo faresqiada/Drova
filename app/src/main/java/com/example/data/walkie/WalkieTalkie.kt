@@ -284,7 +284,13 @@ class WalkieTalkie(private val context: Context) {
             }
         }
         candidateListener = null
-        runCatching { audioTrack?.let { track -> peerConnection?.removeTrack(track) } }
+        runCatching {
+            val pc = peerConnection
+            val track = audioTrack
+            if (pc != null && track != null) {
+                pc.senders.firstOrNull { it.track()?.id() == track.id() }?.let { sender -> pc.removeTrack(sender) }
+            }
+        }
         runCatching { audioTrack?.dispose() }
         runCatching { audioSource?.dispose() }
         runCatching { peerConnection?.close() }

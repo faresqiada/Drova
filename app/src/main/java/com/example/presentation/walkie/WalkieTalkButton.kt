@@ -149,7 +149,7 @@ fun WalkieListenStatus(modifier: Modifier = Modifier) {
                 is WalkieState.Failed -> current.messageAr
                 else -> "اللاسلكي جاهز — هتسمع المطعم على طول"
             },
-            style = MaterialTheme.typography.bodySmall.copy(color = DrovaColors.TextSecondary)
+            style = MaterialTheme.typography.bodySmall.copy(color = DrovaColors.TextMuted)
         )
     }
 }
