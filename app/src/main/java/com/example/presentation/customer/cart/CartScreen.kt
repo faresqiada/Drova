@@ -45,6 +45,7 @@ fun CartScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("cart_screen"),
         topBar = {
             DrovaTopBar(
@@ -126,7 +127,7 @@ fun CartScreen(
                 }
             }
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         if (cartItems.isEmpty()) {
             EmptyCartView(

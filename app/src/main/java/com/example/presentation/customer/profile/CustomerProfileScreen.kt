@@ -45,7 +45,7 @@ fun CustomerProfileScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(DrovaBackground)
+            .drovaPageGradient()
             .testTag("customer_profile_screen"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 90.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)

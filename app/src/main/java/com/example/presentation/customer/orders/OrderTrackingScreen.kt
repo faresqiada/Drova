@@ -38,6 +38,7 @@ fun OrderTrackingScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("order_tracking_screen"),
         topBar = {
             DrovaTopBar(
@@ -45,7 +46,7 @@ fun OrderTrackingScreen(
                 onBackClick = { viewModel.navigateBack() }
             )
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier

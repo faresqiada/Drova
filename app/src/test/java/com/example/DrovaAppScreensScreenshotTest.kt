@@ -13,10 +13,14 @@ import com.example.presentation.auth.AuthViewModel
 import com.example.presentation.auth.LoginScreen
 import com.example.presentation.auth.RegisterScreen
 import com.example.presentation.customer.CustomerHomeScreen
+import com.example.presentation.customer.cart.CartScreen
+import com.example.presentation.customer.checkout.CheckoutScreen
+import com.example.presentation.customer.orders.OrderTrackingScreen
 import com.example.presentation.customer.CustomerViewModel
 import com.example.presentation.roleselection.RoleSelectionScreen
 import com.example.presentation.splash.SplashScreen
 import com.example.presentation.welcome.WelcomeScreen
+import com.example.data.mock.DrovaMockData
 import com.example.ui.theme.DrovaTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -41,7 +45,23 @@ import org.robolectric.annotation.GraphicsMode
 class DrovaAppScreensScreenshotTest {
 
     @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    @get:Rule
     val composeTestRule = createComposeRule()
+
+    private fun customerViewModel(): CustomerViewModel {
+        val viewModel = CustomerViewModel(
+            authRepository = ScreenshotAuthRepository(),
+            restaurantRepository = ScreenshotRestaurantRepository(),
+            orderRepository = ScreenshotOrderRepository()
+        )
+        val restaurant = DrovaMockData.sampleRestaurants.first()
+        restaurant.menu.take(3).forEachIndexed { index, item ->
+            viewModel.addToCart(restaurant, item, index + 1)
+        }
+        return viewModel
+    }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
         composeTestRule.setContent {
@@ -96,6 +116,26 @@ class DrovaAppScreensScreenshotTest {
             onFeedback = {},
             onLogout = {}
         )
+    }
+
+    @Test
+    fun cart() {
+        val viewModel = customerViewModel()
+        capture("app-07-cart") { CartScreen(viewModel = viewModel) }
+    }
+
+    @Test
+    fun checkout() {
+        val viewModel = customerViewModel()
+        capture("app-08-checkout") { CheckoutScreen(viewModel = viewModel) }
+    }
+
+    @Test
+    fun orderTracking() {
+        val viewModel = customerViewModel()
+        capture("app-09-order-tracking") {
+            OrderTrackingScreen(order = DrovaMockData.sampleOrders.first(), viewModel = viewModel)
+        }
     }
 
     @Test

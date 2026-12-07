@@ -39,7 +39,7 @@ fun CustomerOrdersScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(DrovaBackground)
+            .drovaPageGradient()
             .testTag("customer_orders_screen")
     ) {
         // Tab Selector Row

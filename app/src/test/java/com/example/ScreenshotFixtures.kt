@@ -18,8 +18,16 @@ import com.example.domain.repository.AuthRepository
 import com.example.domain.repository.AuthResult
 import com.example.domain.repository.OrderRepository
 import com.example.domain.repository.RestaurantRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import java.io.File
 
 /**
@@ -180,5 +188,19 @@ class ScreenshotAuthRepository : AuthRepository {
 
     override fun quickSwitchRole(role: UserRole) {
         this.role.value = role
+    }
+}
+
+/** Gives viewModelScope a main dispatcher inside the JVM screenshot harness. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class MainDispatcherRule(
+    private val dispatcher: TestDispatcher = UnconfinedTestDispatcher()
+) : TestWatcher() {
+    override fun starting(description: Description) {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    override fun finished(description: Description) {
+        Dispatchers.resetMain()
     }
 }

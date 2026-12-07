@@ -146,7 +146,7 @@ fun RoleSelectionScreen(
                     else
                         "Join DROVA fleet: choose on-demand Free Mode or guaranteed Shift Mode.",
                     highlights = if (isAr)
-                        listOf("نظامي Shift Mode و Free Mode", "سحب فوري لأرباح المحفظة", "دعم فني مخصص للكباتن")
+                        listOf("نظامي ورديات (Shift) أو عمل حر (Free)", "سحب فوري لأرباح المحفظة", "دعم فني مخصص للكباتن")
                     else
                         listOf("Free Mode vs Shift Mode", "Instant wallet withdrawals", "Dedicated support"),
                     isSelected = selectedRole == UserRole.CAPTAIN,

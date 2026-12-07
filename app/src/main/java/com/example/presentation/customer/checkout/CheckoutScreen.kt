@@ -51,6 +51,7 @@ fun CheckoutScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("checkout_screen"),
         topBar = {
             DrovaTopBar(
@@ -80,7 +81,7 @@ fun CheckoutScreen(
                 }
             }
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier

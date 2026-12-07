@@ -59,7 +59,7 @@ fun RestaurantDetailScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(DrovaBackground)
+            .drovaPageGradient()
             .testTag("restaurant_detail_screen")
     ) {
         LazyColumn(
