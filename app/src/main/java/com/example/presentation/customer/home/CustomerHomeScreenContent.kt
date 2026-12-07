@@ -116,8 +116,8 @@ fun CustomerHomeScreenContent(
         // Promotional Hero Section
         item {
             PromotionalBanner(
-                titleAr = "خصم 20% على طلبك الأول عبر DROVA",
-                subtitleAr = "استخدم كود DROVA20 مع توصيل فائق السرعة",
+                titleAr = "خصم ٢٠٪ على أول طلب ليك من دروفا",
+                subtitleAr = "الكود DROVA20 مع توصيل فائق السرعة",
                 titleEn = "20% OFF Your First Order on DROVA",
                 subtitleEn = "Use code DROVA20 with ultra-fast delivery"
             )
@@ -331,7 +331,11 @@ private fun ActiveOrderBanner(
                         )
                     )
                     Text(
-                        text = "${order.items.size} ${if (isAr) "أصناف" else "items"} • ${order.totalEgp} ج.م",
+                        text = if (isAr) {
+                            "${drovaCount(order.items.size)} أصناف • ${drovaPrice(order.totalEgp)}"
+                        } else {
+                            "${order.items.size} items • ${order.totalEgp} EGP"
+                        },
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f),
                             fontSize = 11.sp
@@ -605,7 +609,7 @@ private fun FeaturedRestaurantCard(
                     )
                     Spacer(modifier = Modifier.width(3.dp))
                     Text(
-                        text = "${restaurant.deliveryTimeMin} د",
+                        text = "${drovaCount(restaurant.deliveryTimeMin)} دقيقة",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = DrovaTextSecondary,
                             fontSize = 11.sp
@@ -614,7 +618,7 @@ private fun FeaturedRestaurantCard(
                 }
 
                 Text(
-                    text = "${restaurant.deliveryFeeEgp} ج.م توصيل",
+                    text = "${drovaPrice(restaurant.deliveryFeeEgp)} توصيل",
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontWeight = FontWeight.Bold,
                         color = DrovaPrimary,
@@ -750,7 +754,7 @@ private fun RestaurantListItem(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "${restaurant.deliveryTimeMin} ${if (isAr) "دقيقة" else "mins"}",
+                        text = if (isAr) "${drovaCount(restaurant.deliveryTimeMin)} دقيقة" else "${restaurant.deliveryTimeMin} mins",
                         style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
                     )
                 }
@@ -764,7 +768,7 @@ private fun RestaurantListItem(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "${restaurant.deliveryFeeEgp} ${if (isAr) "ج.م توصيل" else "EGP delivery"}",
+                        text = if (isAr) "${drovaPrice(restaurant.deliveryFeeEgp)} توصيل" else "${restaurant.deliveryFeeEgp} EGP delivery",
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontWeight = FontWeight.Bold,
                             color = DrovaTextPrimary,
@@ -782,7 +786,7 @@ private fun RestaurantListItem(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "${if (isAr) "حد أدنى" else "Min"} ${restaurant.minOrderEgp.toInt()} ج.م",
+                        text = if (isAr) "حد أدنى ${drovaPrice(restaurant.minOrderEgp)}" else "Min ${restaurant.minOrderEgp.toInt()} EGP",
                         style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
                     )
                 }
