@@ -18,6 +18,12 @@ interface ChatRepository {
     /** Live messages, oldest first. */
     fun observeMessages(chatId: String): Flow<List<OrderChatMessage>>
 
-    /** Posts one message and moves the thread's last-message line. */
+    /** Posts one text message and moves the thread's last-message line. */
     suspend fun sendMessage(chatId: String, text: String): Result<Unit>
+
+    /** Posts one voice note (Base64 AAC) and moves the thread's last-message line. */
+    suspend fun sendVoiceMessage(chatId: String, audioBase64: String, durationMs: Long): Result<Unit>
+
+    /** Downloads a voice note's audio on demand, when somebody taps play. */
+    suspend fun loadVoice(chatId: String, messageId: String): Result<ByteArray>
 }

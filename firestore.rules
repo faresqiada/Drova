@@ -319,9 +319,23 @@ service cloud.firestore {
         allow create: if signedIn()
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
           && request.resource.data.senderUid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['senderUid', 'text', 'createdAt']);
+          && request.resource.data.keys().hasOnly(['senderUid', 'text', 'createdAt', 'kind', 'durationMs']);
 
         allow update, delete: if false;
+
+        // A voice note's audio lives in a document of its own, read only when someone taps play.
+        match /audio/{audioId} {
+          allow read: if isAdmin()
+            || (signedIn()
+              && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants);
+
+          allow create: if signedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+            && request.resource.data.senderUid == request.auth.uid
+            && request.resource.data.keys().hasOnly(['senderUid', 'audioBase64', 'mimeType', 'durationMs', 'createdAt']);
+
+          allow update, delete: if false;
+        }
       }
     }
 

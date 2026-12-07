@@ -63,7 +63,10 @@ class OrderChatScreenshotTest {
                 orderCode = "DRV-9012",
                 counterpartName = "محمد عبد الله",
                 counterpartNote = "كابتن التوصيل",
-                lines = lines(mineStartsAt = 0),
+                lines = lines(mineStartsAt = 0) + listOf(
+                    OrderChatLine("v1", "", true, "١٤:٢٤", isVoice = true, durationLabel = "٠:٠٧"),
+                    OrderChatLine("v2", "", false, "١٤:٢٦", isVoice = true, durationLabel = "٠:١٤")
+                ),
                 draft = "شكراً، خلي بالك من عنوان العميل"
             ),
             onDraftChange = {},
@@ -79,7 +82,10 @@ class OrderChatScreenshotTest {
                 orderCode = "DRV-9012",
                 counterpartName = "Cnmn factory",
                 counterpartNote = "المطعم",
-                lines = lines(mineStartsAt = 1)
+                lines = lines(mineStartsAt = 1) + listOf(
+                    OrderChatLine("v1", "", false, "١٤:٢٤", isVoice = true, durationLabel = "٠:٠٧"),
+                    OrderChatLine("v2", "", true, "١٤:٢٦", isVoice = true, durationLabel = "٠:١٤")
+                )
             ),
             onDraftChange = {},
             onSend = {},
