@@ -847,7 +847,6 @@ class AuthRepositoryImpl(
                         "email" to (firebaseUser.email ?: ""),
                         "fullName" to fullName.trim(),
                         "phone" to phone.trim(),
-                        "documents" to documents,
                         "createdAt" to FieldValue.serverTimestamp(),
                         "updatedAt" to FieldValue.serverTimestamp()
                     )
