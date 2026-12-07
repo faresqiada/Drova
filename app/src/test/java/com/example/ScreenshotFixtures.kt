@@ -42,6 +42,38 @@ import java.io.File
  * Read-only repositories that hand the screenshot harness the app's own sample data,
  * so the real screens can be rendered without Firebase.
  */
+/**
+ * One order, one story. The customer home banner, the cart and the tracking screen
+ * all describe these same three lines, with one code and one total.
+ */
+val screenshotStoryRestaurant: Restaurant = DrovaMockData.sampleRestaurants.first()
+
+val screenshotStoryLines: List<OrderItem> = screenshotStoryRestaurant.menu.take(3)
+    .mapIndexed { index, item ->
+        OrderItem(
+            id = "i${index + 1}",
+            nameAr = item.nameAr,
+            nameEn = item.nameEn,
+            quantity = index + 1,
+            unitPriceEgp = item.price
+        )
+    }
+
+val screenshotStorySubtotal: Double = screenshotStoryLines.sumOf { it.totalEgp }
+
+val screenshotStoryOrder: Order = DrovaMockData.sampleOrders.first().copy(
+    items = screenshotStoryLines,
+    subtotalEgp = screenshotStorySubtotal,
+    deliveryFeeEgp = screenshotStoryRestaurant.deliveryFeeEgp,
+    platformFeeEgp = 5.0,
+    discountEgp = 0.0,
+    totalEgp = screenshotStorySubtotal + screenshotStoryRestaurant.deliveryFeeEgp + 5.0,
+    restaurantId = screenshotStoryRestaurant.id,
+    restaurantNameAr = screenshotStoryRestaurant.nameAr,
+    restaurantAddressAr = screenshotStoryRestaurant.addressAr,
+    restaurantPhone = screenshotStoryRestaurant.phone
+)
+
 class ScreenshotRestaurantRepository(
     private val items: List<Restaurant> = DrovaMockData.sampleRestaurants.map { restaurant ->
         // The sample data points at remote photos. The harness runs with no network,
@@ -88,7 +120,9 @@ class ScreenshotOrderRepository : OrderRepository {
 
     // The restaurant dashboard reads allOrders; without a few sample rows its
     // KPI cards render every counter as an Arabic zero.
-    override val allOrders: StateFlow<List<Order>> = MutableStateFlow(DrovaMockData.sampleOrders)
+    override val allOrders: StateFlow<List<Order>> = MutableStateFlow(
+        listOf(screenshotStoryOrder) + DrovaMockData.sampleOrders.drop(1)
+    )
 
     override fun getCustomerOrders(customerId: String): List<Order> = emptyList()
 

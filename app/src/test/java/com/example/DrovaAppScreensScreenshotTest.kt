@@ -156,15 +156,9 @@ class DrovaAppScreensScreenshotTest {
     @Test
     fun orderTracking() {
         val viewModel = customerViewModel()
-        // Same three lines as the cart, so the whole flow tells one story.
-        val restaurant = DrovaMockData.sampleRestaurants.first()
-        val order = DrovaMockData.sampleOrders.first().copy(
-            items = restaurant.menu.take(3).mapIndexed { index, item ->
-                OrderItem("i${index + 1}", item.nameAr, item.nameEn, index + 1, item.price)
-            }
-        )
+        // The cart's own three lines, so home, cart and tracking tell one story.
         capture("app-09-order-tracking") {
-            OrderTrackingScreen(order = order, viewModel = viewModel)
+            OrderTrackingScreen(order = screenshotStoryOrder, viewModel = viewModel)
         }
     }
 
