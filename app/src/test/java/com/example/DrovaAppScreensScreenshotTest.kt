@@ -176,6 +176,35 @@ class DrovaAppScreensScreenshotTest {
     }
 
     @Test
+    fun customerDetails() = capture("app-27-customer-details") {
+        com.example.presentation.auth.CustomerDetailsScreen(
+            authViewModel = AuthViewModel(ScreenshotAuthRepository()),
+            onProfileSaved = {},
+            onBackClick = {}
+        )
+    }
+
+    @Test
+    fun restaurantOnboarding() = capture("app-28-restaurant-onboarding") {
+        com.example.presentation.auth.RestaurantOnboardingScreen(
+            authViewModel = AuthViewModel(ScreenshotAuthRepository()),
+            onProfileSaved = {},
+            onBackClick = {}
+        )
+    }
+
+    @Test
+    fun captainPending() = capture("app-29-captain-pending") {
+        com.example.presentation.auth.CaptainPendingScreen(
+            authViewModel = AuthViewModel(ScreenshotAuthRepository()),
+            onApproved = {},
+            onRejected = {},
+            onBackToLogin = {}
+        )
+    }
+
+
+    @Test
     fun customerOrders() {
         val viewModel = customerViewModel()
         capture("app-10-customer-orders") { CustomerOrdersScreen(viewModel = viewModel) }
