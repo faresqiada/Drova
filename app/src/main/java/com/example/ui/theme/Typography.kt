@@ -77,7 +77,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaTextSecondary
     ),
     priceLarge = TextStyle(
-        fontFamily = PoppinsFamily,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Black,
         fontSize = 22.sp,
         lineHeight = 28.sp,
@@ -85,7 +85,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaPrimary
     ),
     priceMedium = TextStyle(
-        fontFamily = PoppinsFamily,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.ExtraBold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
@@ -93,7 +93,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaPrimary
     ),
     priceCurrency = TextStyle(
-        fontFamily = PoppinsFamily,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 11.sp,
         lineHeight = 14.sp,
