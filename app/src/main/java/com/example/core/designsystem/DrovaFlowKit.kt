@@ -75,7 +75,12 @@ fun drovaDigits(input: String): String = buildString(input.length) {
 fun drovaPrice(amount: Double, currency: String = "ج.م"): String =
     drovaDigits(String.format(Locale.US, "%.1f", amount)) + " " + currency
 
-fun drovaCount(value: Int): String = drovaDigits(value.toString())
+fun drovaCount(value: Number): String =
+    drovaDigits(String.format(Locale.US, "%.0f", value.toDouble()))
+
+/** 98 becomes "٩٨٪". */
+fun drovaPercent(value: Number): String =
+    drovaDigits(String.format(Locale.US, "%.0f", value.toDouble())) + "٪"
 
 /** Whole pounds with a thousands separator: "12,450" becomes "١٢٬٤٥٠ ج.م". */
 fun drovaPrice0(amount: Double, currency: String = "ج.م"): String =

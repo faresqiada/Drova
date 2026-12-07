@@ -247,7 +247,7 @@ fun RestaurantFinanceTab(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     FinancialRowItem(
-                        label = if (isAr) "نسبة عمولة منصة DROVA (${restaurant?.commissionRatePercent ?: 12.0}%)" else "DROVA Commission Rate",
+                        label = if (isAr) "نسبة عمولة منصة DROVA (${drovaPercent(restaurant?.commissionRatePercent ?: 12.0)})" else "DROVA Commission Rate",
                         value = "- ${drovaPrice(commissionDeductedEgp)}",
                         valueColor = DrovaErrorText
                     )

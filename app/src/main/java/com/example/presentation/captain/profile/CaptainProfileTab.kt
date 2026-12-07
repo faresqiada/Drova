@@ -169,7 +169,7 @@ fun CaptainProfileTab(
 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "${earnings.onTimeDeliveryRatePercent}%",
+                                text = "${drovaPercent(earnings.onTimeDeliveryRatePercent)}",
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = DrovaSuccessText

@@ -281,7 +281,7 @@ fun CaptainHomeTab(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "معدل القبول: ${earnings.acceptanceRatePercent}%",
+                                text = "معدل القبول: ${drovaPercent(earnings.acceptanceRatePercent)}",
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     color = Color.White.copy(alpha = 0.9f),
                                     fontWeight = FontWeight.Medium
@@ -559,7 +559,7 @@ fun CaptainHomeTab(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr}")
                     Text(inYourWayTask.itemsSummary)
-                    Text("+${drovaPrice(inYourWayTask.estimatedEarningsEgp)} • ${inYourWayTask.estimatedTimeMin} دقيقة")
+                    Text("+${drovaPrice(inYourWayTask.estimatedEarningsEgp)} • ${drovaCount(inYourWayTask.estimatedTimeMin)} دقيقة")
                     Text(
                         if (isAr) "يمكنك قبول الطلب من القائمة لاحقًا. لن يتغير الطلب الحالي تلقائيًا."
                         else "You can accept it from the list later. The active order will never change automatically."
@@ -720,7 +720,7 @@ private fun DeliveryRequestCard(
                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                     )
                     Text(
-                        text = "⏱️ الوقت: ${task.estimatedTimeMin} دقيقة",
+                        text = "⏱️ الوقت: ${drovaCount(task.estimatedTimeMin)} دقيقة",
                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                     )
                 }

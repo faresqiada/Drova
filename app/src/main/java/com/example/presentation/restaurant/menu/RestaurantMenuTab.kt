@@ -343,7 +343,7 @@ private fun RestaurantMenuItemCard(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "${item.preparationTimeMin} دقيقة",
+                            text = "${drovaCount(item.preparationTimeMin)} دقيقة",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 color = DrovaTextSecondary,
                                 fontSize = 11.sp
