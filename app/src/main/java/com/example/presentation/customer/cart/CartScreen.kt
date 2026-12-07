@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,6 +26,7 @@ import coil.compose.AsyncImage
 import com.example.R
 import com.example.core.designsystem.*
 import com.example.domain.model.CartItem
+import com.example.domain.model.MenuItem
 import com.example.presentation.customer.CustomerViewModel
 import com.example.ui.theme.*
 
@@ -63,7 +65,7 @@ fun CartScreen(
                 subtitle = if (cartItems.isEmpty()) {
                     null
                 } else {
-                    "${drovaCount(cartItems.sumOf { it.quantity })} ${if (isAr) "أصناف" else "items"}"
+                    "${drovaCount(cartItems.size)} ${if (isAr) "أصناف" else "items"}"
                 },
                 onBack = { viewModel.navigateBack() },
                 trailing = {
@@ -277,6 +279,24 @@ fun CartScreen(
     }
 }
 
+/**
+ * The shared picker hashes the item id, which put the raw-meat shot on the fattah
+ * and the bakery shot on the sandwiches. A line in the basket reads better on a
+ * cooked plate, so the basket picks by what the line actually is.
+ */
+private fun cartItemPhoto(item: MenuItem): Int {
+    val name = item.nameAr
+    return when {
+        name.contains("فتة") || name.contains("أرز") || name.contains("مكرونة") ||
+            name.contains("طاجن") || name.contains("شوربة") || name.contains("سلطة") ||
+            item.category.contains("وجبات") -> com.example.R.drawable.photo_dish2
+        name.contains("ساندوتش") || name.contains("شاورما") || name.contains("برجر") ||
+            name.contains("فراخ") || name.contains("دجاج") || name.contains("مشوي") ||
+            name.contains("كباب") || name.contains("كفتة") -> com.example.R.drawable.photo_dish1
+        else -> drovaDishPhoto(item.id)
+    }
+}
+
 @Composable
 private fun CartItemRow(
     item: CartItem,
@@ -299,13 +319,14 @@ private fun CartItemRow(
                 .background(DrovaFlowColor.Soft),
             contentAlignment = Alignment.Center
         ) {
+            val photo = cartItemPhoto(item.menuItem)
             AsyncImage(
-                model = item.menuItem.imageUri ?: drovaDishPhoto(item.menuItem.id),
+                model = item.menuItem.imageUri ?: photo,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                placeholder = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.menuItem.id)),
-                error = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.menuItem.id)),
-                fallback = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.menuItem.id)),
+                placeholder = androidx.compose.ui.res.painterResource(photo),
+                error = androidx.compose.ui.res.painterResource(photo),
+                fallback = androidx.compose.ui.res.painterResource(photo),
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -318,7 +339,8 @@ private fun CartItemRow(
                     fontSize = 15.sp,
                     color = DrovaFlowColor.Ink
                 ),
-                maxLines = 1
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = item.specialNotes.ifBlank {
