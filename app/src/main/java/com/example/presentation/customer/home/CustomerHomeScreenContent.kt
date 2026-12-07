@@ -21,11 +21,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.R
 import com.example.core.designsystem.*
 import com.example.domain.model.Order
 import com.example.domain.model.Restaurant
@@ -90,7 +92,7 @@ fun CustomerHomeScreenContent(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = DrovaTurquoise,
                     unfocusedBorderColor = DrovaBorder,
@@ -188,7 +190,7 @@ fun CustomerHomeScreenContent(
                             )
                         )
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
+                            shape = RoundedCornerShape(100.dp),
                             color = DrovaTurquoiseLight
                         ) {
                             Text(
@@ -276,7 +278,7 @@ private fun ActiveOrderBanner(
             .clickable(onClick = onClick)
             .testTag("active_order_banner"),
         style = DrovaSurfaceStyle.HERO_DEEP,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(20.dp),
         contentPadding = PaddingValues(14.dp)
     ) {
         Column {
@@ -338,7 +340,7 @@ private fun ActiveOrderBanner(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(100.dp),
                     color = DrovaPrimary.copy(alpha = 0.25f),
                     border = BorderStroke(1.dp, DrovaPrimary.copy(alpha = 0.5f))
                 ) {
@@ -385,7 +387,7 @@ private fun ActiveOrderBanner(
 
                 // Quick simulation trigger button for instant CUJ review
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(100.dp),
                     color = DrovaCyanAccent,
                     modifier = Modifier
                         .clickable { onAdvanceStep() }
@@ -418,7 +420,7 @@ private fun PromotionalBanner(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(
                 brush = Brush.horizontalGradient(
                     colors = listOf(DrovaPrimary, DrovaDeepTeal)
@@ -434,7 +436,7 @@ private fun PromotionalBanner(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(100.dp),
                     color = Color.White.copy(alpha = 0.2f)
                 ) {
                     Text(
@@ -504,17 +506,19 @@ private fun FeaturedRestaurantCard(
             .clickable(onClick = onClick)
             .testTag("featured_restaurant_${restaurant.id}"),
         style = DrovaSurfaceStyle.FLAT,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(20.dp),
         contentPadding = PaddingValues(12.dp)
     ) {
         Column {
             AsyncImage(
                 model = restaurant.imageUrl,
                 contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
+                fallback = painterResource(R.drawable.photo_dish1),
+                error = painterResource(R.drawable.photo_dish1),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(112.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .testTag("featured_restaurant_image_${restaurant.id}")
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -524,7 +528,7 @@ private fun FeaturedRestaurantCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(100.dp),
                     color = DrovaTurquoiseLight
                 ) {
                     Text(
@@ -634,7 +638,7 @@ private fun RestaurantListItem(
             .clickable(onClick = onClick)
             .testTag("restaurant_list_item_${restaurant.id}"),
         style = DrovaSurfaceStyle.FLAT,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(20.dp),
         contentPadding = PaddingValues(14.dp)
     ) {
         Column {
@@ -651,16 +655,18 @@ private fun RestaurantListItem(
                         AsyncImage(
                             model = restaurant.imageUrl,
                             contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
+                            fallback = painterResource(R.drawable.photo_dish1),
+                            error = painterResource(R.drawable.photo_dish1),
                             modifier = Modifier
                                 .size(64.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(20.dp))
                                 .testTag("restaurant_list_image_${restaurant.id}")
                         )
                     } else {
                         Box(
                             modifier = Modifier
                                 .size(64.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(20.dp))
                                 .background(DrovaSurfaceVariant),
                             contentAlignment = Alignment.Center
                         ) {
@@ -698,7 +704,7 @@ private fun RestaurantListItem(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(100.dp),
                     color = DrovaTurquoiseLight
                 ) {
                     Row(

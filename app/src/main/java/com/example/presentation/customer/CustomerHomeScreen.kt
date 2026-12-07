@@ -72,6 +72,7 @@ fun CustomerHomeScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("customer_root_screen"),
         topBar = {
             if (currentDestination is CustomerDestination.Main) {
@@ -93,7 +94,7 @@ fun CustomerHomeScreen(
                 )
             }
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -383,6 +384,8 @@ private fun CustomerMainTopBar(
         modifier = Modifier.fillMaxWidth(),
         style = DrovaSurfaceStyle.FLAT,
         shape = RoundedCornerShape(0.dp),
+        border = null,
+        containerColor = Color.Transparent,
         contentPadding = PaddingValues(0.dp)
     ) {
         Row(
@@ -501,10 +504,13 @@ private fun CustomerBottomNavigationBar(
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
 
     NavigationBar(
-        containerColor = DrovaSurface,
+        containerColor = Color.Transparent,
         tonalElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(DrovaSurface)
             .testTag("customer_bottom_navigation")
     ) {
         NavigationBarItem(
