@@ -14,6 +14,13 @@ import com.example.presentation.auth.LoginScreen
 import com.example.presentation.auth.RegisterScreen
 import com.example.presentation.customer.CustomerHomeScreen
 import com.example.presentation.customer.cart.CartScreen
+import com.example.presentation.customer.feedback.CustomerFeedbackScreen
+import com.example.presentation.customer.orders.CustomerOrdersScreen
+import com.example.presentation.customer.orders.OrderDetailScreen
+import com.example.presentation.customer.product.ProductDetailModal
+import com.example.presentation.customer.profile.CustomerProfileScreen
+import com.example.presentation.customer.restaurant.RestaurantDetailScreen
+import com.example.presentation.support.ContactUsScreen
 import com.example.presentation.customer.checkout.CheckoutScreen
 import com.example.presentation.customer.orders.OrderTrackingScreen
 import com.example.presentation.customer.CustomerViewModel
@@ -147,5 +154,72 @@ class DrovaAppScreensScreenshotTest {
             onChangeRoleClick = {},
             onBackClick = {}
         )
+    }
+
+    @Test
+    fun customerOrders() {
+        val viewModel = customerViewModel()
+        capture("app-10-customer-orders") { CustomerOrdersScreen(viewModel = viewModel) }
+    }
+
+    @Test
+    fun orderDetail() {
+        val viewModel = customerViewModel()
+        capture("app-11-order-detail") {
+            OrderDetailScreen(order = DrovaMockData.sampleOrders.first(), viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun customerProfile() {
+        val viewModel = customerViewModel()
+        capture("app-12-profile") {
+            CustomerProfileScreen(
+                user = User(
+                    id = "customer-1",
+                    fullName = "فارس فارس",
+                    phone = "+201002429787",
+                    email = "fares@example.com",
+                    role = UserRole.CUSTOMER
+                ),
+                viewModel = viewModel,
+                onSwitchRole = {},
+                onContactUs = {},
+                onFeedback = {},
+                onLogout = {}
+            )
+        }
+    }
+
+    @Test
+    fun restaurantDetail() {
+        val viewModel = customerViewModel()
+        val restaurant = ScreenshotRestaurantRepository().restaurants.value.first()
+        capture("app-13-restaurant-detail") {
+            RestaurantDetailScreen(restaurant = restaurant, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun productDetails() {
+        val restaurant = ScreenshotRestaurantRepository().restaurants.value.first()
+        capture("app-14-product-details") {
+            ProductDetailModal(
+                item = restaurant.menu.first(),
+                restaurant = restaurant,
+                onDismiss = {},
+                onAddToCart = { _, _ -> }
+            )
+        }
+    }
+
+    @Test
+    fun contactUs() = capture("app-15-contact-us") {
+        ContactUsScreen(onBackClick = {})
+    }
+
+    @Test
+    fun feedback() = capture("app-16-feedback") {
+        CustomerFeedbackScreen(onBackClick = {})
     }
 }
