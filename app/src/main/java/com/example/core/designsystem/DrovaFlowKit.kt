@@ -76,6 +76,10 @@ fun drovaPrice(amount: Double, currency: String = "ج.م"): String =
 
 fun drovaCount(value: Int): String = drovaDigits(value.toString())
 
+/** "3.6 كم" - one decimal, Arabic digits. */
+fun drovaKm(value: Double): String =
+    drovaDigits(String.format(Locale.US, "%.1f", value)) + " كم"
+
 /** A local dish photo for a card that has no picture of its own, picked by the card id. */
 fun drovaDishPhoto(seed: String): Int {
     val photos = intArrayOf(
