@@ -228,13 +228,13 @@ class DrovaAppScreensScreenshotTest {
     fun productDetails() {
         val restaurant = ScreenshotRestaurantRepository().restaurants.value.first()
         capture("app-14-product-details") {
-            // The sheet sits over the page itself, so its scrim shows the app's
-            // gradient instead of an empty black window.
+            // The sheet opens over the restaurant page, so the capture shows the page
+            // dimmed behind it instead of an empty window.
+            val viewModel = customerViewModel()
             androidx.compose.foundation.layout.Box(
-                modifier = androidx.compose.ui.Modifier
-                    .fillMaxSize()
-                    .drovaPageGradient()
+                modifier = androidx.compose.ui.Modifier.fillMaxSize()
             ) {
+                RestaurantDetailScreen(restaurant = restaurant, viewModel = viewModel)
                 ProductDetailModal(
                     item = restaurant.menu.first(),
                     restaurant = restaurant,
