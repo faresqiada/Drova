@@ -80,6 +80,8 @@ class DrovaAppScreensScreenshotTest {
                 content()
             }
         }
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+        composeTestRule.waitForIdle()
         composeTestRule.onRoot().captureRoboImage(filePath = "src/test/app-screenshots/$name.png")
     }
 
