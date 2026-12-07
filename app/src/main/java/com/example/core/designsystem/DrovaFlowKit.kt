@@ -79,6 +79,29 @@ fun drovaCount(value: Number): String =
     drovaDigits(String.format(Locale.US, "%.0f", value.toDouble()))
 
 /** 98 becomes "٩٨٪". */
+/**
+ * Arabic mode for strings the app did not build itself (notification text, server copy):
+ * ASCII digits and percent signs become Arabic-Indic. A token that carries Latin letters,
+ * such as an order code like DRV-9012, is left exactly as issued.
+ */
+fun drovaLocalizeDigits(text: String): String {
+    val digits = "٠١٢٣٤٥٦٧٨٩"
+    fun convert(token: String): String {
+        if (token.any { it in 'a'..'z' || it in 'A'..'Z' }) return token
+        val out = StringBuilder()
+        for ((i, ch) in token.withIndex()) {
+            when {
+                ch in '0'..'9' -> out.append(digits[ch - '0'])
+                ch == '%' -> out.append('٪')
+                ch == '.' && i > 0 && token[i - 1] in '0'..'9' -> out.append('٫')
+                else -> out.append(ch)
+            }
+        }
+        return out.toString()
+    }
+    return text.split(" ").joinToString(" ") { convert(it) }
+}
+
 fun drovaPercent(value: Number): String =
     drovaDigits(String.format(Locale.US, "%.0f", value.toDouble())) + "٪"
 

@@ -180,7 +180,7 @@ fun RestaurantFinanceTab(
                     FinanceMetricBox(
                         title = if (isAr) "مبيعات اليوم" else "Today's Sales",
                         value = "${drovaPrice0(todaySalesEgp)}",
-                        subtitle = if (isAr) "$todayOrdersCount طلب اليوم" else "$todayOrdersCount orders today",
+                        subtitle = if (isAr) "${drovaCount(todayOrdersCount)} طلب اليوم" else "$todayOrdersCount orders today",
                         icon = Icons.Default.Today,
                         color = DrovaTurquoiseHover,
                         modifier = Modifier.weight(1f)
@@ -188,7 +188,7 @@ fun RestaurantFinanceTab(
                     FinanceMetricBox(
                         title = if (isAr) "المبيعات الأسبوعية" else "Weekly Sales",
                         value = "${drovaPrice0(weeklySalesEgp)}",
-                        subtitle = if (isAr) "آخر 7 أيام" else "Last 7 days",
+                        subtitle = if (isAr) "آخر ${drovaCount(7)} أيام" else "Last 7 days",
                         icon = Icons.Default.DateRange,
                         color = DrovaCharcoal,
                         modifier = Modifier.weight(1f)

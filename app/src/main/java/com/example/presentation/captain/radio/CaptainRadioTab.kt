@@ -119,18 +119,18 @@ private fun RadioMessageCard(
             androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Campaign, contentDescription = null, tint = DrovaTurquoise)
                 Text(
-                    text = if (isAr) notification.titleAr else notification.titleEn,
+                    text = if (isAr) drovaLocalizeDigits(notification.titleAr) else notification.titleEn,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = DrovaTextPrimary,
                     modifier = Modifier.padding(start = 8.dp)
                 )
             }
             Text(
-                text = if (isAr) notification.messageAr else notification.messageEn,
+                text = if (isAr) drovaLocalizeDigits(notification.messageAr) else notification.messageEn,
                 color = DrovaTextSecondary
             )
             Text(
-                text = notification.timestampFormatted,
+                text = if (isAr) drovaLocalizeDigits(notification.timestampFormatted) else notification.timestampFormatted,
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.Gray
             )
