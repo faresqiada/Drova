@@ -558,7 +558,7 @@ fun CaptainHomeTab(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr}")
-                    Text(inYourWayTask.itemsSummary)
+                    Text(drovaDigits(inYourWayTask.itemsSummary))
                     Text("+${drovaPrice(inYourWayTask.estimatedEarningsEgp)} • ${drovaCount(inYourWayTask.estimatedTimeMin)} دقيقة")
                     Text(
                         if (isAr) "يمكنك قبول الطلب من القائمة لاحقًا. لن يتغير الطلب الحالي تلقائيًا."
@@ -626,7 +626,7 @@ private fun DeliveryRequestCard(
                     }
                     Spacer(modifier = Modifier.height(3.dp))
                     Text(
-                        text = task.itemsSummary,
+                        text = drovaDigits(task.itemsSummary),
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = DrovaTextSecondary,
                             fontSize = 12.sp
