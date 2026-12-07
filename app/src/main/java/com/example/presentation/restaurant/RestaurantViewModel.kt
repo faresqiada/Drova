@@ -432,7 +432,7 @@ class RestaurantViewModel(
             RestaurantAlert(
                 titleAr = "طلب جديد وارد! (#DRV-9012)",
                 titleEn = "New Order Incoming! (#DRV-9012)",
-                messageAr = "طلب جديد من سارة إبراهيم بقيمة 365.00 ج.م بانتظار التأكيد",
+                messageAr = "طلب جديد من سارة إبراهيم بقيمة ٣٦٥٫٠ ج.م بانتظار التأكيد",
                 messageEn = "New order awaiting your confirmation",
                 type = AlertType.NEW_ORDER,
                 orderId = "ord_105"
