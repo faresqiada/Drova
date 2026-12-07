@@ -218,11 +218,15 @@ class WalkieTalkie(private val context: Context) {
             PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer(),
             PeerConnection.IceServer.builder("stun:stun1.l.google.com:19302").createIceServer()
         )
-        if (TURN_URL.isNotBlank() && TURN_USER.isNotBlank() && TURN_CREDENTIAL.isNotBlank()) {
-            servers += PeerConnection.IceServer.builder(TURN_URL)
-                .setUsername(TURN_USER)
-                .setPassword(TURN_CREDENTIAL)
-                .createIceServer()
+        if (TURN_USER.isNotBlank() && TURN_CREDENTIAL.isNotBlank()) {
+            TURN_URLS.filter { it.isNotBlank() }.forEach { url ->
+                runCatching {
+                    servers += PeerConnection.IceServer.builder(url)
+                        .setUsername(TURN_USER)
+                        .setPassword(TURN_CREDENTIAL)
+                        .createIceServer()
+                }
+            }
         }
         return servers
     }
@@ -331,9 +335,17 @@ class WalkieTalkie(private val context: Context) {
 
         const val FAILED_MESSAGE = "تعذر الاتصال المباشر. جرّب تاني أو ابعت رسالة صوتية."
 
-        /** Filled once the TURN account exists; blank keeps the free STUN servers only. */
-        var TURN_URL: String = ""
-        var TURN_USER: String = ""
-        var TURN_CREDENTIAL: String = ""
+        /**
+         * Public Open Relay TURN: no account, no card. UDP 80/443, TCP 443 and TLS 443 are all
+         * listed so a blocked UDP path still has a relay to fall back on.
+         */
+        var TURN_URLS: List<String> = listOf(
+            "turn:openrelay.metered.ca:80",
+            "turn:openrelay.metered.ca:443",
+            "turn:openrelay.metered.ca:443?transport=tcp",
+            "turns:openrelay.metered.ca:443"
+        )
+        var TURN_USER: String = "openrelayproject"
+        var TURN_CREDENTIAL: String = "openrelayproject"
     }
 }
