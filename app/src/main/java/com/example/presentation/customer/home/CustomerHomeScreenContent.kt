@@ -635,14 +635,24 @@ private fun FeaturedRestaurantCard(
                     )
                 }
 
-                Text(
-                    text = "${drovaPrice(restaurant.deliveryFeeEgp)} توصيل",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = DrovaPrimary,
-                        fontSize = 11.sp
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.DeliveryDining,
+                        contentDescription = null,
+                        tint = DrovaPrimary,
+                        modifier = Modifier.size(12.dp)
                     )
-                )
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        text = drovaPrice(restaurant.deliveryFeeEgp),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = DrovaPrimary,
+                            fontSize = 11.sp
+                        ),
+                        maxLines = 1
+                    )
+                }
             }
         }
     }

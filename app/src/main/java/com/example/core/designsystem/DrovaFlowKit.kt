@@ -360,8 +360,7 @@ fun DrovaFlowBottomBar(
                         )
                     )
                 }
-            }
-                    Surface(
+                Surface(
                     shape = RoundedCornerShape(100.dp),
                     color = if (enabled) DrovaFlowColor.Primary else DrovaFlowColor.Primary.copy(alpha = 0.4f),
                     modifier = Modifier
@@ -393,7 +392,8 @@ fun DrovaFlowBottomBar(
                         }
                     }
                 }
-    }
+            }
+        }
     }
 }
 
