@@ -128,6 +128,13 @@ class AuthRepositoryImpl(
             sessionManager.setFirebaseUid(firebaseUser.uid)
             sessionManager.setAuthToken(idToken)
             sessionManager.setCurrentUser(user)
+
+            // The restaurant owner's own session performs the one-time menu seed. Skipped when the
+            // document already exists, so later edits are never overwritten.
+            if (role == UserRole.RESTAURANT) {
+                com.example.data.seed.CnmnFirstRunSeed.seedIfMissing(firebaseUser.uid)
+            }
+
             AuthResult.Success(user)
         } catch (_: Exception) {
             AuthResult.Error(
