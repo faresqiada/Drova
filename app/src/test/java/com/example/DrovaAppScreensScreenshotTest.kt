@@ -38,7 +38,9 @@ import com.example.presentation.splash.SplashScreen
 import com.example.presentation.welcome.WelcomeScreen
 import com.example.data.mock.DrovaMockData
 import com.example.ui.theme.DrovaTheme
+import androidx.compose.foundation.layout.fillMaxSize
 import com.example.core.designsystem.DrovaRtlProvider
+import com.example.core.designsystem.drovaPageGradient
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -226,12 +228,20 @@ class DrovaAppScreensScreenshotTest {
     fun productDetails() {
         val restaurant = ScreenshotRestaurantRepository().restaurants.value.first()
         capture("app-14-product-details") {
-            ProductDetailModal(
-                item = restaurant.menu.first(),
-                restaurant = restaurant,
-                onDismiss = {},
-                onAddToCart = { _, _ -> }
-            )
+            // The sheet sits over the page itself, so its scrim shows the app's
+            // gradient instead of an empty black window.
+            androidx.compose.foundation.layout.Box(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxSize()
+                    .drovaPageGradient()
+            ) {
+                ProductDetailModal(
+                    item = restaurant.menu.first(),
+                    restaurant = restaurant,
+                    onDismiss = {},
+                    onAddToCart = { _, _ -> }
+                )
+            }
         }
     }
 
