@@ -175,7 +175,7 @@ fun CustomerProfileScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "${walletBalance} ج.م",
+                        text = drovaPrice(walletBalance, "ج.م"),
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontWeight = FontWeight.Black,
                             color = Color.White,

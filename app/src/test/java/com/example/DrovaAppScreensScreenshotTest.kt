@@ -188,7 +188,7 @@ class DrovaAppScreensScreenshotTest {
     fun orderDetail() {
         val viewModel = customerViewModel()
         capture("app-11-order-detail") {
-            OrderDetailScreen(order = DrovaMockData.sampleOrders.first(), viewModel = viewModel)
+            OrderDetailScreen(order = screenshotStoryOrder, viewModel = viewModel)
         }
     }
 

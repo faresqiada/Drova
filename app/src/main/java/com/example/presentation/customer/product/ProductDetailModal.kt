@@ -88,6 +88,19 @@ fun ProductDetailModal(
 
             Spacer(modifier = Modifier.height(14.dp))
 
+            // A real local photo: the sheet must never open on an empty dark box.
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.id)),
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(170.dp)
+                    .clip(RoundedCornerShape(16.dp))
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
             // Item Title & Price
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -115,7 +128,7 @@ fun ProductDetailModal(
                 }
 
                 Text(
-                    text = "${item.price} ج.م",
+                    text = drovaPrice(item.price, "ج.م"),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Black,
                         color = DrovaPrimary,

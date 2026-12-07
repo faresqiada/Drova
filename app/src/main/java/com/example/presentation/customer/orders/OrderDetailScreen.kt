@@ -178,7 +178,7 @@ fun OrderDetailScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "${item.quantity} × ${item.nameAr}",
+                                        text = "${drovaCount(item.quantity)} × ${item.nameAr}",
                                         style = MaterialTheme.typography.titleSmall.copy(
                                             fontWeight = FontWeight.Bold,
                                             color = DrovaTextPrimary,
@@ -197,7 +197,7 @@ fun OrderDetailScreen(
                                 }
 
                                 Text(
-                                    text = "${item.unitPriceEgp * item.quantity} ج.م",
+                                    text = drovaPrice(item.unitPriceEgp * item.quantity, "ج.م"),
                                     style = MaterialTheme.typography.titleSmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = DrovaTextPrimary,
@@ -246,7 +246,7 @@ fun OrderDetailScreen(
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                         )
                         Text(
-                            text = "${order.subtotalEgp} ج.م",
+                            text = drovaPrice(order.subtotalEgp, "ج.م"),
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextPrimary)
                         )
                     }
@@ -263,7 +263,7 @@ fun OrderDetailScreen(
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                         )
                         Text(
-                            text = "${order.deliveryFeeEgp} ج.م",
+                            text = drovaPrice(order.deliveryFeeEgp, "ج.م"),
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextPrimary)
                         )
                     }
@@ -280,7 +280,7 @@ fun OrderDetailScreen(
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                         )
                         Text(
-                            text = "${order.platformFeeEgp} ج.م",
+                            text = drovaPrice(order.platformFeeEgp, "ج.م"),
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextPrimary)
                         )
                     }
@@ -302,7 +302,7 @@ fun OrderDetailScreen(
                             )
                         )
                         Text(
-                            text = "${order.totalEgp} ج.م",
+                            text = drovaPrice(order.totalEgp, "ج.م"),
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Black,
                                 color = DrovaPrimary,

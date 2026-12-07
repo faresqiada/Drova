@@ -92,32 +92,13 @@ fun OrderTrackingScreen(
                         route = route
                     )
                 } else {
-                    DrovaSurface(
+                    // No map SDK here, so draw one: streets, blocks, two pins and the
+                    // route. An empty box with a caption reads as a broken map.
+                    DrovaSketchMap(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(200.dp)
-                            .testTag("tracking_map_placeholder"),
-                        style = DrovaSurfaceStyle.FLAT,
-                        shape = RoundedCornerShape(18.dp),
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(
-                                    imageVector = Icons.Default.Place,
-                                    contentDescription = null,
-                                    tint = DrovaPrimary,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = if (isAr) "الخريطة تظهر في التطبيق" else "Map shows in the app",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = DrovaTextSecondary
-                                )
-                            }
-                        }
-                    }
+                    )
                 }
             }
 
@@ -797,6 +778,75 @@ private fun CaptainInfoCard(
                     modifier = Modifier.size(20.dp)
                 )
             }
+        }
+    }
+}
+
+/** A pin: round head with a pointed foot, drawn in one colour. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.sketchPin(
+    center: Offset,
+    color: Color
+) {
+    val r = 13f
+    val path = Path().apply {
+        moveTo(center.x, center.y + r * 1.9f)
+        cubicTo(center.x - r, center.y + r * 0.45f, center.x - r, center.y - r, center.x, center.y - r)
+        cubicTo(center.x + r, center.y - r, center.x + r, center.y + r * 0.45f, center.x, center.y + r * 1.9f)
+        close()
+    }
+    drawPath(path, color)
+    drawCircle(Color.White, radius = r * 0.36f, center = Offset(center.x, center.y - r * 0.3f))
+}
+
+/**
+ * The drawn map for the preview and for devices without the map SDK: simplified
+ * blocks on the design's mint, a restaurant pin, a customer pin and the route
+ * between them. It is a picture of a map, not a claim about the real streets.
+ */
+@Composable
+private fun DrovaSketchMap(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(DrovaFlowColor.Track)
+            .testTag("tracking_map_sketch")
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            var y = h * 0.05f
+            var row = 0
+            while (y < h) {
+                val bh = if (row % 2 == 0) h * 0.15f else h * 0.10f
+                var x = w * 0.03f
+                var col = 0
+                while (x < w) {
+                    val bw = if (col % 3 == 0) w * 0.21f else w * 0.14f
+                    drawRoundRect(
+                        color = DrovaFlowColor.Card,
+                        topLeft = Offset(x, y),
+                        size = androidx.compose.ui.geometry.Size(bw, bh),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f)
+                    )
+                    x += bw + w * 0.055f
+                    col++
+                }
+                y += bh + h * 0.075f
+                row++
+            }
+            val restaurant = Offset(w * 0.76f, h * 0.70f)
+            val customer = Offset(w * 0.24f, h * 0.28f)
+            val route = Path().apply {
+                moveTo(restaurant.x, restaurant.y)
+                cubicTo(w * 0.60f, h * 0.64f, w * 0.40f, h * 0.36f, customer.x, customer.y)
+            }
+            drawPath(
+                route,
+                color = DrovaFlowColor.Primary,
+                style = Stroke(width = 8f, cap = StrokeCap.Round)
+            )
+            sketchPin(restaurant, DrovaFlowColor.Ink)
+            sketchPin(customer, DrovaFlowColor.Primary)
         }
     }
 }

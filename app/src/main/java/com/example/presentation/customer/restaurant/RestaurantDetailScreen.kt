@@ -165,7 +165,7 @@ fun RestaurantDetailScreen(
                             color = DrovaPrimary
                         ) {
                             Text(
-                                text = "$cartItemCount",
+                                text = drovaCount(cartItemCount),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Black,
                                     color = Color.White,
@@ -185,7 +185,7 @@ fun RestaurantDetailScreen(
                                 )
                             )
                             Text(
-                                text = "${cartSubtotal} ج.م",
+                                text = drovaPrice(cartSubtotal, "ج.م"),
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     color = Color.White.copy(alpha = 0.8f),
                                     fontSize = 11.sp
@@ -366,13 +366,13 @@ private fun RestaurantHeaderSection(
                     StatPill(
                         icon = Icons.Default.DeliveryDining,
                         label = if (isAr) "رسوم التوصيل" else "Fee",
-                        value = "${restaurant.deliveryFeeEgp} ج.م"
+                        value = drovaPrice(restaurant.deliveryFeeEgp, "ج.م")
                     )
 
                     StatPill(
                         icon = Icons.Default.ShoppingBag,
                         label = if (isAr) "الحد الأدنى" else "Min",
-                        value = "${restaurant.minOrderEgp.toInt()} ج.م"
+                        value = drovaPrice(restaurant.minOrderEgp, "ج.م")
                     )
                 }
 
@@ -497,7 +497,7 @@ private fun MenuItemRowCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "${item.price} ج.م",
+                        text = drovaPrice(item.price, "ج.م"),
                         style = MaterialTheme.typography.titleSmall.copy(
                             fontWeight = FontWeight.Black,
                             color = DrovaPrimary,
@@ -544,7 +544,7 @@ private fun MenuItemRowCard(
                             }
 
                             Text(
-                                text = "$quantityInCart",
+                                text = drovaCount(quantityInCart),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = DrovaTextPrimary,
