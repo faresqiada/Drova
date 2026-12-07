@@ -10,16 +10,25 @@ service cloud.firestore {
       return signedIn() && request.auth.token.admin == true;
     }
 
+    // Roles are read from the user's own profile document. A custom claim would be the cleaner
+    // source, but claims can only be set with admin credentials, so an account created from the
+    // app could never carry one.
+    function role() {
+      return signedIn()
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : null;
+    }
+
     function isCaptain() {
-      return signedIn() && request.auth.token.role == 'CAPTAIN';
+      return signedIn() && role() == 'CAPTAIN';
     }
 
     function isRestaurant() {
-      return signedIn() && request.auth.token.role == 'RESTAURANT';
+      return signedIn() && role() == 'RESTAURANT';
     }
 
     function isCustomer() {
-      return signedIn() && request.auth.token.role == 'CUSTOMER';
+      return signedIn() && role() == 'CUSTOMER';
     }
 
     function orderRef(orderId) {
@@ -214,16 +223,24 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == userId);
+      // Anyone may create their own profile as a customer. A captain profile may only be created
+      // by the one fixed captain address; the role is enforced here, not in the app.
       allow create: if isAdmin()
         || (signedIn()
         && request.auth.uid == userId
         && request.auth.token.firebase.sign_in_provider in ['google.com', 'phone', 'password']
-        && request.resource.data.role == 'CUSTOMER'
         && request.resource.data.keys().hasOnly(['role', 'email', 'full_name'])
         && (!request.resource.data.keys().hasAny(['email'])
           || request.resource.data.email == request.auth.token.email)
         && (!request.resource.data.keys().hasAny(['full_name'])
-          || request.resource.data.full_name is string));
+          || request.resource.data.full_name is string)
+        && (
+          request.resource.data.role == 'CUSTOMER'
+          || (request.resource.data.role == 'CAPTAIN'
+            && request.auth.token.email == 'qiada2022+drova.captain@gmail.com')
+          || (request.resource.data.role == 'RESTAURANT'
+            && request.auth.token.role == 'RESTAURANT')
+        ));
       allow update: if isAdmin() || (signedIn() && request.auth.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'phone', 'photoUrl', 'updatedAt'

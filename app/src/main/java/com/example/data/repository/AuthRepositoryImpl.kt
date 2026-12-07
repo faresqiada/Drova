@@ -71,9 +71,16 @@ class AuthRepositoryImpl(
                 .document(firebaseUser.uid)
             var document = userDocument.get().await()
 
-            if (!document.exists() && autoProvisionCustomer) {
-                val profile = hashMapOf<String, Any>("role" to "CUSTOMER")
-                firebaseUser.email?.takeIf { it.isNotBlank() }?.let { profile["email"] = it }
+            val accountEmail = firebaseUser.email?.trim().orEmpty()
+            // The captain account is one fixed address. Its profile is created on first sign-in with
+            // the role the rules allow for that address only, so the captain never needs a custom
+            // claim (which can only be set with admin credentials).
+            val isCaptainAccount = accountEmail.equals(CAPTAIN_ACCOUNT_EMAIL, ignoreCase = true)
+            if (!document.exists() && (autoProvisionCustomer || isCaptainAccount)) {
+                val profile = hashMapOf<String, Any>(
+                    "role" to if (isCaptainAccount) "CAPTAIN" else "CUSTOMER"
+                )
+                accountEmail.takeIf { it.isNotBlank() }?.let { profile["email"] = it }
                 firebaseUser.displayName?.takeIf { it.isNotBlank() }?.let { profile["full_name"] = it }
                 userDocument.set(profile).await()
                 document = userDocument.get().await()
@@ -567,3 +574,6 @@ class AuthRepositoryImpl(
         sessionManager.clearSession()
     }
 }
+
+/** The single captain account. The Firestore rules allow a CAPTAIN profile for this address only. */
+private const val CAPTAIN_ACCOUNT_EMAIL = "qiada2022+drova.captain@gmail.com"
