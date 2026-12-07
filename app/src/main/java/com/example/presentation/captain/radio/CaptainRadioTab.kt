@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.core.designsystem.AppLanguage
 import com.example.core.designsystem.DrovaLanguageManager
+import com.example.core.designsystem.drovaLocalizeDigits
 import com.example.domain.model.CaptainNotification
 import com.example.presentation.captain.CaptainViewModel
 import com.example.ui.theme.DrovaBackground
