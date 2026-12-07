@@ -17,9 +17,11 @@ import com.example.presentation.customer.CustomerHomeScreen
 import com.example.presentation.admin.AdminDashboardScreen
 import com.example.presentation.admin.AdminViewModel
 import com.example.presentation.captain.CaptainDashboardScreen
+import com.example.presentation.captain.CaptainMainTab
 import com.example.presentation.captain.CaptainViewModel
 import com.example.presentation.customer.cart.CartScreen
 import com.example.presentation.restaurant.RestaurantDashboardScreen
+import com.example.presentation.restaurant.RestaurantMainTab
 import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.presentation.customer.feedback.CustomerFeedbackScreen
 import com.example.presentation.customer.orders.CustomerOrdersScreen
@@ -289,4 +291,60 @@ class DrovaAppScreensScreenshotTest {
             AdminDashboardScreen(viewModel = viewModel, onLogout = {})
         }
     }
+
+    private fun restaurantViewModel(): RestaurantViewModel = RestaurantViewModel(
+        authRepository = ScreenshotAuthRepository(),
+        restaurantRepository = ScreenshotRestaurantRepository(),
+        orderRepository = ScreenshotOrderRepository()
+    )
+
+    private fun captainViewModel(): CaptainViewModel = CaptainViewModel(
+        authRepository = ScreenshotAuthRepository(),
+        captainRepository = ScreenshotCaptainRepository(),
+        orderRepository = ScreenshotOrderRepository()
+    )
+
+    private fun captureRestaurantTab(name: String, tab: RestaurantMainTab) {
+        val viewModel = restaurantViewModel()
+        viewModel.selectTab(tab)
+        capture(name) {
+            RestaurantDashboardScreen(
+                restaurantViewModel = viewModel,
+                onRoleSwitch = {},
+                onContactUs = {},
+                onLogout = {}
+            )
+        }
+    }
+
+    private fun captureCaptainTab(name: String, tab: CaptainMainTab) {
+        val viewModel = captainViewModel()
+        viewModel.selectTab(tab)
+        capture(name) {
+            CaptainDashboardScreen(
+                onRoleSwitch = {},
+                onLogout = {},
+                onContactAdmin = {},
+                captainViewModel = viewModel
+            )
+        }
+    }
+
+    @Test
+    fun restaurantOrdersTab() = captureRestaurantTab("app-20-restaurant-orders", RestaurantMainTab.ORDERS)
+
+    @Test
+    fun restaurantMenuTab() = captureRestaurantTab("app-21-restaurant-menu", RestaurantMainTab.MENU)
+
+    @Test
+    fun restaurantFinanceTab() = captureRestaurantTab("app-22-restaurant-finance", RestaurantMainTab.FINANCE)
+
+    @Test
+    fun captainRadioTab() = captureCaptainTab("app-23-captain-radio", CaptainMainTab.RADIO)
+
+    @Test
+    fun captainWalletTab() = captureCaptainTab("app-24-captain-wallet", CaptainMainTab.WALLET)
+
+    @Test
+    fun captainModesTab() = captureCaptainTab("app-25-captain-modes", CaptainMainTab.MODES)
 }
