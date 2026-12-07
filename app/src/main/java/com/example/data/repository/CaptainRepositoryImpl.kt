@@ -100,13 +100,13 @@ class CaptainRepositoryImpl(
     private val _activeTask = MutableStateFlow<DeliveryTask?>(null)
     override val activeTask: StateFlow<DeliveryTask?> = _activeTask.asStateFlow()
 
-    private val _completedTasks = MutableStateFlow(emptyList())
+    private val _completedTasks = MutableStateFlow<List<DeliveryTask>>(emptyList())
     override val completedTasks: StateFlow<List<DeliveryTask>> = _completedTasks.asStateFlow()
 
-    private val _transactions = MutableStateFlow(emptyList())
+    private val _transactions = MutableStateFlow<List<CaptainTransaction>>(emptyList())
     override val transactions: StateFlow<List<CaptainTransaction>> = _transactions.asStateFlow()
 
-    private val _notifications = MutableStateFlow(emptyList())
+    private val _notifications = MutableStateFlow<List<CaptainNotification>>(emptyList())
     override val notifications: StateFlow<List<CaptainNotification>> = _notifications.asStateFlow()
 
     private val _availableTasks = MutableStateFlow<List<DeliveryTask>>(emptyList())
