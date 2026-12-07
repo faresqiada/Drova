@@ -80,11 +80,16 @@ fun AdminDashboardScreen(
         AdminAccessState.Loading -> CenterState("جارٍ التحقق من صلاحيات المدير…", "Verifying administrator access…", modifier)
         AdminAccessState.Denied -> AccessDeniedState(onLogout, modifier)
         AdminAccessState.Authorized -> Scaffold(
-            modifier = modifier.fillMaxSize(),
+            modifier = modifier
+                .fillMaxSize()
+                .drovaPageGradient(),
             containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
-                    title = { Text("DROVA Admin", fontWeight = FontWeight.Bold) },
+                    title = { Text("DROVA Admin", fontWeight = FontWeight.Bold, color = DrovaDeep) },
+                    colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent
+                    ),
                     navigationIcon = {
                         Icon(Icons.Default.AdminPanelSettings, contentDescription = null, tint = DrovaTurquoise)
                     },
