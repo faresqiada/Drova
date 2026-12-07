@@ -34,13 +34,17 @@ import com.example.domain.model.Order
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.OrderTimelineEvent
 import com.example.presentation.customer.CustomerViewModel
+import com.example.presentation.map.DrovaMapView
+import org.maplibre.android.geometry.LatLng
 import com.example.ui.theme.*
 
 @Composable
 fun OrderTrackingScreen(
     order: Order,
     viewModel: CustomerViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The screenshot harness cannot render MapLibre; it asks for the neutral stand-in instead. */
+    mapEnabled: Boolean = true
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     var showCancelDialog by remember { mutableStateOf(false) }
@@ -69,6 +73,37 @@ fun OrderTrackingScreen(
             contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // 1. The live map: MapLibre on OpenFreeMap, restaurant to captain to customer.
+            item {
+                if (mapEnabled) {
+                    val restaurant = order.restaurantCoordinates?.let { LatLng(it.latitude, it.longitude) }
+                    val captain = order.captainCoordinates?.let { LatLng(it.latitude, it.longitude) }
+                    val destination = order.deliveryCoordinates?.let { LatLng(it.latitude, it.longitude) }
+                    val route = listOfNotNull(restaurant, captain, destination).distinct()
+                    DrovaMapView(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .testTag("tracking_map"),
+                        center = captain ?: restaurant ?: destination ?: LatLng(29.9695, 30.9443),
+                        zoom = 14.0,
+                        destination = destination,
+                        route = route
+                    )
+                } else {
+                    DrovaSurface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .testTag("tracking_map_placeholder"),
+                        style = DrovaSurfaceStyle.FLAT,
+                        shape = RoundedCornerShape(18.dp),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {}
+                }
+            }
+
             // 2. Where the order is right now
             item {
                 HeroOrderStatusCard(order = order)

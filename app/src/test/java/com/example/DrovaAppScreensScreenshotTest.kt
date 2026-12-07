@@ -158,7 +158,7 @@ class DrovaAppScreensScreenshotTest {
         val viewModel = customerViewModel()
         // The cart's own three lines, so home, cart and tracking tell one story.
         capture("app-09-order-tracking") {
-            OrderTrackingScreen(order = screenshotStoryOrder, viewModel = viewModel)
+            OrderTrackingScreen(order = screenshotStoryOrder, viewModel = viewModel, mapEnabled = false)
         }
     }
 
