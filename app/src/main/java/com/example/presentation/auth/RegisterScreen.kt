@@ -63,6 +63,11 @@ fun RegisterScreen(
 
     var formError by remember { mutableStateOf<String?>(null) }
 
+    // Account credentials: email + password is the sign-in method on the free plan.
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+
     LaunchedEffect(uiState) {
         if (uiState is AuthUiState.Success) {
             onRegisterSuccess((uiState as AuthUiState.Success).user.role)
@@ -71,35 +76,44 @@ fun RegisterScreen(
 
     fun submitRegistration() {
         focusManager.clearFocus()
+        if (!email.contains("@")) {
+            formError = if (isAr) "يرجى إدخال بريد إلكتروني صحيح" else "Please enter a valid email address"
+            return
+        }
+        if (password.length < 6) {
+            formError = if (isAr) "كلمة المرور يجب أن تكون 6 رموز على الأقل" else "Password must be at least 6 characters"
+            return
+        }
+        if (password != confirmPassword) {
+            formError = if (isAr) "كلمتا المرور غير متطابقتين" else "The two passwords do not match"
+            return
+        }
         when (selectedRole) {
             UserRole.CUSTOMER -> {
                 if (fullName.isBlank() || phone.isBlank()) {
                     formError = if (isAr) "يرجى كتابة الاسم ورقم الهاتف" else "Please enter your name and phone number"
                     return
                 }
-                formError = null
-                authViewModel.registerCustomer(fullName, phone, customerCity, customerDistrict)
             }
             UserRole.RESTAURANT -> {
                 if (businessName.isBlank() || fullName.isBlank() || phone.isBlank()) {
                     formError = if (isAr) "يرجى ملء جميع بيانات المطعم والمسؤول" else "Please complete all restaurant details"
                     return
                 }
-                formError = null
-                authViewModel.registerRestaurant(businessName, fullName, phone, commercialRegister, restaurantAddress)
             }
             UserRole.CAPTAIN -> {
                 if (fullName.isBlank() || phone.isBlank() || nationalId.isBlank()) {
                     formError = if (isAr) "يرجى ملء بيانات الكابتن والرقم القومي" else "Please enter all captain info and national ID"
                     return
                 }
-                formError = null
-                authViewModel.registerCaptain(fullName, phone, nationalId, vehicleType, captainMode)
             }
             UserRole.ADMIN -> {
                 formError = if (isAr) "يتم إنشاء حسابات المديرين من خلال لوحة الإدارة فقط" else "Admin accounts are created through the admin control layer only"
+                return
             }
         }
+        formError = null
+        authViewModel.registerWithEmail(email, password, fullName, phone)
     }
 
     Scaffold(
@@ -198,10 +212,14 @@ fun RegisterScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Error Message
-                AnimatedVisibility(visible = formError != null || uiState is AuthUiState.Error) {
-                    val msg = formError ?: (uiState as? AuthUiState.Error)?.let {
-                        if (isAr) it.messageAr else it.messageEn
-                    }
+                AnimatedVisibility(
+                    visible = formError != null ||
+                        uiState is AuthUiState.Error ||
+                        uiState is AuthUiState.PendingApproval
+                ) {
+                    val msg = formError
+                        ?: (uiState as? AuthUiState.Error)?.let { if (isAr) it.messageAr else it.messageEn }
+                        ?: (uiState as? AuthUiState.PendingApproval)?.let { if (isAr) it.messageAr else it.messageEn }
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -221,6 +239,63 @@ fun RegisterScreen(
                         )
                     }
                 }
+
+                // Account credentials
+                DrovaTextField(
+                    value = email,
+                    onValueChange = { email = it; formError = null },
+                    label = if (isAr) "البريد الإلكتروني" else "Email",
+                    placeholder = if (isAr) "مثال: name@example.com" else "e.g. name@example.com",
+                    leadingIcon = Icons.Default.Email,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    ),
+                    testTag = "reg_email"
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                DrovaTextField(
+                    value = password,
+                    onValueChange = { password = it; formError = null },
+                    label = if (isAr) "كلمة المرور" else "Password",
+                    placeholder = if (isAr) "6 رموز على الأقل" else "At least 6 characters",
+                    leadingIcon = Icons.Default.Lock,
+                    isPassword = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next
+                    ),
+                    testTag = "reg_password"
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                DrovaTextField(
+                    value = confirmPassword,
+                    onValueChange = { confirmPassword = it; formError = null },
+                    label = if (isAr) "تأكيد كلمة المرور" else "Confirm Password",
+                    placeholder = if (isAr) "أعد كتابة كلمة المرور" else "Re-enter the password",
+                    leadingIcon = Icons.Default.Lock,
+                    isPassword = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next
+                    ),
+                    testTag = "reg_password_confirm"
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Text(
+                    text = if (isAr) "بيانات الملف الشخصي" else "Profile details",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = DrovaTextPrimary,
+                        fontSize = 11.sp
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Dynamic Fields based on Role
                 when (selectedRole) {

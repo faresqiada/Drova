@@ -17,7 +17,6 @@ import com.example.presentation.auth.AuthViewModel
 import com.example.presentation.admin.AdminDashboardScreen
 import com.example.presentation.admin.AdminViewModel
 import com.example.presentation.auth.LoginScreen
-import com.example.presentation.auth.PhoneOtpScreen
 import com.example.presentation.auth.RegisterScreen
 import com.example.presentation.captain.CaptainDashboardScreen
 import com.example.presentation.captain.CaptainViewModel
@@ -95,28 +94,12 @@ fun DrovaNavHost(
                 onNavigateToRegister = {
                     navController.navigate(Screen.Register.route)
                 },
-                onOtpClick = {
-                    navController.navigate(Screen.PhoneOtp.route)
-                },
                 onChangeRoleClick = {
                     navController.navigate(Screen.RoleSelection.route)
                 },
                 onBackClick = {
                     navController.popBackStack()
                 }
-            )
-        }
-
-        composable(Screen.PhoneOtp.route) {
-            PhoneOtpScreen(
-                authViewModel = authViewModel,
-                onLoginSuccess = { role ->
-                    val destination = RoleDestination.routeFor(role)
-                    navController.navigate(destination) {
-                        popUpTo(Screen.Welcome.route) { inclusive = true }
-                    }
-                },
-                onBackClick = { navController.popBackStack() }
             )
         }
 

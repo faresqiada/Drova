@@ -22,6 +22,21 @@ interface AuthRepository {
     fun setSelectedRole(role: UserRole)
     suspend fun login(phoneOrEmail: String, pinOrPassword: String): AuthResult
     suspend fun signInWithGoogle(activity: Activity): AuthResult
+
+    /**
+     * Create a Firebase account with email and password (the free sign-up path) and continue
+     * straight into the role the user picked. Customers get their /users profile written here;
+     * captains and restaurants submit a role request for admin approval.
+     */
+    suspend fun registerWithEmail(
+        email: String,
+        password: String,
+        fullName: String,
+        phone: String
+    ): AuthResult = AuthResult.Error(
+        messageAr = "إنشاء الحساب بالبريد الإلكتروني غير متاح.",
+        messageEn = "Email sign-up is unavailable."
+    )
     suspend fun completePhoneSignIn(firebaseUser: FirebaseUser): AuthResult = AuthResult.Error(
         messageAr = "تسجيل الدخول برقم الهاتف غير متاح.",
         messageEn = "Phone sign-in is unavailable."

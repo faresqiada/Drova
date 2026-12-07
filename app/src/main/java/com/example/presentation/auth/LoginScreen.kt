@@ -13,8 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,7 +39,6 @@ fun LoginScreen(
     authViewModel: AuthViewModel,
     onLoginSuccess: (UserRole) -> Unit,
     onNavigateToRegister: () -> Unit,
-    onOtpClick: () -> Unit,
     onChangeRoleClick: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -50,10 +49,10 @@ fun LoginScreen(
     val focusManager = LocalFocusManager.current
     val activity = LocalActivity.current
 
-    var phoneOrEmail by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
-    var phoneError by remember { mutableStateOf<String?>(null) }
+    var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(uiState) {
@@ -62,20 +61,20 @@ fun LoginScreen(
         }
     }
 
-    val isFormValid = phoneOrEmail.isNotBlank() && password.length >= 4
+    val isFormValid = email.contains("@") && password.length >= 6
 
     fun performLogin() {
-        phoneError = if (phoneOrEmail.isBlank()) {
-            if (isAr) "يرجى إدخال رقم الهاتف أو البريد" else "Please enter phone number or email"
+        emailError = if (!email.contains("@")) {
+            if (isAr) "يرجى إدخال البريد الإلكتروني" else "Please enter your email address"
         } else null
 
-        passwordError = if (password.length < 4) {
-            if (isAr) "كلمة المرور يجب أن لا تقل عن 4 خانات" else "Password must be at least 4 chars"
+        passwordError = if (password.length < 6) {
+            if (isAr) "كلمة المرور يجب أن تكون 6 رموز على الأقل" else "Password must be at least 6 characters"
         } else null
 
-        if (phoneError == null && passwordError == null) {
+        if (emailError == null && passwordError == null) {
             focusManager.clearFocus()
-            authViewModel.login(phoneOrEmail, password)
+            authViewModel.login(email, password)
         }
     }
 
@@ -207,18 +206,18 @@ fun LoginScreen(
                     }
                 }
 
-                // Phone/Email Field
+                // Email field
                 DrovaTextField(
-                    value = phoneOrEmail,
+                    value = email,
                     onValueChange = {
-                        phoneOrEmail = it
-                        if (phoneError != null) phoneError = null
+                        email = it
+                        if (emailError != null) emailError = null
                     },
-                    label = if (isAr) "رقم الهاتف المحمول أو البريد" else "Phone Number or Email",
-                    placeholder = if (isAr) "مثال: 01012345678" else "e.g. 01012345678",
-                    leadingIcon = Icons.Default.Phone,
-                    isError = phoneError != null,
-                    errorMessage = phoneError,
+                    label = if (isAr) "البريد الإلكتروني" else "Email",
+                    placeholder = if (isAr) "مثال: name@example.com" else "e.g. name@example.com",
+                    leadingIcon = Icons.Default.Email,
+                    isError = emailError != null,
+                    errorMessage = emailError,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
@@ -235,7 +234,7 @@ fun LoginScreen(
                         password = it
                         if (passwordError != null) passwordError = null
                     },
-                    label = if (isAr) "كلمة المرور / الرمز السري" else "Password / PIN",
+                    label = if (isAr) "كلمة المرور" else "Password",
                     placeholder = if (isAr) "أدخل كلمة المرور" else "Enter password",
                     leadingIcon = Icons.Default.Lock,
                     isPassword = true,
@@ -261,14 +260,6 @@ fun LoginScreen(
                     enabled = isFormValid,
                     trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
                     testTag = "login_submit_btn"
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                DrovaOutlinedButton(
-                    text = if (isAr) "الدخول برمز OTP" else "Sign in with OTP",
-                    onClick = onOtpClick,
-                    enabled = uiState !is AuthUiState.Loading,
-                    leadingIcon = Icons.Default.Phone,
-                    testTag = "login_otp_btn"
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 DrovaOutlinedButton(

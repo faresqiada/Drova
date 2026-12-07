@@ -171,19 +171,25 @@ class AuthRepositoryImpl(
         }
     }
 
-    private suspend fun createRoleRequest(firebaseUser: FirebaseUser, role: UserRole): AuthResult {
+    private suspend fun createRoleRequest(
+        firebaseUser: FirebaseUser,
+        role: UserRole,
+        phone: String? = null
+    ): AuthResult {
         return try {
             val requestId = "${firebaseUser.uid}_${role.name}"
+            val request = mutableMapOf<String, Any>(
+                "requesterUid" to firebaseUser.uid,
+                "requestedRole" to role.name,
+                "status" to "PENDING",
+                "email" to (firebaseUser.email ?: ""),
+                "fullName" to (firebaseUser.displayName ?: ""),
+                "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp(),
+                "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+            )
+            phone?.trim()?.takeIf { it.isNotBlank() }?.let { request["phone"] = it }
             FirebaseFirestore.getInstance().collection("role_requests").document(requestId).set(
-                mapOf(
-                    "requesterUid" to firebaseUser.uid,
-                    "requestedRole" to role.name,
-                    "status" to "PENDING",
-                    "email" to (firebaseUser.email ?: ""),
-                    "fullName" to (firebaseUser.displayName ?: ""),
-                    "createdAt" to com.google.firebase.firestore.FieldValue.serverTimestamp(),
-                    "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
-                ),
+                request,
                 com.google.firebase.firestore.SetOptions.merge()
             ).await()
             AuthResult.PendingApproval(
@@ -304,6 +310,132 @@ class AuthRepositoryImpl(
             messageAr = "تعذر تسجيل الدخول من الخادم. استخدم OTP أو تحقق من بيانات الحساب.",
             messageEn = "Server authentication failed. Use OTP or verify the account credentials."
         )
+    }
+
+    private fun firebaseEmailSignUpError(error: Exception): AuthResult.Error {
+        val code = (error as? FirebaseAuthException)?.errorCode.orEmpty()
+        return when (code) {
+            "ERROR_EMAIL_ALREADY_IN_USE" -> AuthResult.Error(
+                messageAr = "هذا البريد مسجل بالفعل. سجّل الدخول بدل إنشاء حساب جديد.",
+                messageEn = "This email is already registered. Sign in instead."
+            )
+            "ERROR_INVALID_EMAIL" -> AuthResult.Error(
+                messageAr = "صيغة البريد الإلكتروني غير صحيحة.",
+                messageEn = "The email address format is invalid."
+            )
+            "ERROR_WEAK_PASSWORD" -> AuthResult.Error(
+                messageAr = "كلمة المرور ضعيفة. استخدم 6 رموز على الأقل.",
+                messageEn = "The password is too weak. Use at least 6 characters."
+            )
+            "ERROR_OPERATION_NOT_ALLOWED" -> AuthResult.Error(
+                messageAr = "تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في مشروع Firebase.",
+                messageEn = "Email and password sign-in is not enabled for this Firebase project."
+            )
+            "ERROR_NETWORK_REQUEST_FAILED" -> AuthResult.Error(
+                messageAr = "تعذر الاتصال بـ Firebase. تحقق من الإنترنت وحاول مرة أخرى.",
+                messageEn = "Could not reach Firebase. Check the internet connection and try again."
+            )
+            else -> AuthResult.Error(
+                messageAr = if (code.isBlank())
+                    "تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى."
+                else
+                    "تعذر إنشاء الحساب ($code).",
+                messageEn = if (code.isBlank())
+                    "Could not create the account. Check the details and try again."
+                else
+                    "Could not create the account ($code)."
+            )
+        }
+    }
+
+    override suspend fun registerWithEmail(
+        email: String,
+        password: String,
+        fullName: String,
+        phone: String
+    ): AuthResult {
+        val trimmedEmail = email.trim()
+        if (!trimmedEmail.contains("@") || trimmedEmail.length < 5) {
+            return AuthResult.Error(
+                messageAr = "صيغة البريد الإلكتروني غير صحيحة.",
+                messageEn = "The email address format is invalid."
+            )
+        }
+        if (password.length < 6) {
+            return AuthResult.Error(
+                messageAr = "كلمة المرور يجب أن تكون 6 رموز على الأقل.",
+                messageEn = "Password must be at least 6 characters."
+            )
+        }
+        if (fullName.isBlank()) {
+            return AuthResult.Error(
+                messageAr = "يرجى كتابة الاسم.",
+                messageEn = "Please enter your name."
+            )
+        }
+
+        val role = selectedRole.value
+        if (role == UserRole.ADMIN) {
+            return AuthResult.Error(
+                messageAr = "يتم إنشاء حسابات المديرين من خلال لوحة الإدارة فقط.",
+                messageEn = "Admin accounts are created through the admin control layer only."
+            )
+        }
+
+        val firebaseUser = try {
+            FirebaseAuth.getInstance()
+                .createUserWithEmailAndPassword(trimmedEmail, password)
+                .await()
+                .user
+                ?: return AuthResult.Error(
+                    messageAr = "تعذر إنشاء حساب Firebase.",
+                    messageEn = "Firebase did not create the account."
+                )
+        } catch (error: Exception) {
+            return firebaseEmailSignUpError(error)
+        }
+
+        try {
+            firebaseUser.updateProfile(
+                com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                    .setDisplayName(fullName.trim())
+                    .build()
+            ).await()
+        } catch (_: Exception) {
+            // A missing display name never blocks account creation.
+        }
+
+        if (role != UserRole.CUSTOMER) {
+            return createRoleRequest(firebaseUser, role, phone)
+        }
+
+        return try {
+            val userDocument = FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(firebaseUser.uid)
+            userDocument.set(
+                mapOf(
+                    "role" to "CUSTOMER",
+                    "email" to trimmedEmail,
+                    "full_name" to fullName.trim()
+                )
+            ).await()
+            // The phone number is a profile field, never a sign-in method.
+            if (phone.isNotBlank()) {
+                userDocument.update(
+                    mapOf(
+                        "phone" to phone.trim(),
+                        "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+                    )
+                ).await()
+            }
+            completeVerifiedFirebaseUser(firebaseUser)
+        } catch (_: Exception) {
+            AuthResult.Error(
+                messageAr = "تم إنشاء الحساب لكن تعذر حفظ الملف الشخصي. سجّل الدخول وحاول مرة أخرى.",
+                messageEn = "The account was created but the profile could not be saved. Sign in and try again."
+            )
+        }
     }
 
     override suspend fun registerCustomer(

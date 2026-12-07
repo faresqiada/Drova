@@ -83,6 +83,17 @@ class AuthViewModel(
         }
     }
 
+    fun registerWithEmail(email: String, password: String, fullName: String, phone: String) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+            when (val result = authRepository.registerWithEmail(email, password, fullName, phone)) {
+                is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
+                is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
+            }
+        }
+    }
+
     fun registerCustomer(fullName: String, phone: String, city: String, district: String) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading

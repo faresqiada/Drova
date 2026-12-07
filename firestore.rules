@@ -196,9 +196,11 @@ service cloud.firestore {
         && request.resource.data.requestedRole in ['CAPTAIN', 'RESTAURANT']
         && request.resource.data.status == 'PENDING'
         && request.resource.data.keys().hasOnly([
-          'requesterUid', 'requestedRole', 'status', 'email', 'fullName',
+          'requesterUid', 'requestedRole', 'status', 'email', 'fullName', 'phone',
           'createdAt', 'updatedAt'
         ])
+        && (!request.resource.data.keys().hasAny(['phone'])
+          || request.resource.data.phone is string)
         && request.resource.data.email == request.auth.token.email;
       allow update: if isAdmin()
         && resource.data.status == 'PENDING'
@@ -215,7 +217,7 @@ service cloud.firestore {
       allow create: if isAdmin()
         || (signedIn()
         && request.auth.uid == userId
-        && request.auth.token.firebase.sign_in_provider in ['google.com', 'phone']
+        && request.auth.token.firebase.sign_in_provider in ['google.com', 'phone', 'password']
         && request.resource.data.role == 'CUSTOMER'
         && request.resource.data.keys().hasOnly(['role', 'email', 'full_name'])
         && (!request.resource.data.keys().hasAny(['email'])
