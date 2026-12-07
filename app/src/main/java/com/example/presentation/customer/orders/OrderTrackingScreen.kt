@@ -100,7 +100,24 @@ fun OrderTrackingScreen(
                         style = DrovaSurfaceStyle.FLAT,
                         shape = RoundedCornerShape(18.dp),
                         contentPadding = PaddingValues(0.dp)
-                    ) {}
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    imageVector = Icons.Default.Place,
+                                    contentDescription = null,
+                                    tint = DrovaPrimary,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = if (isAr) "الخريطة تظهر في التطبيق" else "Map shows in the app",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = DrovaTextSecondary
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
