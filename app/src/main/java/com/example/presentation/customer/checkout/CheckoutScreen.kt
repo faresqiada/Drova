@@ -82,7 +82,7 @@ fun CheckoutScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 14.dp),
-            contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 140.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {

@@ -43,7 +43,7 @@ fun RestaurantDashboardTab(
     val todayOrdersCount by restaurantViewModel.todayOrdersCount.collectAsState()
     val todaySalesEgp by restaurantViewModel.todaySalesEgp.collectAsState()
     val netSettlementBalanceEgp by restaurantViewModel.netSettlementBalanceEgp.collectAsState()
-    val activeOrdersCount by restaurantViewModel.activeOrdersCount.collectAsState()
+    val captainOrdersCount by restaurantViewModel.captainOrdersCount.collectAsState()
     val preparingOrdersCount by restaurantViewModel.preparingOrdersCount.collectAsState()
     val readyOrdersCount by restaurantViewModel.readyOrdersCount.collectAsState()
     val completedOrdersCount by restaurantViewModel.completedOrdersCount.collectAsState()
@@ -84,7 +84,7 @@ fun RestaurantDashboardTab(
         modifier = modifier
             .fillMaxSize()
             .testTag("restaurant_dashboard_tab"),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 140.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 1. Restaurant Status & Live Toggle Card
@@ -175,8 +175,8 @@ fun RestaurantDashboardTab(
                         modifier = Modifier.weight(1f)
                     )
                     MiniKpiCard(
-                        title = if (isAr) "طلبات نشطة" else "Active",
-                        count = drovaCount(activeOrdersCount),
+                        title = if (isAr) "مع الكابتن" else "With captain",
+                        count = drovaCount(captainOrdersCount),
                         color = DrovaCharcoal,
                         modifier = Modifier.weight(1f)
                     )

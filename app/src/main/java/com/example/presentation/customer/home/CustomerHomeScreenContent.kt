@@ -53,7 +53,7 @@ fun CustomerHomeScreenContent(
         modifier = modifier
             .fillMaxSize()
             .testTag("customer_home_content"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 90.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 140.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Search Input
@@ -109,8 +109,7 @@ fun CustomerHomeScreenContent(
             item {
                 ActiveOrderBanner(
                     order = latestActiveOrder,
-                    onClick = { viewModel.navigateToOrderTracking(latestActiveOrder.id) },
-                    onAdvanceStep = { viewModel.advanceOrderSimulation(latestActiveOrder.id) }
+                    onClick = { viewModel.navigateToOrderTracking(latestActiveOrder.id) }
                 )
             }
         }
@@ -269,8 +268,7 @@ fun CustomerHomeScreenContent(
 @Composable
 private fun ActiveOrderBanner(
     order: Order,
-    onClick: () -> Unit,
-    onAdvanceStep: () -> Unit
+    onClick: () -> Unit
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
 
@@ -340,7 +338,9 @@ private fun ActiveOrderBanner(
                         },
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f),
-                            fontSize = 11.sp
+                            fontSize = 11.sp,
+                            lineHeight = 18.sp,
+                            includeFontPadding = true
                         )
                     )
                 }
@@ -350,8 +350,10 @@ private fun ActiveOrderBanner(
                     color = DrovaPrimary.copy(alpha = 0.25f),
                     border = BorderStroke(1.dp, DrovaPrimary.copy(alpha = 0.5f))
                 ) {
+                    // The chip names the stage the card's own headline describes, so the
+                    // two can never read as different states.
                     Text(
-                        text = order.status.titleAr,
+                        text = if (isAr) order.status.badgeLabelAr else order.status.badgeLabelEn,
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
                             color = DrovaCyanAccent,
@@ -390,25 +392,6 @@ private fun ActiveOrderBanner(
                         fontSize = 11.sp
                     )
                 )
-
-                // Quick simulation trigger button for instant CUJ review
-                Surface(
-                    shape = RoundedCornerShape(100.dp),
-                    color = DrovaCyanAccent,
-                    modifier = Modifier
-                        .clickable { onAdvanceStep() }
-                        .testTag("banner_advance_step_btn")
-                ) {
-                    Text(
-                        text = if (isAr) "محاكاة الخطوة التالية ⚡" else "Advance Step ⚡",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaDeep,
-                            fontSize = 10.sp
-                        ),
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
             }
         }
     }

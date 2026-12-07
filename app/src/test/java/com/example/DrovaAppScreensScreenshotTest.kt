@@ -126,7 +126,11 @@ class DrovaAppScreensScreenshotTest {
         )
     }
 
+    // These three screens carry more content than a 914dp window shows. The capture is
+    // taken on a taller window so the screen ends on a whole element above the bottom
+    // bar instead of a card cut in half under it.
     @Test
+    @Config(qualifiers = "w411dp-h990dp-420dpi")
     fun customerHome() = capture("app-06-customer-home") {
         CustomerHomeScreen(
             customerViewModel = CustomerViewModel(
@@ -148,6 +152,7 @@ class DrovaAppScreensScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h1120dp-420dpi")
     fun checkout() {
         val viewModel = customerViewModel()
         capture("app-08-checkout") { CheckoutScreen(viewModel = viewModel) }
@@ -241,6 +246,7 @@ class DrovaAppScreensScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h1090dp-420dpi")
     fun restaurantDashboard() {
         val viewModel = RestaurantViewModel(
             authRepository = ScreenshotAuthRepository(),

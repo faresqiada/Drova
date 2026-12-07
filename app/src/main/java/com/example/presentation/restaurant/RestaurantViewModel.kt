@@ -271,6 +271,12 @@ class RestaurantViewModel(
         orders.count { it.status == OrderStatus.READY_FOR_PICKUP || it.status == OrderStatus.CAPTAIN_ASSIGNED }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
+    // The stage between "ready" and delivery, so the dashboard's four stage counters
+    // add up to the active orders the badge shows.
+    val captainOrdersCount: StateFlow<Int> = restaurantOrders.map { orders ->
+        orders.count { it.status == OrderStatus.ON_THE_WAY || it.status == OrderStatus.PICKED_UP }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
     val completedOrdersCount: StateFlow<Int> = restaurantOrders.map { orders ->
         orders.count { it.status == OrderStatus.COMPLETED || it.status == OrderStatus.DELIVERED }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)

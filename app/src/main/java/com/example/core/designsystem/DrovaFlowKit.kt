@@ -379,6 +379,10 @@ fun DrovaFlowBottomBar(
                         style = androidx.compose.material3.MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.Black,
                             fontSize = 26.sp,
+                            // Cairo's «ج» descender needs the full font metrics; the base
+                            // style's 24.sp line box clipped the bottom of the total.
+                            lineHeight = 36.sp,
+                            includeFontPadding = true,
                             color = DrovaFlowColor.Ink
                         )
                     )
