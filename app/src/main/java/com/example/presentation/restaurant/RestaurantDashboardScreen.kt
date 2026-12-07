@@ -146,7 +146,7 @@ fun RestaurantDashboardScreen(
                                             contentColor = Color.White
                                         ) {
                                             Text(
-                                                text = "$badgeCount",
+                                                text = drovaCount(badgeCount),
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 10.sp
                                             )

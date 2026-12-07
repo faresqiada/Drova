@@ -150,7 +150,7 @@ fun CaptainDashboardScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = if (isAr) "EN" else "ع",
+                                    text = if (isAr) "إنجليزي" else "عربي",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = DrovaCharcoal

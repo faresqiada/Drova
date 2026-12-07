@@ -300,7 +300,7 @@ fun RestaurantDashboardTab(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (isAr) "طلبات بانتظار اتخاذ إجراء (${pendingOrders.size})" else "Orders Requiring Action (${pendingOrders.size})",
+                                text = if (isAr) "طلبات بانتظار اتخاذ إجراء (${drovaCount(pendingOrders.size)})" else "Orders Requiring Action (${drovaCount(pendingOrders.size)})",
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = DrovaCharcoal
