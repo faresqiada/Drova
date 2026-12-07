@@ -20,7 +20,6 @@ import com.example.domain.model.CaptainShiftData
 import com.example.domain.model.CaptainTransaction
 import com.example.domain.model.DeliveryTask
 import com.example.domain.repository.AuthRepository
-import com.example.core.result.DrovaResult
 import com.example.domain.repository.AdminRepository
 import com.example.domain.repository.AdminRecord
 import com.example.domain.repository.CaptainRepository
