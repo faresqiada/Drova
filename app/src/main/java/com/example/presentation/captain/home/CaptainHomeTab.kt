@@ -395,7 +395,7 @@ fun CaptainHomeTab(
                             color = DrovaTextPrimary
                         )
                         Text(
-                            text = "${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr} • +${drovaPrice(inYourWayTask.estimatedEarningsEgp)}",
+                            text = "${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr} · +${drovaPrice(inYourWayTask.estimatedEarningsEgp)}",
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                             color = DrovaTextPrimary,
                             maxLines = 2
@@ -559,7 +559,7 @@ fun CaptainHomeTab(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr}")
                     Text(drovaDigits(inYourWayTask.itemsSummary))
-                    Text("+${drovaPrice(inYourWayTask.estimatedEarningsEgp)} • ${drovaCount(inYourWayTask.estimatedTimeMin)} دقيقة")
+                    Text("+${drovaPrice(inYourWayTask.estimatedEarningsEgp)} · ${drovaCount(inYourWayTask.estimatedTimeMin)} دقيقة")
                     Text(
                         if (isAr) "يمكنك قبول الطلب من القائمة لاحقًا. لن يتغير الطلب الحالي تلقائيًا."
                         else "You can accept it from the list later. The active order will never change automatically."

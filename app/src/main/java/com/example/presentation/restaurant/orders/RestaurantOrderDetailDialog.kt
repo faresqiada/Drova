@@ -91,7 +91,7 @@ fun RestaurantOrderDetailDialog(
                                 DrovaStatusBadge(status = order.status)
                             }
                             Text(
-                                text = "${order.createdAtFormatted} • ${order.paymentMethod.titleAr}",
+                                text = "${order.createdAtFormatted} · ${order.paymentMethod.titleAr}",
                                 style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                             )
                         }

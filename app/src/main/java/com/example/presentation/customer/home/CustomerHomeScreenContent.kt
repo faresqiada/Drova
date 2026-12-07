@@ -334,9 +334,9 @@ private fun ActiveOrderBanner(
                     )
                     Text(
                         text = if (isAr) {
-                            "${drovaCount(order.items.size)} أصناف • ${drovaPrice(order.totalEgp)}"
+                            "${drovaCount(order.items.size)} أصناف · ${drovaPrice(order.totalEgp)}"
                         } else {
-                            "${order.items.size} items • ${order.totalEgp} EGP"
+                            "${order.items.size} items · ${order.totalEgp} EGP"
                         },
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f),
@@ -722,7 +722,7 @@ private fun RestaurantListItem(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "${restaurant.categoryAr} • ${restaurant.addressAr}",
+                            text = "${restaurant.categoryAr} · ${restaurant.addressAr}",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 color = DrovaTextSecondary,
                                 fontSize = 11.sp

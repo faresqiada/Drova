@@ -333,7 +333,7 @@ private fun RestaurantQueueOrderCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "• ${order.createdAtFormatted}",
+                    text = "· ${order.createdAtFormatted}",
                     style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                 )
             }
@@ -400,7 +400,7 @@ private fun RestaurantQueueOrderCard(
 
                     if (item.notes.isNotBlank()) {
                         Text(
-                            text = "• ${item.notes}",
+                            text = "· ${item.notes}",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 color = DrovaTextSecondary,
                                 fontSize = 11.sp
@@ -481,7 +481,7 @@ private fun RestaurantQueueOrderCard(
             ) {
                 Column {
                     Text(
-                        text = "المجموع الفرعي: ${drovaPrice(order.subtotalEgp)} • التوصيل: ${drovaPrice(order.deliveryFeeEgp)}",
+                        text = "المجموع الفرعي: ${drovaPrice(order.subtotalEgp)} · التوصيل: ${drovaPrice(order.deliveryFeeEgp)}",
                         style = MaterialTheme.typography.labelSmall.copy(
                             color = DrovaTextSecondary,
                             fontSize = 10.sp

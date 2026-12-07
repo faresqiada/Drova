@@ -712,7 +712,7 @@ private fun DashboardOrderActionCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "${order.customerName} (${order.customerPhone}) • ${order.createdAtFormatted}",
+                text = "${order.customerName} (${order.customerPhone}) · ${order.createdAtFormatted}",
                 style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
             )
 

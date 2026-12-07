@@ -223,7 +223,7 @@ fun CheckoutScreen(
                         DrovaFlowDivider(Modifier.padding(horizontal = 14.dp))
                         PaymentMethodRow(
                             title = if (isAr) "بطاقة بنكية (فيزا / ماستركارد)" else "Card (Visa / Mastercard)",
-                            subtitle = if (isAr) "•••• ٤٢٤٢ — بوابة دفع آمنة" else "•••• 4242 — secure gateway",
+                            subtitle = if (isAr) "···· ٤٢٤٢ — بوابة دفع آمنة" else "···· 4242 — secure gateway",
                             icon = Icons.Default.CreditCard,
                             isSelected = selectedPaymentMethod == PaymentMethod.CREDIT_CARD,
                             badge = if (isAr) "بوابة آمنة" else "Secure",

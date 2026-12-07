@@ -507,7 +507,7 @@ private fun MenuItemRowCard(
 
                     if (item.preparationTimeMin > 0) {
                         Text(
-                            text = "• ${drovaCount(item.preparationTimeMin)} ${if (isAr) "دقيقة تحضير" else "min prep"}",
+                            text = "· ${drovaCount(item.preparationTimeMin)} ${if (isAr) "دقيقة تحضير" else "min prep"}",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 color = DrovaTextMuted,
                                 fontSize = 10.sp

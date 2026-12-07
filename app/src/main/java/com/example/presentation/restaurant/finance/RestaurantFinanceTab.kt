@@ -418,7 +418,7 @@ private fun SettlementHistoryCard(
                         )
                     )
                     Text(
-                        text = "${settlement.dateFormatted} • مرجع: ${settlement.referenceNumber}",
+                        text = "${settlement.dateFormatted} · مرجع: ${settlement.referenceNumber}",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = DrovaTextSecondary,
                             fontSize = 11.sp

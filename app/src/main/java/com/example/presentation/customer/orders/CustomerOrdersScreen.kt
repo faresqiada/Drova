@@ -189,7 +189,7 @@ private fun ActiveOrderCard(
                         )
                     )
                     Text(
-                        text = "${order.orderNumber} • ${order.createdAtFormatted}",
+                        text = "${order.orderNumber} · ${order.createdAtFormatted}",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = DrovaTextSecondary,
                             fontSize = 11.sp
@@ -310,7 +310,7 @@ private fun PastOrderCard(
                         )
                     )
                     Text(
-                        text = "${order.orderNumber} • ${order.createdAtFormatted}",
+                        text = "${order.orderNumber} · ${order.createdAtFormatted}",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = DrovaTextSecondary,
                             fontSize = 11.sp

@@ -90,7 +90,7 @@ fun SplashScreen(
                 .padding(horizontal = 14.dp, vertical = 6.dp)
         ) {
             Text(
-                text = "CAIRO TECH ECOSYSTEM • EGYPT",
+                text = "CAIRO TECH ECOSYSTEM · EGYPT",
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.2.sp,

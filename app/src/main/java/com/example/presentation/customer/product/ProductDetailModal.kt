@@ -63,7 +63,7 @@ fun ProductDetailModal(
                     color = DrovaTurquoiseLight
                 ) {
                     Text(
-                        text = "${restaurant.nameAr} • ${item.category}",
+                        text = "${restaurant.nameAr} · ${item.category}",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
                             color = DrovaTurquoiseHover,
@@ -235,7 +235,7 @@ fun ProductDetailModal(
                 // Add to Cart Button
                 DrovaPrimaryButton(
                     text = if (item.isAvailable)
-                        "${if (isAr) "إضافة للسلة" else "Add to Basket"} • ${totalPrice} ج.م"
+                        "${if (isAr) "إضافة للسلة" else "Add to Basket"} · ${totalPrice} ج.م"
                     else
                         if (isAr) "غير متوفر حالياً" else "Currently Unavailable",
                     onClick = {
