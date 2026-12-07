@@ -388,7 +388,7 @@ fun RegisterScreen(
                         DrovaTextField(
                             value = restaurantAddress,
                             onValueChange = { restaurantAddress = it },
-                            label = if (isAr) "عنوان الفرع الرئيسي" else "Branch Address",
+                            label = if (isAr) "عنوان المطعم" else "Branch Address",
                             placeholder = if (isAr) "شارع 9، المعادي، القاهرة" else "e.g. Road 9, Maadi, Cairo",
                             leadingIcon = Icons.Default.LocationOn,
                             testTag = "reg_restaurant_address"
