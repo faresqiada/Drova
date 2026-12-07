@@ -44,6 +44,7 @@ jobs:
 
       - name: Build APK
         env:
+          DROVA_VERSION_CODE: ${{ github.run_number }}
           DROVA_DEBUG_KEYSTORE_PATH: ${{ github.workspace }}/debug.keystore
           DROVA_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DROVA_DEBUG_KEYSTORE_PASSWORD }}
           DROVA_DEBUG_KEY_PASSWORD: ${{ secrets.DROVA_DEBUG_KEY_PASSWORD }}
@@ -72,6 +73,7 @@ jobs:
 
       - name: Build signed release APK
         env:
+          DROVA_VERSION_CODE: ${{ github.run_number }}
           KEYSTORE_PATH: ${{ github.workspace }}/release.keystore
           STORE_PASSWORD: ${{ secrets.DROVA_RELEASE_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.DROVA_RELEASE_KEY_PASSWORD }}

@@ -23,8 +23,11 @@ android {
     applicationId = "com.aistudio.drova.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    // CI supplies an always-increasing build number, so a new APK installs straight over the old
+    // one instead of asking for an uninstall. A local build falls back to 1.
+    val buildNumber = System.getenv("DROVA_VERSION_CODE")?.toIntOrNull() ?: 1
+    versionCode = buildNumber
+    versionName = "1.0.$buildNumber"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
