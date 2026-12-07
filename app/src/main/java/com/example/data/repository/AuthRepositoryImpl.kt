@@ -716,6 +716,32 @@ class AuthRepositoryImpl(
         }
     }
 
+    override suspend fun submitCaptainDocuments(
+        fullName: String,
+        phone: String,
+        nationalId: String,
+        vehicleType: String,
+        cardPhoto: Uri,
+        driverLicensePhoto: Uri,
+        vehicleLicensePhoto: Uri
+    ): AuthResult {
+        val firebaseUser = FirebaseAuth.getInstance().currentUser
+            ?: return AuthResult.Error(
+                messageAr = "انتهت الجلسة. سجّل الدخول من جديد.",
+                messageEn = "The session ended. Please sign in again."
+            )
+        return submitCaptainApplication(
+            firebaseUser = firebaseUser,
+            fullName = fullName,
+            phone = phone,
+            nationalId = nationalId,
+            vehicleType = vehicleType,
+            cardPhoto = cardPhoto,
+            driverLicensePhoto = driverLicensePhoto,
+            vehicleLicensePhoto = vehicleLicensePhoto
+        )
+    }
+
     override suspend fun registerCaptainWithDocuments(
         email: String,
         password: String,

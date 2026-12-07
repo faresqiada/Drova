@@ -94,6 +94,20 @@ interface AuthRepository {
         messageEn = "Captain registration is unavailable."
     )
 
+    /** Sends the documents for an account that is already signed in (Google or an existing one). */
+    suspend fun submitCaptainDocuments(
+        fullName: String,
+        phone: String,
+        nationalId: String,
+        vehicleType: String,
+        cardPhoto: Uri,
+        driverLicensePhoto: Uri,
+        vehicleLicensePhoto: Uri
+    ): AuthResult = AuthResult.Error(
+        messageAr = "إرسال المستندات غير متاح.",
+        messageEn = "Sending the documents is unavailable."
+    )
+
     suspend fun logout()
     fun quickSwitchRole(role: UserRole)
 }

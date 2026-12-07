@@ -55,6 +55,9 @@ fun CaptainApplicationScreen(
     var driverLicensePhoto by remember { mutableStateOf<Uri?>(null) }
     var vehicleLicensePhoto by remember { mutableStateOf<Uri?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    // An account that is already signed in (Google, or a test account) only supplies the details
+    // and the documents; a brand-new captain also chooses the email and the password here.
+    val alreadySignedIn = remember { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null }
 
     LaunchedEffect(uiState) {
         if (uiState is AuthUiState.PendingApproval) onSubmitted()
@@ -67,8 +70,8 @@ fun CaptainApplicationScreen(
     fun submit() {
         focusManager.clearFocus()
         error = when {
-            !email.contains("@") -> if (isAr) "اكتب بريد إلكتروني صحيح" else "Enter a valid email"
-            password.length < 6 -> if (isAr) "كلمة المرور ٦ رموز على الأقل" else "Password needs at least 6 characters"
+            !alreadySignedIn && !email.contains("@") -> if (isAr) "اكتب بريد إلكتروني صحيح" else "Enter a valid email"
+            !alreadySignedIn && password.length < 6 -> if (isAr) "كلمة المرور ٦ رموز على الأقل" else "Password needs at least 6 characters"
             fullName.isBlank() -> if (isAr) "اكتب اسمك" else "Enter your name"
             phone.isBlank() -> if (isAr) "اكتب رقم الموبايل" else "Enter your phone number"
             nationalId.isBlank() -> if (isAr) "اكتب الرقم القومي" else "Enter the national ID"
@@ -81,6 +84,18 @@ fun CaptainApplicationScreen(
         val license = driverLicensePhoto
         val vehicle = vehicleLicensePhoto
         if (error == null && card != null && license != null && vehicle != null) {
+            if (alreadySignedIn) {
+                authViewModel.submitCaptainDocuments(
+                    fullName = fullName,
+                    phone = phone,
+                    nationalId = nationalId,
+                    vehicleType = vehicleType,
+                    cardPhoto = card,
+                    driverLicensePhoto = license,
+                    vehicleLicensePhoto = vehicle
+                )
+                return
+            }
             authViewModel.registerCaptainWithDocuments(
                 email = email,
                 password = password,
@@ -135,21 +150,23 @@ fun CaptainApplicationScreen(
             )
             Spacer(modifier = Modifier.height(20.dp))
 
-            DrovaTextField(
-                value = email,
-                onValueChange = { email = it },
-                label = if (isAr) "البريد الإلكتروني" else "Email",
-                testTag = "captain_email"
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-            DrovaTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = if (isAr) "كلمة المرور" else "Password",
-                isPassword = true,
-                testTag = "captain_password"
-            )
-            Spacer(modifier = Modifier.height(14.dp))
+            if (!alreadySignedIn) {
+                DrovaTextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    label = if (isAr) "البريد الإلكتروني" else "Email",
+                    testTag = "captain_email"
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                DrovaTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = if (isAr) "كلمة المرور" else "Password",
+                    isPassword = true,
+                    testTag = "captain_password"
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+            }
             DrovaTextField(
                 value = fullName,
                 onValueChange = { fullName = it },

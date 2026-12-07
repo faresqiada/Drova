@@ -221,6 +221,31 @@ class AuthViewModel(
         }
     }
 
+    fun submitCaptainDocuments(
+        fullName: String,
+        phone: String,
+        nationalId: String,
+        vehicleType: String,
+        cardPhoto: Uri,
+        driverLicensePhoto: Uri,
+        vehicleLicensePhoto: Uri
+    ) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+            val result = authRepository.submitCaptainDocuments(
+                fullName, phone, nationalId, vehicleType,
+                cardPhoto, driverLicensePhoto, vehicleLicensePhoto
+            )
+            when (result) {
+                is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
+                is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
+                is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
+            }
+        }
+    }
+
     fun resetState() {
         _uiState.value = AuthUiState.Idle
     }
