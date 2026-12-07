@@ -175,7 +175,7 @@ fun RestaurantDashboardTab(
                         modifier = Modifier.weight(1f)
                     )
                     MiniKpiCard(
-                        title = if (isAr) "نشطة إجمالاً" else "Active",
+                        title = if (isAr) "طلبات نشطة" else "Active",
                         count = drovaCount(activeOrdersCount),
                         color = DrovaCharcoal,
                         modifier = Modifier.weight(1f)
