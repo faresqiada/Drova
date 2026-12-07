@@ -86,6 +86,9 @@ googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.W
 tasks.withType<Test>().configureEach {
   systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
   systemProperty("robolectric.dependency.repo.id", "central")
+  // A screen render can leave a coroutine in flight; a fresh JVM per test class keeps
+  // that from failing the next render.
+  forkEvery = 1
 }
 
 // Some unused dependencies are commented out below instead of being removed.

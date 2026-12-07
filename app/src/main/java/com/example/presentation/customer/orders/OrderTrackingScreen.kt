@@ -52,7 +52,9 @@ fun OrderTrackingScreen(
             .testTag("order_tracking_screen"),
         topBar = {
             DrovaFlowHeader(
-                title = "${if (isAr) "طلب" else "Order"} ${drovaDigits(order.orderNumber)}",
+                // One numeral system only: the order code is printed as it is issued,
+                // because a Latin prefix next to Arabic-Indic digits reorders.
+                title = order.orderNumber,
                 subtitle = if (order.status.isFailure) {
                     if (isAr) "الطلب متوقف" else "Order stopped"
                 } else {
@@ -624,7 +626,7 @@ private fun FlowMapCard(etaMinutes: Int, isAr: Boolean, active: Boolean) {
             }
             val start = Offset(w * 0.22f, h * 0.78f)
             val mid = Offset(w * 0.52f, h * 0.50f)
-            val end = Offset(w * 0.72f, h * 0.26f)
+            val end = Offset(w * 0.70f, h * 0.34f)
             val route = Path().apply {
                 moveTo(start.x, start.y)
                 quadraticTo(start.x + w * 0.14f, h * 0.66f, mid.x, mid.y)
@@ -639,8 +641,10 @@ private fun FlowMapCard(etaMinutes: Int, isAr: Boolean, active: Boolean) {
             drawCircle(Color(0xFF1E9078), radius = w * 0.013f, center = start)
             drawCircle(Color.White, radius = w * 0.026f, center = mid)
             drawCircle(Color(0xFF1E9078), radius = w * 0.016f, center = mid)
-            drawCircle(Color(0xFF1E9078), radius = w * 0.036f, center = end)
-            drawCircle(Color.White, radius = w * 0.016f, center = end)
+            // destination marker: white ring, teal disc, white centre
+            drawCircle(Color.White, radius = w * 0.046f, center = end)
+            drawCircle(Color(0xFF1E9078), radius = w * 0.040f, center = end)
+            drawCircle(Color.White, radius = w * 0.014f, center = end)
         }
         if (etaMinutes > 0 && active) {
             Surface(

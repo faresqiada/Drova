@@ -76,6 +76,17 @@ fun drovaPrice(amount: Double, currency: String = "ج.م"): String =
 
 fun drovaCount(value: Int): String = drovaDigits(value.toString())
 
+/** A local dish photo for a card that has no picture of its own, picked by the card id. */
+fun drovaDishPhoto(seed: String): Int {
+    val photos = intArrayOf(
+        com.example.R.drawable.photo_dish1,
+        com.example.R.drawable.photo_dish2,
+        com.example.R.drawable.photo_bakery,
+        com.example.R.drawable.photo_meat
+    )
+    return photos[(seed.hashCode() and Int.MAX_VALUE) % photos.size]
+}
+
 /** Header: the circle back control sits at the reading start, the title under it. */
 @Composable
 fun DrovaFlowHeader(

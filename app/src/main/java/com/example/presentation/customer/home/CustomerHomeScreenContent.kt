@@ -1,6 +1,7 @@
 package com.example.presentation.customer.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -518,9 +519,9 @@ private fun FeaturedRestaurantCard(
             AsyncImage(
                 model = restaurant.imageUrl,
                 contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
-                placeholder = painterResource(R.drawable.photo_dish1),
-                fallback = painterResource(R.drawable.photo_dish1),
-                error = painterResource(R.drawable.photo_dish1),
+                placeholder = painterResource(drovaDishPhoto(restaurant.id)),
+                fallback = painterResource(drovaDishPhoto(restaurant.id)),
+                error = painterResource(drovaDishPhoto(restaurant.id)),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -662,29 +663,25 @@ private fun RestaurantListItem(
                         AsyncImage(
                             model = restaurant.imageUrl,
                             contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
-                            placeholder = painterResource(R.drawable.photo_dish1),
-                            fallback = painterResource(R.drawable.photo_dish1),
-                            error = painterResource(R.drawable.photo_dish1),
+                            placeholder = painterResource(drovaDishPhoto(restaurant.id)),
+                            fallback = painterResource(drovaDishPhoto(restaurant.id)),
+                            error = painterResource(drovaDishPhoto(restaurant.id)),
+                            contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(RoundedCornerShape(20.dp))
                                 .testTag("restaurant_list_image_${restaurant.id}")
                         )
                     } else {
-                        Box(
+                        Image(
+                            painter = painterResource(drovaDishPhoto(restaurant.id)),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(DrovaSurfaceVariant),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Storefront,
-                                contentDescription = null,
-                                tint = DrovaPrimary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
+                                .testTag("restaurant_list_image_${restaurant.id}")
+                        )
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
