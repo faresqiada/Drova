@@ -36,10 +36,18 @@ class FirestoreRulesTest {
     }
 
     @Test
-    fun phoneUsersCanCreateTheirProfile() {
+    fun emailAndPhoneUsersCanCreateTheirProfile() {
         assertTrue(
             "phone sign-in must be able to create the user document",
-            rules.contains("sign_in_providerin['google.com','phone']")
+            rules.contains("sign_in_providerin['google.com','phone','password']")
+        )
+    }
+
+    @Test
+    fun roleRequestsMayCarryTheApplicantPhone() {
+        assertTrue(
+            "a captain or restaurant application keeps the applicant phone number",
+            rules.contains("'requesterUid','requestedRole','status','email','fullName','phone'")
         )
     }
 

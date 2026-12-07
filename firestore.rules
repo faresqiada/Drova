@@ -112,7 +112,7 @@ service cloud.firestore {
           && request.resource.data.pickupProof.proofId == request.resource.data.pickupProofId
           && request.resource.data.pickupProof.validationStatus == 'VALIDATED'
           && existsAfter(/databases/$(database)/documents/orders/$(orderId)/pickupProofs/$(request.resource.data.pickupProofId))
-          && orderAfter(orderId).data.status == 'PICKED_UP';
+          && orderAfter(orderId).data.status == 'PICKED_UP'
         );
 
       allow delete: if isAdmin();
