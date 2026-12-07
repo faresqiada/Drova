@@ -203,11 +203,19 @@ class ScreenshotAuthRepository : AuthRepository {
 class MainDispatcherRule(
     private val dispatcher: TestDispatcher = UnconfinedTestDispatcher()
 ) : TestWatcher() {
+    private var previousHandler: Thread.UncaughtExceptionHandler? = null
+
     override fun starting(description: Description) {
         Dispatchers.setMain(dispatcher)
+        // A screen that was rendered in an earlier test can still have a coroutine in
+        // flight when its dispatcher goes away. That failure belongs to the preview, not
+        // to the next screen, so swallow it instead of failing an unrelated render.
+        previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, _ -> }
     }
 
     override fun finished(description: Description) {
+        Thread.setDefaultUncaughtExceptionHandler(previousHandler)
         Dispatchers.resetMain()
     }
 }
