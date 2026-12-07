@@ -86,7 +86,9 @@ class ScreenshotRestaurantRepository(
 
 class ScreenshotOrderRepository : OrderRepository {
 
-    override val allOrders: StateFlow<List<Order>> = MutableStateFlow(emptyList())
+    // The restaurant dashboard reads allOrders; without a few sample rows its
+    // KPI cards render every counter as an Arabic zero.
+    override val allOrders: StateFlow<List<Order>> = MutableStateFlow(DrovaMockData.sampleOrders)
 
     override fun getCustomerOrders(customerId: String): List<Order> = emptyList()
 
