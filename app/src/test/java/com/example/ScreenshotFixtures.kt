@@ -14,7 +14,13 @@ import com.example.domain.model.PickupProofConfirmation
 import com.example.domain.model.Restaurant
 import com.example.domain.model.User
 import com.example.domain.model.UserRole
+import com.example.domain.model.CaptainEarnings
+import com.example.domain.model.CaptainNotification
+import com.example.domain.model.CaptainShiftData
+import com.example.domain.model.CaptainTransaction
+import com.example.domain.model.DeliveryTask
 import com.example.domain.repository.AuthRepository
+import com.example.domain.repository.CaptainRepository
 import com.example.domain.repository.AuthResult
 import com.example.domain.repository.OrderRepository
 import com.example.domain.repository.RestaurantRepository
@@ -150,9 +156,11 @@ class ScreenshotOrderRepository : OrderRepository {
 }
 
 /** Quiet stand-in for the Firebase-backed auth repository. */
-class ScreenshotAuthRepository : AuthRepository {
-    private val role = MutableStateFlow(UserRole.CUSTOMER)
-    override val currentUser: StateFlow<User?> = MutableStateFlow(null)
+class ScreenshotAuthRepository(
+    user: User? = null
+) : AuthRepository {
+    private val role = MutableStateFlow(user?.role ?: UserRole.CUSTOMER)
+    override val currentUser: StateFlow<User?> = MutableStateFlow(user)
     override val firebaseUid: StateFlow<String?> = MutableStateFlow(null)
     override val selectedRole: StateFlow<UserRole> = role
 
@@ -220,4 +228,45 @@ class MainDispatcherRule(
         Thread.setDefaultUncaughtExceptionHandler(previousHandler)
         Dispatchers.resetMain()
     }
+}
+
+/** Captain data for the dashboard renders, taken from the app's own sample set. */
+class ScreenshotCaptainRepository : CaptainRepository {
+    override val isOnline: MutableStateFlow<Boolean> = MutableStateFlow(true)
+    override val captainMode = MutableStateFlow(CaptainMode.FREE_MODE)
+    override val earnings: MutableStateFlow<CaptainEarnings> = MutableStateFlow(DrovaMockData.defaultEarnings)
+    override val shiftData: MutableStateFlow<CaptainShiftData> = MutableStateFlow(DrovaMockData.defaultShiftData)
+    override val availableTasks: MutableStateFlow<List<DeliveryTask>> =
+        MutableStateFlow(DrovaMockData.sampleDeliveryTasks)
+    override val activeTask: MutableStateFlow<DeliveryTask?> = MutableStateFlow(null)
+    override val completedTasks: MutableStateFlow<List<DeliveryTask>> =
+        MutableStateFlow(DrovaMockData.sampleCompletedTasks)
+    override val transactions: MutableStateFlow<List<CaptainTransaction>> =
+        MutableStateFlow(DrovaMockData.sampleTransactions)
+    override val notifications: MutableStateFlow<List<CaptainNotification>> =
+        MutableStateFlow(DrovaMockData.sampleCaptainNotifications)
+
+    override suspend fun toggleOnlineStatus(online: Boolean) {
+        isOnline.value = online
+    }
+
+    override suspend fun setCaptainMode(mode: CaptainMode): Boolean {
+        captainMode.value = mode
+        return true
+    }
+
+    override suspend fun acceptTask(orderId: String): Boolean = true
+
+    override suspend fun updateTaskStatus(orderId: String, newStatus: OrderStatus): Boolean = true
+
+    override suspend fun confirmPickup(orderId: String, imageFile: File): PickupProofConfirmation =
+        TODO("not used by the screenshot harness")
+
+    override suspend fun rejectTask(orderId: String) = Unit
+
+    override suspend fun requestPayout(amountEgp: Double): Boolean = true
+
+    override suspend fun markNotificationAsRead(id: String) = Unit
+
+    override suspend fun clearAllNotifications() = Unit
 }

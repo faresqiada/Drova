@@ -13,7 +13,11 @@ import com.example.presentation.auth.AuthViewModel
 import com.example.presentation.auth.LoginScreen
 import com.example.presentation.auth.RegisterScreen
 import com.example.presentation.customer.CustomerHomeScreen
+import com.example.presentation.captain.CaptainDashboardScreen
+import com.example.presentation.captain.CaptainViewModel
 import com.example.presentation.customer.cart.CartScreen
+import com.example.presentation.restaurant.RestaurantDashboardScreen
+import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.presentation.customer.feedback.CustomerFeedbackScreen
 import com.example.presentation.customer.orders.CustomerOrdersScreen
 import com.example.presentation.customer.orders.OrderDetailScreen
@@ -221,5 +225,39 @@ class DrovaAppScreensScreenshotTest {
     @Test
     fun feedback() = capture("app-16-feedback") {
         CustomerFeedbackScreen(onBackClick = {})
+    }
+
+    @Test
+    fun restaurantDashboard() {
+        val viewModel = RestaurantViewModel(
+            authRepository = ScreenshotAuthRepository(),
+            restaurantRepository = ScreenshotRestaurantRepository(),
+            orderRepository = ScreenshotOrderRepository()
+        )
+        capture("app-17-restaurant-dashboard") {
+            RestaurantDashboardScreen(
+                restaurantViewModel = viewModel,
+                onRoleSwitch = {},
+                onContactUs = {},
+                onLogout = {}
+            )
+        }
+    }
+
+    @Test
+    fun captainDashboard() {
+        val viewModel = CaptainViewModel(
+            authRepository = ScreenshotAuthRepository(),
+            captainRepository = ScreenshotCaptainRepository(),
+            orderRepository = ScreenshotOrderRepository()
+        )
+        capture("app-18-captain-dashboard") {
+            CaptainDashboardScreen(
+                onRoleSwitch = {},
+                onLogout = {},
+                onContactAdmin = {},
+                captainViewModel = viewModel
+            )
+        }
     }
 }
