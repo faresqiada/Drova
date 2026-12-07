@@ -108,6 +108,12 @@ interface AuthRepository {
         messageEn = "Sending the documents is unavailable."
     )
 
+    /** Reads the signed-in applicant's current state for the waiting screen. */
+    suspend fun currentApplicationState(): AuthResult = AuthResult.Error(
+        messageAr = "قراءة حالة الطلب غير متاحة.",
+        messageEn = "Reading the application state is unavailable."
+    )
+
     suspend fun logout()
     fun quickSwitchRole(role: UserRole)
 }

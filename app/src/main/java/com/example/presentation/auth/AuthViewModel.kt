@@ -86,6 +86,12 @@ class AuthViewModel(
                 is AuthResult.PendingApproval -> {
                     _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
                 }
+                is AuthResult.NeedsProfile -> {
+                    _uiState.value = AuthUiState.NeedsProfile(result.role)
+                }
+                is AuthResult.ApplicationRejected -> {
+                    _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
+                }
                 is AuthResult.Error -> {
                     _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
                 }
@@ -242,6 +248,19 @@ class AuthViewModel(
                 is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
                 is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
+            }
+        }
+    }
+
+    /** Re-reads the applicant's state so the waiting screen can move on by itself. */
+    fun refreshApplicationState() {
+        viewModelScope.launch {
+            when (val result = authRepository.currentApplicationState()) {
+                is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
+                is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.ApplicationRejected -> _uiState.value = AuthUiState.ApplicationRejected(result.messageAr, result.messageEn)
+                is AuthResult.Error -> Unit
             }
         }
     }

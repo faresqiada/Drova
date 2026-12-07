@@ -225,6 +225,16 @@ fun DrovaNavHost(
 
         composable(Screen.CaptainPending.route) {
             CaptainPendingScreen(
+                authViewModel = authViewModel,
+                onApproved = { role ->
+                    navController.navigate(RoleDestination.routeFor(role)) {
+                        popUpTo(Screen.Welcome.route) { inclusive = true }
+                    }
+                },
+                onRejected = { reason ->
+                    rejectionReason = reason
+                    navController.navigate(Screen.CaptainRejected.route)
+                },
                 onBackToLogin = {
                     authViewModel.logout()
                     navController.navigate(Screen.Login.route) {

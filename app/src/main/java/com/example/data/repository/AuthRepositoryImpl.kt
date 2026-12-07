@@ -610,6 +610,22 @@ class AuthRepositoryImpl(
         delay(150)
         sessionManager.clearSession()
     }
+    override suspend fun currentApplicationState(): AuthResult {
+        val firebaseUser = FirebaseAuth.getInstance().currentUser
+            ?: return AuthResult.Error(
+                messageAr = "انتهت الجلسة. سجّل الدخول من جديد.",
+                messageEn = "The session ended. Please sign in again."
+            )
+        return try {
+            completeVerifiedFirebaseUser(firebaseUser)
+        } catch (_: Exception) {
+            AuthResult.Error(
+                messageAr = "تعذر تحديث حالة الطلب.",
+                messageEn = "Could not refresh the application state."
+            )
+        }
+    }
+
     override suspend fun saveCustomerProfile(
         fullName: String,
         phone: String,

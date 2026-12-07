@@ -8,6 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -16,16 +19,39 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.domain.model.UserRole
+import kotlinx.coroutines.delay
 import com.example.core.designsystem.*
 import com.example.ui.theme.*
 
 /** Shown to a captain whose application is still under review. */
 @Composable
 fun CaptainPendingScreen(
+    authViewModel: AuthViewModel,
+    onApproved: (UserRole) -> Unit,
+    onRejected: (String) -> Unit,
     onBackToLogin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
+    val uiState by authViewModel.uiState.collectAsState()
+
+    // The approval happens on the admin's side. The waiting screen re-reads the applicant's own
+    // profile, so the decision shows up here without anyone sending anything.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(15_000)
+            authViewModel.refreshApplicationState()
+        }
+    }
+
+    LaunchedEffect(uiState) {
+        when (val state = uiState) {
+            is AuthUiState.Success -> onApproved(state.user.role)
+            is AuthUiState.ApplicationRejected -> onRejected(state.messageAr)
+            else -> Unit
+        }
+    }
 
     Scaffold(
         modifier = modifier
@@ -67,6 +93,15 @@ fun CaptainPendingScreen(
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = DrovaTextSecondary,
                     fontSize = 14.sp
+                ),
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = if (isAr) "بنحدّث حالة طلبك تلقائياً." else "Your application status updates by itself.",
+                style = MaterialTheme.typography.bodySmall.copy(
+                    color = DrovaTextMuted,
+                    fontSize = 11.sp
                 ),
                 textAlign = TextAlign.Center
             )
