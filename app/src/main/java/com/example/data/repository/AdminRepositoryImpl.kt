@@ -4,6 +4,8 @@ import com.example.core.result.DrovaError
 import com.example.core.result.DrovaResult
 import com.example.domain.repository.AdminAssignmentPolicy
 import com.example.domain.repository.AdminRecord
+import com.example.data.notify.InAppActivationNotifier
+import com.example.domain.notify.ActivationNotifier
 import com.example.domain.repository.AdminRepository
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -17,7 +19,8 @@ import kotlinx.coroutines.tasks.await
 
 class AdminRepositoryImpl(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
-    private val storage: FirebaseStorage = FirebaseStorage.getInstance()
+    private val storage: FirebaseStorage = FirebaseStorage.getInstance(),
+    private val activationNotifier: ActivationNotifier = InAppActivationNotifier()
 ) : AdminRepository {
     private val _orders = MutableStateFlow<List<AdminRecord>>(emptyList())
     private val _restaurants = MutableStateFlow<List<AdminRecord>>(emptyList())
@@ -195,6 +198,10 @@ class AdminRepositoryImpl(
         if (requestId.isBlank() || adminUid.isBlank()) {
             return roleRequestError("بيانات اعتماد الطلب غير مكتملة.", "Role request approval data is incomplete.")
         }
+        var approvedUserId = ""
+        var approvedEmail = ""
+        var approvedPhone = ""
+        var approvedRole = ""
         return try {
             firestore.runTransaction { transaction ->
                 val requestReference = firestore.collection("role_requests").document(requestId)
@@ -209,6 +216,10 @@ class AdminRepositoryImpl(
                 val userId = requestSnapshot.getString("requesterUid")
                     ?: throw RoleRequestTransactionException("معرّف المستخدم غير موجود.", "The requester UID is missing.")
                 val userReference = firestore.collection("users").document(userId)
+                approvedUserId = userId
+                approvedEmail = requestSnapshot.getString("email") ?: ""
+                approvedPhone = requestSnapshot.getString("phone") ?: ""
+                approvedRole = requestedRole
                 transaction.set(userReference, mapOf(
                     "role" to requestedRole,
                     "email" to (requestSnapshot.getString("email") ?: ""),
@@ -223,6 +234,12 @@ class AdminRepositoryImpl(
                 ))
                 null
             }.await()
+            // The approval already landed; a failed notice must never undo it.
+            try {
+                activationNotifier.notifyActivated(approvedUserId, approvedEmail, approvedPhone, approvedRole)
+            } catch (_: Exception) {
+                // Ignored on purpose.
+            }
             DrovaResult.Success(Unit)
         } catch (error: RoleRequestTransactionException) {
             roleRequestError(error.messageAr, error.messageEn)
