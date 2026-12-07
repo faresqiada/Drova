@@ -423,7 +423,7 @@ private fun PromotionalBanner(
             .clip(RoundedCornerShape(20.dp))
             .background(
                 brush = Brush.horizontalGradient(
-                    colors = listOf(DrovaPrimary, DrovaDeepTeal)
+                    colors = listOf(DrovaTurquoiseLight, DrovaMint)
                 )
             )
             .padding(16.dp)
@@ -437,13 +437,13 @@ private fun PromotionalBanner(
             Column(modifier = Modifier.weight(1f)) {
                 Surface(
                     shape = RoundedCornerShape(100.dp),
-                    color = Color.White.copy(alpha = 0.2f)
+                    color = DrovaSurface
                 ) {
                     Text(
                         text = if (isAr) "عرض حصري" else "SPECIAL PROMO",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = DrovaTurquoiseHover,
                             fontSize = 10.sp
                         ),
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -455,8 +455,8 @@ private fun PromotionalBanner(
                 Text(
                     text = if (isAr) titleAr else titleEn,
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Black,
-                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        color = DrovaTextPrimary,
                         fontSize = 15.sp,
                         lineHeight = 20.sp
                     )
@@ -467,7 +467,7 @@ private fun PromotionalBanner(
                 Text(
                     text = if (isAr) subtitleAr else subtitleEn,
                     style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = DrovaTextSecondary,
                         fontSize = 11.sp
                     )
                 )
@@ -479,13 +479,13 @@ private fun PromotionalBanner(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.2f)),
+                    .background(DrovaSurface),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.LocalOffer,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = DrovaPrimary,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -513,6 +513,7 @@ private fun FeaturedRestaurantCard(
             AsyncImage(
                 model = restaurant.imageUrl,
                 contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
+                placeholder = painterResource(R.drawable.photo_dish1),
                 fallback = painterResource(R.drawable.photo_dish1),
                 error = painterResource(R.drawable.photo_dish1),
                 modifier = Modifier
@@ -655,6 +656,7 @@ private fun RestaurantListItem(
                         AsyncImage(
                             model = restaurant.imageUrl,
                             contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
+                            placeholder = painterResource(R.drawable.photo_dish1),
                             fallback = painterResource(R.drawable.photo_dish1),
                             error = painterResource(R.drawable.photo_dish1),
                             modifier = Modifier

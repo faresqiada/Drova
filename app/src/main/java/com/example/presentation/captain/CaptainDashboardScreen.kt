@@ -68,7 +68,6 @@ fun CaptainDashboardScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         DrovaApprovedMark(size = 32.dp)
@@ -161,17 +160,22 @@ fun CaptainDashboardScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = DrovaSurface,
-                    scrolledContainerColor = DrovaSurface
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent
                 )
             )
         },
         bottomBar = {
             NavigationBar(
-                containerColor = DrovaSurface,
+                containerColor = Color.Transparent,
                 contentColor = DrovaTurquoise,
-                tonalElevation = 8.dp,
-                modifier = Modifier.testTag("captain_bottom_nav")
+                tonalElevation = 0.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(DrovaSurface)
+                    .testTag("captain_bottom_nav")
             ) {
                 CaptainMainTab.values().forEach { tab ->
                     val isSelected = selectedTab == tab
