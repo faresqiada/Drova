@@ -96,7 +96,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view drova-latest >/dev/null 2>&1 || gh release create drova-latest --title "Drova latest" --notes "أحدث نسخة من تطبيق دروفا"
-          gh release upload drova-latest app/build/outputs/apk/release/app-release.apk#drova.apk --clobber
+          cp app/build/outputs/apk/release/app-release.apk drova.apk
+          gh release upload drova-latest drova.apk --clobber
 
       - name: Upload screen shots
         if: always()
