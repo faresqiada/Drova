@@ -95,6 +95,8 @@ object ServiceLocator {
         RestaurantRepositoryImpl()
     }
 
+    val chatRepository: ChatRepository by lazy { ChatRepositoryImpl() }
+
     val menuRepository: MenuRepository by lazy {
         MenuRepositoryImpl(restaurantRepository = restaurantRepository)
     }

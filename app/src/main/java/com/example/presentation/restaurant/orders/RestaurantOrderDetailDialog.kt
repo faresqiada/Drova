@@ -25,6 +25,7 @@ import com.example.core.designsystem.*
 import com.example.domain.model.Order
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.PaymentStatus
+import com.example.presentation.chat.OrderChatDialog
 import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.ui.theme.*
 
@@ -36,6 +37,7 @@ fun RestaurantOrderDetailDialog(
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     var showRejectDialog by remember { mutableStateOf(false) }
+    var showCaptainChat by remember { mutableStateOf(false) }
 
     if (showRejectDialog) {
         RejectOrderDialog(
@@ -46,6 +48,19 @@ fun RestaurantOrderDetailDialog(
                 onDismiss()
             },
             onDismiss = { showRejectDialog = false }
+        )
+    }
+
+    if (showCaptainChat && order.captainId != null) {
+        OrderChatDialog(
+            orderId = order.id,
+            orderCode = order.orderNumber,
+            restaurantId = order.restaurantId,
+            captainUid = order.captainId.orEmpty(),
+            counterpartName = order.captainName.orEmpty(),
+            counterpartNote = "كابتن التوصيل",
+            iAmRestaurant = true,
+            onDismiss = { showCaptainChat = false }
         )
     }
 
@@ -322,6 +337,29 @@ fun RestaurantOrderDetailDialog(
                                     }
                                 }
                             }
+                        }
+                    }
+
+                    // Chat with the captain: one thread per order, opened by either side
+                    if (order.captainId != null) {
+                        Button(
+                            onClick = { showCaptainChat = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("open_captain_chat"),
+                            shape = RoundedCornerShape(100.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoiseHover)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Chat,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "شات مع الكابتن",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                            )
                         }
                     }
 

@@ -29,10 +29,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
+import com.example.core.di.ServiceLocator
 import com.example.domain.model.DeliveryTask
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.PaymentMethod
 import com.example.presentation.captain.CaptainMainTab
+import com.example.presentation.chat.OrderChatDialog
 import com.example.presentation.captain.CaptainViewModel
 import com.example.ui.theme.*
 import java.io.File
@@ -50,6 +52,8 @@ fun CaptainActiveTripTab(
     var showDeliverySuccessDialog by remember { mutableStateOf(false) }
     var pendingCaptureFile by remember { mutableStateOf<File?>(null) }
     var pendingOrderId by remember { mutableStateOf<String?>(null) }
+    var chatTask by remember { mutableStateOf<DeliveryTask?>(null) }
+    val signedInUid by ServiceLocator.sessionManager.firebaseUid.collectAsState()
 
     fun createCaptureUri(): Uri {
         val directory = File(context.cacheDir, "pickup_proof").apply { mkdirs() }
@@ -104,6 +108,19 @@ fun CaptainActiveTripTab(
             pendingCaptureFile = null
             captainViewModel.setPickupProofFailure("تعذر تجهيز الكاميرا. حاول مرة أخرى.")
         }
+    }
+
+    chatTask?.let { task ->
+        OrderChatDialog(
+            orderId = task.orderId,
+            orderCode = task.orderNumber,
+            restaurantId = task.restaurantId,
+            captainUid = signedInUid.orEmpty(),
+            counterpartName = task.restaurantNameAr,
+            counterpartNote = "المطعم",
+            iAmRestaurant = false,
+            onDismiss = { chatTask = null }
+        )
     }
 
     if (activeTask == null) {
@@ -240,6 +257,48 @@ fun CaptainActiveTripTab(
                                     fontWeight = FontWeight.Black,
                                     color = DrovaCyanAccent
                                 )
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 1b. Chat with the restaurant that owns this order
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = DrovaSurface,
+                    border = BorderStroke(1.dp, DrovaBorder)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isAr) "شات مع المطعم" else "Chat with the restaurant",
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = DrovaTextPrimary
+                                )
+                            )
+                            Text(
+                                text = task.restaurantNameAr,
+                                style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
+                            )
+                        }
+                        Button(
+                            onClick = { chatTask = task },
+                            modifier = Modifier.testTag("open_restaurant_chat"),
+                            shape = RoundedCornerShape(100.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise)
+                        ) {
+                            Text(
+                                text = if (isAr) "افتح الشات" else "Open chat",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                             )
                         }
                     }
