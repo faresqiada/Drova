@@ -8,6 +8,7 @@ import com.example.data.remote.api.*
 import com.example.data.remote.source.*
 import com.example.data.pickupproof.FirebasePickupProofService
 import com.example.data.repository.*
+import com.example.data.walkie.WalkieTalkie
 import com.example.domain.repository.*
 
 /**
@@ -96,6 +97,9 @@ object ServiceLocator {
     }
 
     val chatRepository: ChatRepository by lazy { ChatRepositoryImpl() }
+
+    /** Live push-to-talk between a restaurant and its captain. */
+    val walkieTalkie: WalkieTalkie by lazy { WalkieTalkie(requireApplicationContext()) }
 
     val menuRepository: MenuRepository by lazy {
         MenuRepositoryImpl(restaurantRepository = restaurantRepository)

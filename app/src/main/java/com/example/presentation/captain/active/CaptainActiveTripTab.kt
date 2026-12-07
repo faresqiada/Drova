@@ -35,6 +35,7 @@ import com.example.domain.model.OrderStatus
 import com.example.domain.model.PaymentMethod
 import com.example.presentation.captain.CaptainMainTab
 import com.example.presentation.chat.OrderChatDialog
+import com.example.presentation.walkie.WalkieListenStatus
 import com.example.presentation.captain.CaptainViewModel
 import com.example.ui.theme.*
 import java.io.File
@@ -108,6 +109,11 @@ fun CaptainActiveTripTab(
             pendingCaptureFile = null
             captainViewModel.setPickupProofFailure("تعذر تجهيز الكاميرا. حاول مرة أخرى.")
         }
+    }
+
+    LaunchedEffect(activeTask?.orderId) {
+        val task = activeTask ?: return@LaunchedEffect
+        ServiceLocator.walkieTalkie.listenForIncoming(task.orderId)
     }
 
     chatTask?.let { task ->
@@ -289,6 +295,8 @@ fun CaptainActiveTripTab(
                                 text = task.restaurantNameAr,
                                 style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                             )
+                            Spacer(Modifier.height(4.dp))
+                            WalkieListenStatus()
                         }
                         Button(
                             onClick = { chatTask = task },

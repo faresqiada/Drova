@@ -26,6 +26,7 @@ import com.example.domain.model.Order
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.PaymentStatus
 import com.example.presentation.chat.OrderChatDialog
+import com.example.presentation.walkie.WalkieTalkButton
 import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.ui.theme.*
 
@@ -360,6 +361,19 @@ fun RestaurantOrderDetailDialog(
                                 text = "شات مع الكابتن",
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                             )
+                        }
+                    }
+
+                    // Live walkie-talkie to the captain
+                    if (order.captainId != null) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = DrovaSurface,
+                            border = BorderStroke(1.dp, DrovaBorder)
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                WalkieTalkButton(orderId = order.id)
+                            }
                         }
                     }
 
