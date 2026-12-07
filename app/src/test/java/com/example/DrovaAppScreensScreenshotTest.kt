@@ -13,6 +13,8 @@ import com.example.presentation.auth.AuthViewModel
 import com.example.presentation.auth.LoginScreen
 import com.example.presentation.auth.RegisterScreen
 import com.example.presentation.customer.CustomerHomeScreen
+import com.example.presentation.admin.AdminDashboardScreen
+import com.example.presentation.admin.AdminViewModel
 import com.example.presentation.captain.CaptainDashboardScreen
 import com.example.presentation.captain.CaptainViewModel
 import com.example.presentation.customer.cart.CartScreen
@@ -260,6 +262,18 @@ class DrovaAppScreensScreenshotTest {
                 onContactAdmin = {},
                 captainViewModel = viewModel
             )
+        }
+    }
+
+    @Test
+    fun adminDashboard() {
+        val viewModel = AdminViewModel(
+            authRepository = ScreenshotAuthRepository(isAdmin = true),
+            adminRepository = ScreenshotAdminRepository()
+        )
+        viewModel.verifyAndStart()
+        capture("app-19-admin-dashboard") {
+            AdminDashboardScreen(viewModel = viewModel, onLogout = {})
         }
     }
 }

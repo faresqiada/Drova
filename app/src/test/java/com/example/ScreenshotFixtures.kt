@@ -20,6 +20,9 @@ import com.example.domain.model.CaptainShiftData
 import com.example.domain.model.CaptainTransaction
 import com.example.domain.model.DeliveryTask
 import com.example.domain.repository.AuthRepository
+import com.example.core.result.DrovaResult
+import com.example.domain.repository.AdminRepository
+import com.example.domain.repository.AdminRecord
 import com.example.domain.repository.CaptainRepository
 import com.example.domain.repository.AuthResult
 import com.example.domain.repository.OrderRepository
@@ -157,7 +160,8 @@ class ScreenshotOrderRepository : OrderRepository {
 
 /** Quiet stand-in for the Firebase-backed auth repository. */
 class ScreenshotAuthRepository(
-    user: User? = null
+    user: User? = null,
+    private val isAdmin: Boolean = false
 ) : AuthRepository {
     private val role = MutableStateFlow(user?.role ?: UserRole.CUSTOMER)
     override val currentUser: StateFlow<User?> = MutableStateFlow(user)
@@ -174,7 +178,7 @@ class ScreenshotAuthRepository(
     override suspend fun signInWithGoogle(activity: Activity): AuthResult =
         AuthResult.Error("غير متاح في العرض", "Not available in the preview")
 
-    override suspend fun hasAdminClaim(): Boolean = false
+    override suspend fun hasAdminClaim(): Boolean = isAdmin
 
     override suspend fun registerCustomer(
         fullName: String,
@@ -270,4 +274,47 @@ class ScreenshotCaptainRepository : CaptainRepository {
     override suspend fun markNotificationAsRead(id: String) = Unit
 
     override suspend fun clearAllNotifications() = Unit
+}
+
+/** Empty, quiet admin data so the admin dashboard can be rendered without Firebase. */
+class ScreenshotAdminRepository : AdminRepository {
+    override val orders = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val restaurants = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val captains = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val users = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val assignmentRequests = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val roleRequests = MutableStateFlow<List<AdminRecord>>(emptyList())
+    override val lastError = MutableStateFlow<String?>(null)
+
+    override fun startRealtime() = Unit
+
+    override fun stopRealtime() = Unit
+
+    override suspend fun pickupProofDownloadUrl(storagePath: String): DrovaResult<String> = notAvailable()
+
+    override suspend fun approveAssignmentRequest(
+        requestId: String,
+        selectedCaptainIds: List<String>,
+        adminUid: String
+    ): DrovaResult<Unit> = notAvailable()
+
+    override suspend fun rejectAssignmentRequest(
+        requestId: String,
+        reason: String,
+        adminUid: String
+    ): DrovaResult<Unit> = notAvailable()
+
+    override suspend fun approveRoleRequest(requestId: String, adminUid: String): DrovaResult<Unit> = notAvailable()
+
+    override suspend fun rejectRoleRequest(
+        requestId: String,
+        reason: String,
+        adminUid: String
+    ): DrovaResult<Unit> = notAvailable()
+
+    private fun notAvailable(): DrovaResult<Nothing> = DrovaResult.Error(
+        error = DrovaError.Domain.ValidationFailed("screenshot", "not available in the preview"),
+        messageAr = "غير متاح في العرض",
+        messageEn = "Not available in the preview"
+    )
 }
