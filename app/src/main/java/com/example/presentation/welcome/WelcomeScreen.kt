@@ -1,5 +1,6 @@
 package com.example.presentation.welcome
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -36,39 +37,35 @@ fun WelcomeScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("welcome_screen"),
         topBar = {
-            DrovaSurface(
-                style = DrovaSurfaceStyle.FLAT,
-                shape = RoundedCornerShape(0.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        DrovaMark(size = 28.dp, tint = DrovaDeep, innerTint = DrovaPrimary)
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "DROVA",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 2.sp,
-                                color = DrovaDeep,
-                                fontSize = 18.sp
-                            )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    DrovaApprovedMark(size = 32.dp)
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "DROVA",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp,
+                            color = DrovaTextPrimary,
+                            fontSize = 18.sp
                         )
-                    }
-
-                    DrovaLanguageToggle()
+                    )
                 }
+
+                DrovaLanguageToggle()
             }
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -81,47 +78,46 @@ fun WelcomeScreen(
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(top = 20.dp, bottom = 24.dp)
+                modifier = Modifier.padding(top = 16.dp, bottom = 24.dp)
             ) {
-                // Platform Tag
-                Surface(
-                    shape = RoundedCornerShape(4.dp),
-                    color = DrovaDeep,
-                    modifier = Modifier.testTag("welcome_badge")
+                // Platform tag as a mint pill
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(100.dp))
+                        .background(DrovaTurquoiseLight)
+                        .testTag("welcome_badge")
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = if (isAr) "المنظومة التجارية الذكية في مصر" else "EGYPT COMMERCIAL DELIVERY ECOSYSTEM",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = DrovaTurquoiseHover,
                             fontSize = 10.sp,
-                            letterSpacing = 1.sp
-                        ),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            letterSpacing = 0.6.sp
+                        )
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
-                // Headline
                 Text(
                     text = if (isAr)
                         "بنية تحتية متطورة لربط\nالعميل والمطعم والكابتن"
                     else
                         "Advanced Infrastructure for\nCustomer, Restaurant & Captain",
                     style = MaterialTheme.typography.displayMedium.copy(
-                        fontWeight = FontWeight.Black,
-                        fontSize = 24.sp,
-                        lineHeight = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 25.sp,
+                        lineHeight = 36.sp,
                         letterSpacing = 0.sp,
-                        color = DrovaDeep
+                        color = DrovaTextPrimary
                     ),
                     textAlign = TextAlign.Center
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Value description
                 Text(
                     text = if (isAr)
                         "منصة توصيل تجارية حديثة تضمن السرعة الفائقة، الشراكة العادلة للمطاعم، ونظام دخل مرن للكباتن."
@@ -137,15 +133,13 @@ fun WelcomeScreen(
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(26.dp))
 
-                // 3 Structured Ecosystem Pillars
                 EcosystemPillar(
                     index = "01",
                     icon = Icons.Default.ShoppingBag,
                     title = if (isAr) "تجربة طلب متكاملة للعملاء" else "Seamless Customer Ordering",
-                    description = if (isAr) "تتبع دقيق لمراحل الطلب التسع من المطبخ وحتى باب منزلك" else "Real-time 9-stage order tracking from kitchen to doorstep",
-                    accentColor = DrovaPrimary
+                    description = if (isAr) "تتبع دقيق لمراحل الطلب التسع من المطبخ وحتى باب منزلك" else "Real-time 9-stage order tracking from kitchen to doorstep"
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -154,8 +148,7 @@ fun WelcomeScreen(
                     index = "02",
                     icon = Icons.Default.Storefront,
                     title = if (isAr) "شراكة عادلة للمطاعم" else "Fair Restaurant Partner Hub",
-                    description = if (isAr) "عمولات تنافسية، تسويات مالية فورية، وإدارة شاملة للطلبات" else "Competitive commissions, direct settlements & smart menu ops",
-                    accentColor = DrovaDeep
+                    description = if (isAr) "عمولات تنافسية، تسويات مالية فورية، وإدارة شاملة للطلبات" else "Competitive commissions, direct settlements & smart menu ops"
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -164,12 +157,10 @@ fun WelcomeScreen(
                     index = "03",
                     icon = Icons.Default.ElectricMoped,
                     title = if (isAr) "أسطول كباتن مرن وعالي العائد" else "High-Yield Captain Fleet",
-                    description = if (isAr) "حرية الاختيار بين العمل الحر أو الورديات المضمونة مع محفظة فورية" else "Choose between Free Mode or Shift Mode with instant wallet payouts",
-                    accentColor = DrovaTurquoiseHover
+                    description = if (isAr) "حرية الاختيار بين العمل الحر أو الورديات المضمونة مع محفظة فورية" else "Choose between Free Mode or Shift Mode with instant wallet payouts"
                 )
             }
 
-            // CTAs at bottom
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -199,28 +190,30 @@ private fun EcosystemPillar(
     index: String,
     icon: ImageVector,
     title: String,
-    description: String,
-    accentColor: Color
+    description: String
 ) {
-    DrovaSurface(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        style = DrovaSurfaceStyle.FLAT,
-        shape = RoundedCornerShape(8.dp),
-        contentPadding = PaddingValues(14.dp)
+        shape = RoundedCornerShape(20.dp),
+        color = DrovaSurface,
+        border = BorderStroke(1.dp, DrovaBorder)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(14.dp)
+        ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(DrovaSurfaceVariant),
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(DrovaTurquoiseLight),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(20.dp)
+                    tint = DrovaPrimary,
+                    modifier = Modifier.size(22.dp)
                 )
             }
 
@@ -246,7 +239,7 @@ private fun EcosystemPillar(
                         )
                     )
                 }
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall.copy(

@@ -55,10 +55,10 @@ fun DrovaPrimaryButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(52.dp)
             .testTag(testTag),
         enabled = enabled && !isLoading,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(100.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = DrovaTurquoise,
             contentColor = Color.White,
@@ -116,17 +116,19 @@ fun DrovaSecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    isLoading: Boolean = false,
     leadingIcon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
     testTag: String = "secondary_button"
 ) {
     Button(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(52.dp)
             .testTag(testTag),
-        enabled = enabled,
-        shape = RoundedCornerShape(8.dp),
+        enabled = enabled && !isLoading,
+        shape = RoundedCornerShape(100.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = DrovaCharcoal,
             contentColor = Color.White,
@@ -135,26 +137,42 @@ fun DrovaSecondaryButton(
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            if (leadingIcon != null) {
-                Icon(
-                    imageVector = leadingIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(17.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-            }
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    letterSpacing = 0.4.sp
-                )
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                color = Color.White,
+                strokeWidth = 2.dp
             )
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                if (leadingIcon != null) {
+                    Icon(
+                        imageVector = leadingIcon,
+                        contentDescription = null,
+                        modifier = Modifier.size(17.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        letterSpacing = 0.4.sp
+                    )
+                )
+                if (trailingIcon != null) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = trailingIcon,
+                        contentDescription = null,
+                        modifier = Modifier.size(17.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -175,10 +193,10 @@ fun DrovaOutlinedButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(52.dp)
             .testTag(testTag),
         enabled = enabled,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(100.dp),
         border = BorderStroke(1.dp, DrovaBorder),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = DrovaTextPrimary,
@@ -290,7 +308,7 @@ fun DrovaTextField(
             visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
             isError = isError,
             singleLine = singleLine,
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = DrovaTurquoise,
                 unfocusedBorderColor = DrovaBorder,
@@ -334,12 +352,12 @@ fun DrovaCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(20.dp))
             .then(
                 if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
             )
             .testTag(testTag),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(20.dp),
         color = containerColor,
         border = BorderStroke(1.dp, borderColor)
     ) {
@@ -439,8 +457,7 @@ fun DrovaTopBar(
         modifier = modifier
             .fillMaxWidth()
             .testTag("drova_top_bar"),
-        color = DrovaSurface,
-        border = BorderStroke(1.dp, DrovaBorder)
+        color = Color.Transparent
     ) {
         Row(
             modifier = Modifier
@@ -471,7 +488,7 @@ fun DrovaTopBar(
                     Spacer(modifier = Modifier.width(6.dp))
                 }
 
-                DrovaMark(size = 24.dp)
+                DrovaApprovedMark(size = 26.dp)
                 Spacer(modifier = Modifier.width(10.dp))
 
                 Text(

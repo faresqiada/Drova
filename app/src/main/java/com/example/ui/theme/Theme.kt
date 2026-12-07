@@ -12,11 +12,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * DROVA Brand Color Tokens
- * - Primary: #00A896 (Vibrant Turquoise / Teal brand hero)
- * - Accent: #02C39A (High-energy Mint / Cyan accent)
- * - Deep: #0F172A (Architectural Slate / Charcoal foundation)
- * - Background: #F8FAFC (Ultra-clean modern off-white canvas)
+ * DROVA Brand Color Tokens - the owner's approved Flow palette
+ * - Primary: #1E9078 (teal green: buttons, active nav, accents)
+ * - Accent: #2F9E6E (green accent)
+ * - Deep: #1F2A26 (ink)
+ * - Background: #F6EBD8 (cream, under the mint -> cream page gradient)
  */
 @Immutable
 data class DrovaCustomColors(
@@ -49,14 +49,14 @@ data class DrovaCustomColors(
 )
 
 val DrovaLightColors = DrovaCustomColors(
-    primary = DrovaPrimary,               // #00A896
-    accent = DrovaAccent,                 // #02C39A
-    deep = DrovaDeep,                     // #0F172A
-    background = DrovaBackground,         // #F8FAFC
+    primary = DrovaPrimary,               // #1E9078
+    accent = DrovaAccent,                 // #2F9E6E
+    deep = DrovaDeep,                     // #1F2A26
+    background = DrovaBackground,         // #F6EBD8
     surface = DrovaSurface,               // #FFFFFF
     surfaceVariant = DrovaSurfaceVariant, // #F1F5F9
     border = DrovaBorder,                 // #E2E8F0
-    borderFocused = DrovaBorderFocused,   // #00A896
+    borderFocused = DrovaBorderFocused,   // #1E9078
     textPrimary = DrovaTextPrimary,       // #0F172A
     textSecondary = DrovaTextSecondary,   // #64748B
     textMuted = DrovaTextMuted,           // #94A3B8
@@ -184,15 +184,15 @@ object DrovaAppTheme {
 
 // ============================================================================
 // Material 3 ColorScheme Definitions
-// Primary: #00A896 | Accent: #02C39A | Deep: #0F172A | Background: #F8FAFC
+// Primary: #1E9078 | Accent: #2F9E6E | Ink: #1F2A26 | Background: cream #F6EBD8
 // ============================================================================
 
 val DrovaLightColorScheme = lightColorScheme(
-    primary = DrovaPrimary,                      // #00A896
+    primary = DrovaPrimary,                      // #1E9078
     onPrimary = Color.White,
     primaryContainer = DrovaTurquoiseLight,
     onPrimaryContainer = DrovaTurquoiseHover,
-    secondary = DrovaAccent,                     // #02C39A
+    secondary = DrovaAccent,                     // #2F9E6E
     onSecondary = DrovaDeep,
     secondaryContainer = DrovaTurquoiseContainer,
     onSecondaryContainer = DrovaDeep,
@@ -200,7 +200,7 @@ val DrovaLightColorScheme = lightColorScheme(
     onTertiary = Color.White,
     tertiaryContainer = DrovaCharcoalLight,
     onTertiaryContainer = Color.White,
-    background = DrovaBackground,                // #F8FAFC
+    background = DrovaBackground,                // #F6EBD8
     onBackground = DrovaTextPrimary,             // #0F172A
     surface = DrovaSurface,                      // #FFFFFF
     onSurface = DrovaTextPrimary,                // #0F172A
@@ -251,7 +251,9 @@ val DrovaDarkColorScheme = darkColorScheme(
 
 @Composable
 fun DrovaTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    // The approved Flow design is a single light theme; the system dark mode is
+    // not part of it, so the app renders the approved palette in both settings.
+    darkTheme: Boolean = false,
     dynamicColor: Boolean = false, // Keep false to preserve DROVA brand identity
     content: @Composable () -> Unit
 ) {
@@ -280,7 +282,7 @@ fun DrovaTheme(
 
 @Composable
 fun MyApplicationTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

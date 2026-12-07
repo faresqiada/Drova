@@ -44,6 +44,7 @@ fun RoleSelectionScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("role_selection_screen"),
         topBar = {
             DrovaTopBar(
@@ -51,7 +52,7 @@ fun RoleSelectionScreen(
                 onBackClick = onBackClick
             )
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -185,15 +186,15 @@ private fun RoleOptionCard(
     testTag: String
 ) {
     val borderColor = if (isSelected) DrovaTurquoise else DrovaBorder
-    val containerColor = if (isSelected) DrovaTurquoiseLight.copy(alpha = 0.35f) else DrovaSurface
+    val containerColor = if (isSelected) DrovaTurquoiseLight else DrovaSurface
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onSelect)
             .testTag(testTag),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(20.dp),
         color = containerColor,
         border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor)
     ) {
@@ -206,8 +207,8 @@ private fun RoleOptionCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
-                            .clip(RoundedCornerShape(6.dp))
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(14.dp))
                             .background(
                                 if (isSelected) DrovaTurquoise else DrovaSurfaceVariant
                             ),
@@ -216,7 +217,7 @@ private fun RoleOptionCard(
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = if (isSelected) Color.White else DrovaCharcoal,
+                            tint = if (isSelected) Color.White else DrovaPrimary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -246,8 +247,8 @@ private fun RoleOptionCard(
                 // Check indicator
                 Box(
                     modifier = Modifier
-                        .size(22.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .size(24.dp)
+                        .clip(RoundedCornerShape(50))
                         .background(
                             if (isSelected) DrovaTurquoise else DrovaSurfaceVariant
                         ),

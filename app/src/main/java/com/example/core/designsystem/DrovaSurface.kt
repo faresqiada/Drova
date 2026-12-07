@@ -84,7 +84,7 @@ enum class DrovaSurfaceStyle {
 fun DrovaSurface(
     modifier: Modifier = Modifier,
     style: DrovaSurfaceStyle = DrovaSurfaceStyle.FLAT,
-    shape: Shape = RoundedCornerShape(8.dp),
+    shape: Shape = RoundedCornerShape(20.dp),
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     border: BorderStroke? = null,

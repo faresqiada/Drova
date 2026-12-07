@@ -93,6 +93,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: drova-screens
-          path: app/src/test/screenshots/*.png
+          path: |
+            app/src/test/screenshots/*.png
+            app/src/test/app-screenshots/*.png
           if-no-files-found: warn
           retention-days: 14

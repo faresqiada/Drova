@@ -81,6 +81,7 @@ fun LoginScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("login_screen"),
         topBar = {
             DrovaTopBar(
@@ -88,7 +89,7 @@ fun LoginScreen(
                 onBackClick = onBackClick
             )
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -99,14 +100,40 @@ fun LoginScreen(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
+                // Approved auth header: the carved-square mark, the wordmark, the tagline.
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    DrovaApprovedMark(size = 60.dp)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "DROVA",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp,
+                            fontSize = 20.sp,
+                            color = DrovaTextPrimary
+                        )
+                    )
+                    Text(
+                        text = if (isAr) "طلباتك على بابك" else "Your orders at your door",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = DrovaTextSecondary,
+                            fontSize = 11.sp
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+                }
+
                 // Role header indicator
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable(onClick = onChangeRoleClick)
                         .testTag("login_role_banner"),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = DrovaSurface,
                     border = BorderStroke(1.dp, DrovaBorder)
                 ) {
@@ -253,7 +280,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(22.dp))
 
                 // Login Button
-                DrovaPrimaryButton(
+                DrovaSecondaryButton(
                     text = if (isAr) "تسجيل الدخول" else "Sign In",
                     onClick = { performLogin() },
                     isLoading = uiState is AuthUiState.Loading,

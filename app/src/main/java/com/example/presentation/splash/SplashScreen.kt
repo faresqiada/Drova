@@ -7,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,13 +14,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.core.designsystem.DrovaMark
+import com.example.core.designsystem.DrovaApprovedMark
+import com.example.core.designsystem.DrovaPageBackground
 import com.example.ui.theme.*
 import kotlinx.coroutines.delay
 
@@ -46,35 +46,25 @@ fun SplashScreen(
         onSplashFinished()
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(DrovaDeep)
-            .testTag("splash_screen"),
-        contentAlignment = Alignment.Center
-    ) {
+    DrovaPageBackground(modifier.testTag("splash_screen")) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
             modifier = Modifier
+                .align(Alignment.Center)
                 .scale(scale.value)
                 .alpha(alpha.value)
         ) {
-            DrovaMark(
-                size = 76.dp,
-                tint = Color.White,
-                innerTint = DrovaAccent
-            )
+            DrovaApprovedMark(size = 104.dp)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(22.dp))
 
             Text(
                 text = "DROVA",
                 style = MaterialTheme.typography.displayLarge.copy(
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 6.sp,
                     fontSize = 34.sp,
-                    color = Color.White
+                    color = DrovaTextPrimary
                 )
             )
 
@@ -82,34 +72,22 @@ fun SplashScreen(
 
             Text(
                 text = "منظومة التوصيل الذكية",
-                style = MaterialTheme.typography.bodyMedium.copy(
+                style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
-                    letterSpacing = 0.sp,
-                    color = DrovaAccent
-                )
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "COMMERCIAL DELIVERY ECOSYSTEM",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Normal,
-                    letterSpacing = 1.8.sp,
-                    fontSize = 9.sp,
-                    color = Color(0xFF94A3B8)
+                    color = DrovaPrimary
                 )
             )
         }
 
-        Surface(
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 36.dp)
-                .alpha(alpha.value),
-            shape = RoundedCornerShape(4.dp),
-            color = Color(0xFF1E293B)
+                .padding(bottom = 40.dp)
+                .alpha(alpha.value)
+                .clip(RoundedCornerShape(100.dp))
+                .background(DrovaTurquoiseLight)
+                .padding(horizontal = 14.dp, vertical = 6.dp)
         ) {
             Text(
                 text = "CAIRO TECH ECOSYSTEM • EGYPT",
@@ -117,9 +95,8 @@ fun SplashScreen(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.2.sp,
                     fontSize = 9.sp,
-                    color = Color(0xFF94A3B8)
-                ),
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    color = DrovaPrimary
+                )
             )
         }
     }

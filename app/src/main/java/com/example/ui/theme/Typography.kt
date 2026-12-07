@@ -8,6 +8,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.unit.sp
+import com.example.ui.drova.CairoFamily
+import com.example.ui.drova.PoppinsFamily
 
 /**
  * DROVA Brand Typography System
@@ -43,7 +45,7 @@ data class DrovaSpecializedTypography(
 
 val DrovaCustomTextTokens = DrovaSpecializedTypography(
     heroDisplay = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Black,
         fontSize = 28.sp,
         lineHeight = 38.sp,
@@ -51,7 +53,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaDeep
     ),
     sectionHeader = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 17.sp,
         lineHeight = 24.sp,
@@ -59,7 +61,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaDeep
     ),
     kpiMetric = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Black,
         fontSize = 24.sp,
         lineHeight = 30.sp,
@@ -67,7 +69,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaDeep
     ),
     kpiLabel = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 15.sp,
@@ -75,7 +77,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaTextSecondary
     ),
     priceLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = PoppinsFamily,
         fontWeight = FontWeight.Black,
         fontSize = 22.sp,
         lineHeight = 28.sp,
@@ -83,7 +85,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaPrimary
     ),
     priceMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = PoppinsFamily,
         fontWeight = FontWeight.ExtraBold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
@@ -91,7 +93,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaPrimary
     ),
     priceCurrency = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = PoppinsFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 11.sp,
         lineHeight = 14.sp,
@@ -99,14 +101,14 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaTextSecondary
     ),
     statusBadge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 11.sp,
         lineHeight = 15.sp,
         letterSpacing = 0.2.sp
     ),
     stepIndex = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Black,
         fontSize = 12.sp,
         lineHeight = 16.sp,
@@ -114,7 +116,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaPrimary
     ),
     inputLabel = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 12.sp,
         lineHeight = 16.sp,
@@ -122,7 +124,7 @@ val DrovaCustomTextTokens = DrovaSpecializedTypography(
         color = DrovaTextSecondary
     ),
     buttonBold = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         lineHeight = 19.sp,
@@ -139,7 +141,7 @@ val LocalDrovaSpecializedTypography = staticCompositionLocalOf { DrovaCustomText
 val DrovaTypography = Typography(
     // Large prominent hero banners & splash screen headers
     displayLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Black,
         fontSize = 32.sp,
         lineHeight = 44.sp,
@@ -148,7 +150,7 @@ val DrovaTypography = Typography(
     ),
     // Screen title headlines & primary welcome headers
     displayMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.ExtraBold,
         fontSize = 26.sp,
         lineHeight = 36.sp,
@@ -157,7 +159,7 @@ val DrovaTypography = Typography(
     ),
     // Modal & sheet display headers
     displaySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         lineHeight = 30.sp,
@@ -167,7 +169,7 @@ val DrovaTypography = Typography(
 
     // Prominent section titles (e.g., Active Orders, Live Tracking)
     headlineLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 20.sp,
         lineHeight = 28.sp,
@@ -176,7 +178,7 @@ val DrovaTypography = Typography(
     ),
     // Module titles & restaurant store headings
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         lineHeight = 26.sp,
@@ -185,7 +187,7 @@ val DrovaTypography = Typography(
     ),
     // Card group headers & sub-section banners
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 24.sp,
@@ -195,7 +197,7 @@ val DrovaTypography = Typography(
 
     // Card titles, product names & menu item titles
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 16.sp,
         lineHeight = 24.sp,
@@ -204,7 +206,7 @@ val DrovaTypography = Typography(
     ),
     // Top bar titles & list item titles
     titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 22.sp,
@@ -213,7 +215,7 @@ val DrovaTypography = Typography(
     ),
     // Sub-titles & metadata headers
     titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 20.sp,
@@ -223,7 +225,7 @@ val DrovaTypography = Typography(
 
     // Primary reading text & long descriptions
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 15.sp,
         lineHeight = 24.sp,
@@ -232,7 +234,7 @@ val DrovaTypography = Typography(
     ),
     // Standard secondary text, helper texts & order item details
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 21.sp,
@@ -241,7 +243,7 @@ val DrovaTypography = Typography(
     ),
     // Captions, timestamps & disclaimer footers
     bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 11.sp,
         lineHeight = 17.sp,
@@ -251,7 +253,7 @@ val DrovaTypography = Typography(
 
     // Primary CTA buttons & action labels
     labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
         lineHeight = 18.sp,
@@ -259,7 +261,7 @@ val DrovaTypography = Typography(
     ),
     // Status pills, role tags & filter chips
     labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 16.sp,
@@ -267,7 +269,7 @@ val DrovaTypography = Typography(
     ),
     // Fine-print metadata badges & micro tags
     labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = CairoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 10.sp,
         lineHeight = 14.sp,

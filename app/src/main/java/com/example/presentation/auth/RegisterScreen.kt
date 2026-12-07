@@ -119,6 +119,7 @@ fun RegisterScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
+            .drovaPageGradient()
             .testTag("register_screen"),
         topBar = {
             DrovaTopBar(
@@ -126,7 +127,7 @@ fun RegisterScreen(
                 onBackClick = onBackClick
             )
         },
-        containerColor = DrovaBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -531,7 +532,7 @@ fun RegisterScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                DrovaPrimaryButton(
+                DrovaSecondaryButton(
                     text = if (isAr) "تأكيد التسجيل والدخول" else "Complete Registration & Enter",
                     onClick = { submitRegistration() },
                     isLoading = uiState is AuthUiState.Loading,
