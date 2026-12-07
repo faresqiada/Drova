@@ -84,7 +84,7 @@ fun RestaurantDashboardTab(
         modifier = modifier
             .fillMaxSize()
             .testTag("restaurant_dashboard_tab"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 140.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 1. Restaurant Status & Live Toggle Card

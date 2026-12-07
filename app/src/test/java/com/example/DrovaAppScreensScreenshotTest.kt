@@ -130,7 +130,7 @@ class DrovaAppScreensScreenshotTest {
     // taken on a taller window so the screen ends on a whole element above the bottom
     // bar instead of a card cut in half under it.
     @Test
-    @Config(qualifiers = "w411dp-h990dp-420dpi")
+    @Config(qualifiers = "w411dp-h970dp-420dpi")
     fun customerHome() = capture("app-06-customer-home") {
         CustomerHomeScreen(
             customerViewModel = CustomerViewModel(
@@ -246,7 +246,7 @@ class DrovaAppScreensScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h1090dp-420dpi")
+    @Config(qualifiers = "w411dp-h1230dp-420dpi")
     fun restaurantDashboard() {
         val viewModel = RestaurantViewModel(
             authRepository = ScreenshotAuthRepository(),
