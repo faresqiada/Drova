@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
+import com.example.presentation.walkie.AdminWalkieControls
 import com.example.core.designsystem.DrovaFlowColor
 import com.example.core.designsystem.drovaCount
 import com.example.core.designsystem.drovaPrice
@@ -388,6 +389,12 @@ private fun AdminRecordDetail(
                         onRetry = { retryAction?.invoke() },
                         onClearOperationState = onClearOperationState
                     )
+                }
+            }
+            // Admin can take either end of the walkie on any order
+            if (!record.text("captainId").isNullOrBlank() && !record.text("restaurantId").isNullOrBlank()) {
+                item {
+                    AdminWalkieControls(orderId = record.id)
                 }
             }
             if (isPendingRoleRequest) {

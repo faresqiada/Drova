@@ -1,6 +1,12 @@
 package com.example.presentation.walkie
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -150,6 +156,96 @@ fun WalkieListenStatus(modifier: Modifier = Modifier) {
                 else -> "اللاسلكي جاهز — هتسمع المطعم على طول"
             },
             style = MaterialTheme.typography.bodySmall.copy(color = DrovaColors.TextMuted)
+        )
+    }
+}
+
+/**
+ * Admin controls: on any order the admin can take either end of the walkie — listen as the
+ * captain, or hold to speak as the restaurant. The channel is one-to-one, so the admin stands
+ * in for the side they open.
+ */
+@Composable
+fun AdminWalkieControls(orderId: String, modifier: Modifier = Modifier) {
+    val walkie = ServiceLocator.walkieTalkie
+    val state by walkie.state.collectAsState()
+    var listening by remember(orderId) { mutableStateOf(false) }
+    var talking by remember(orderId) { mutableStateOf(false) }
+
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(
+            text = "اللاسلكي (كأدمن)",
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, color = DrovaColors.Ink)
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "بتاخد مكان الطرف التاني: اسمع المطعم، أو اتكلم مع الكابتن. متشغّلش الاتنين مع بعض.",
+            style = MaterialTheme.typography.bodySmall.copy(color = DrovaColors.TextMuted)
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Surface(
+                shape = RoundedCornerShape(100.dp),
+                color = if (listening) DrovaColors.Primary else DrovaColors.PrimarySoft,
+                modifier = Modifier
+                    .testTag("admin_walkie_listen")
+                    .clickable {
+                        if (listening) {
+                            walkie.stopListening()
+                            listening = false
+                        } else {
+                            walkie.listenForIncoming(orderId)
+                            listening = true
+                        }
+                    }
+            ) {
+                Text(
+                    text = if (listening) "اقفل السماع" else "اسمع المطعم",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = if (listening) Color.White else DrovaColors.PrimaryDark
+                    ),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(100.dp),
+                color = if (talking) DrovaColors.Danger else DrovaColors.PrimarySoft,
+                modifier = Modifier
+                    .testTag("admin_walkie_talk")
+                    .pointerInput(orderId) {
+                        detectTapGestures(
+                            onPress = {
+                                talking = true
+                                walkie.startTalking(orderId)
+                                tryAwaitRelease()
+                                walkie.stopTalking()
+                                talking = false
+                            }
+                        )
+                    }
+            ) {
+                Text(
+                    text = "اضغط واتكلم كالمطعم",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = if (talking) Color.White else DrovaColors.PrimaryDark
+                    ),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = when (val current = state) {
+                is WalkieState.Live -> "متصل — الصوت شغال"
+                is WalkieState.Connecting -> "بيتم الاتصال"
+                is WalkieState.Failed -> current.messageAr
+                is WalkieState.Idle -> "جاهز"
+            },
+            style = MaterialTheme.typography.bodySmall.copy(
+                color = if (state is WalkieState.Failed) DrovaColors.Danger else DrovaColors.TextMuted
+            )
         )
     }
 }
