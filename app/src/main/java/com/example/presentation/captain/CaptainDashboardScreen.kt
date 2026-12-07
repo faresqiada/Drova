@@ -28,6 +28,7 @@ import com.example.presentation.captain.profile.CaptainProfileTab
 import com.example.presentation.captain.radio.CaptainRadioTab
 import com.example.presentation.captain.wallet.CaptainWalletTab
 import com.example.ui.theme.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
