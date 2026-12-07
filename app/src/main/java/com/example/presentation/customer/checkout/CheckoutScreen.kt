@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
@@ -258,10 +259,12 @@ fun CheckoutScreen(
                                         (if (isAr) item.menuItem.nameAr else item.menuItem.nameEn),
                                     style = MaterialTheme.typography.bodyMedium.copy(
                                         fontSize = 13.sp,
+                                        lineHeight = 18.sp,
                                         color = DrovaFlowColor.Ink
                                     ),
                                     modifier = Modifier.weight(1f),
-                                    maxLines = 1
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = drovaPrice(item.totalEgp, currency),

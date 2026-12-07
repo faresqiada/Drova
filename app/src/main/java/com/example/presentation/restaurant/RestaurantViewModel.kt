@@ -438,7 +438,9 @@ class RestaurantViewModel(
             RestaurantAlert(
                 titleAr = "طلب جديد وارد " + "\u2066(DRV-9012)\u2069",
                 titleEn = "New Order Incoming! (#DRV-9012)",
-                messageAr = "طلب جديد من سارة إبراهيم بقيمة ٣٦٥٫٠ ج.م بانتظار التأكيد",
+                // No amount here: the dashboard fills it from the order itself, so a
+                // placeholder can never show a total the order card disagrees with.
+                messageAr = "طلب جديد وارد بانتظار التأكيد",
                 messageEn = "New order awaiting your confirmation",
                 type = AlertType.NEW_ORDER,
                 orderId = "ord_105"

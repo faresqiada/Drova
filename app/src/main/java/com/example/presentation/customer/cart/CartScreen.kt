@@ -290,9 +290,10 @@ private fun cartItemPhoto(item: MenuItem): Int {
         name.contains("فتة") || name.contains("أرز") || name.contains("مكرونة") ||
             name.contains("طاجن") || name.contains("شوربة") || name.contains("سلطة") ||
             item.category.contains("وجبات") -> com.example.R.drawable.photo_dish2
+        name.contains("لحم") -> com.example.R.drawable.photo_shawarma_beef
         name.contains("ساندوتش") || name.contains("شاورما") || name.contains("برجر") ||
             name.contains("فراخ") || name.contains("دجاج") || name.contains("مشوي") ||
-            name.contains("كباب") || name.contains("كفتة") -> com.example.R.drawable.photo_dish1
+            name.contains("كباب") || name.contains("كفتة") -> com.example.R.drawable.photo_shawarma_chicken
         else -> drovaDishPhoto(item.id)
     }
 }
