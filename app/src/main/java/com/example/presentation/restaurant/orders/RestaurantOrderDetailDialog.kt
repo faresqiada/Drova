@@ -358,7 +358,7 @@ fun RestaurantOrderDetailDialog(
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
                                                 Text(
-                                                    text = "${item.quantity}x",
+                                                    text = "${drovaCount(item.quantity)}×",
                                                     style = MaterialTheme.typography.labelSmall.copy(
                                                         fontWeight = FontWeight.Bold,
                                                         color = DrovaTurquoiseHover

@@ -168,7 +168,7 @@ fun RestaurantOrdersTab(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
-                                            text = "$count",
+                                            text = drovaCount(count),
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 color = if (isSelected) Color.White else DrovaTextSecondary,
                                                 fontWeight = FontWeight.Bold,
@@ -372,7 +372,7 @@ private fun RestaurantQueueOrderCard(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = "${item.quantity}x",
+                                text = "${drovaCount(item.quantity)}×",
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = DrovaTurquoiseHover

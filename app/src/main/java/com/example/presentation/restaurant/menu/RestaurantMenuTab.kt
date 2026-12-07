@@ -243,13 +243,17 @@ private fun RestaurantMenuItemCard(
         Column(modifier = Modifier.padding(14.dp)) {
             if (!item.imageUri.isNullOrBlank()) {
                 AsyncImage(
-                    model = item.imageUri,
+                    model = item.imageUri ?: drovaDishPhoto(item.id),
                     contentDescription = if (isAr) "صورة ${item.nameAr}" else item.nameEn,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .testTag("menu_item_image_${item.id}")
+                        .testTag("menu_item_image_${item.id}"),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    placeholder = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.id)),
+                    error = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.id)),
+                    fallback = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.id))
                 )
                 Spacer(modifier = Modifier.height(10.dp))
             } else {

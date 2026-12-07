@@ -92,7 +92,7 @@ fun RestaurantFinanceTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isAr) "رصيد التسوية المستحقة (Pending Settlement)" else "Pending Payout Settlement",
+                            text = if (isAr) "رصيد التسوية المستحقة" else "Pending Payout Settlement",
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 color = Color.White.copy(alpha = 0.75f),
                                 fontWeight = FontWeight.Medium
@@ -135,7 +135,7 @@ fun RestaurantFinanceTab(
                                 )
                             )
                             Text(
-                                text = if (isAr) "الأحد القادم، 10:00 صباحاً" else "Next Sunday, 10:00 AM",
+                                text = if (isAr) "الأحد القادم، الساعة العاشرة صباحاً" else "Next Sunday, 10:00 AM",
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold
@@ -201,7 +201,7 @@ fun RestaurantFinanceTab(
                 ) {
                     FinanceMetricBox(
                         title = if (isAr) "إجمالي الطلبات" else "Total Orders",
-                        value = "$totalOrdersCount طلب",
+                        value = "${drovaCount(totalOrdersCount)} طلب",
                         subtitle = if (isAr) "طلبات ناجحة" else "Completed orders",
                         icon = Icons.Default.ReceiptLong,
                         color = DrovaCharcoal,
@@ -239,7 +239,7 @@ fun RestaurantFinanceTab(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     FinancialRowItem(
-                        label = if (isAr) "إجمالي المبيعات (Gross Sales)" else "Gross Sales",
+                        label = if (isAr) "إجمالي المبيعات" else "Gross Sales",
                         value = "${drovaPrice(grossSalesSumEgp)}",
                         valueColor = DrovaTextPrimary
                     )
@@ -255,7 +255,7 @@ fun RestaurantFinanceTab(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     FinancialRowItem(
-                        label = if (isAr) "رسوم المنصة والخدمة (Platform Fees)" else "Platform & Tech Fees",
+                        label = if (isAr) "رسوم المنصة والخدمة" else "Platform & Tech Fees",
                         value = "مشمولة بالكامل",
                         valueColor = DrovaSuccessText
                     )
@@ -265,7 +265,7 @@ fun RestaurantFinanceTab(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     FinancialRowItem(
-                        label = if (isAr) "صافي مستحقات المطعم (Net Settlement)" else "Net Settlement Amount",
+                        label = if (isAr) "صافي مستحقات المطعم" else "Net Settlement Amount",
                         value = "${drovaPrice(netSettlementBalanceEgp)}",
                         valueColor = DrovaTurquoiseHover
                     )
