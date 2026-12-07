@@ -141,7 +141,7 @@ fun OrderTrackingScreen(
             if (!order.status.isFailure) {
                 item {
                     DrovaSectionContainer(
-                        title = if (isAr) "مراحل تنفيذ الطلب (9 مراحل)" else "Order Lifecycle (9 Stages)",
+                        title = if (isAr) "مراحل تنفيذ الطلب (${drovaCount(9)} مراحل)" else "Order Lifecycle (9 Stages)",
                         style = DrovaSurfaceStyle.FLAT
                     ) {
                         NineStageOrderStepper(currentStatus = order.status)
@@ -285,7 +285,7 @@ fun OrderTrackingScreen(
             // 6. Order Items & Invoice Summary
             item {
                 DrovaSectionContainer(
-                    title = if (isAr) "الوجبات المطلوبة (${order.items.size})" else "Order Items (${order.items.size})",
+                    title = if (isAr) "الوجبات المطلوبة (${drovaCount(order.items.size)})" else "Order Items (${order.items.size})",
                     style = DrovaSurfaceStyle.FLAT
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -296,14 +296,14 @@ fun OrderTrackingScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "${item.quantity} × ${item.nameAr}",
+                                    text = "${drovaCount(item.quantity)} × ${item.nameAr}",
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         color = DrovaTextPrimary,
                                         fontSize = 12.sp
                                     )
                                 )
                                 Text(
-                                    text = "${item.unitPriceEgp * item.quantity} ج.م",
+                                    text = drovaPrice(item.unitPriceEgp * item.quantity),
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = DrovaTextPrimary,
@@ -331,7 +331,7 @@ fun OrderTrackingScreen(
                                 )
                             )
                             Text(
-                                text = "${order.totalEgp} ج.م",
+                                text = drovaPrice(order.totalEgp),
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.Black,
                                     color = DrovaPrimary,
@@ -614,7 +614,7 @@ private fun NineStageOrderStepper(currentStatus: OrderStatus) {
                         )
                     } else {
                         Text(
-                            text = "${stage.stepIndex}",
+                            text = drovaCount(stage.stepIndex),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = if (isCurrent) DrovaDeep else DrovaTextMuted,
