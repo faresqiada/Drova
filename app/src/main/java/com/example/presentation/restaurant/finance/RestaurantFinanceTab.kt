@@ -109,7 +109,7 @@ fun RestaurantFinanceTab(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "${drovaPrice("%,.2f".format(netSettlementBalanceEgp))}",
+                        text = "${drovaPrice(netSettlementBalanceEgp)}",
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontWeight = FontWeight.Black,
                             color = DrovaCyanAccent,
@@ -179,7 +179,7 @@ fun RestaurantFinanceTab(
                 ) {
                     FinanceMetricBox(
                         title = if (isAr) "مبيعات اليوم" else "Today's Sales",
-                        value = "${drovaPrice("%,.0f".format(todaySalesEgp))}",
+                        value = "${drovaPrice0(todaySalesEgp)}",
                         subtitle = if (isAr) "$todayOrdersCount طلب اليوم" else "$todayOrdersCount orders today",
                         icon = Icons.Default.Today,
                         color = DrovaTurquoiseHover,
@@ -187,7 +187,7 @@ fun RestaurantFinanceTab(
                     )
                     FinanceMetricBox(
                         title = if (isAr) "المبيعات الأسبوعية" else "Weekly Sales",
-                        value = "${drovaPrice("%,.0f".format(weeklySalesEgp))}",
+                        value = "${drovaPrice0(weeklySalesEgp)}",
                         subtitle = if (isAr) "آخر 7 أيام" else "Last 7 days",
                         icon = Icons.Default.DateRange,
                         color = DrovaCharcoal,
@@ -209,7 +209,7 @@ fun RestaurantFinanceTab(
                     )
                     FinanceMetricBox(
                         title = if (isAr) "تسويات مكتملة" else "Completed Settlements",
-                        value = "${drovaPrice("%,.0f".format(completedSettlementsSumEgp))}",
+                        value = "${drovaPrice0(completedSettlementsSumEgp)}",
                         subtitle = if (isAr) "تم تحويلها بنجاح" else "Transferred to bank",
                         icon = Icons.Default.CheckCircle,
                         color = DrovaSuccess,
@@ -240,7 +240,7 @@ fun RestaurantFinanceTab(
 
                     FinancialRowItem(
                         label = if (isAr) "إجمالي المبيعات (Gross Sales)" else "Gross Sales",
-                        value = "${drovaPrice("%,.2f".format(grossSalesSumEgp))}",
+                        value = "${drovaPrice(grossSalesSumEgp)}",
                         valueColor = DrovaTextPrimary
                     )
 
@@ -248,7 +248,7 @@ fun RestaurantFinanceTab(
 
                     FinancialRowItem(
                         label = if (isAr) "نسبة عمولة منصة DROVA (${restaurant?.commissionRatePercent ?: 12.0}%)" else "DROVA Commission Rate",
-                        value = "- ${drovaPrice("%,.2f".format(commissionDeductedEgp))}",
+                        value = "- ${drovaPrice(commissionDeductedEgp)}",
                         valueColor = DrovaErrorText
                     )
 
@@ -266,7 +266,7 @@ fun RestaurantFinanceTab(
 
                     FinancialRowItem(
                         label = if (isAr) "صافي مستحقات المطعم (Net Settlement)" else "Net Settlement Amount",
-                        value = "${drovaPrice("%,.2f".format(netSettlementBalanceEgp))}",
+                        value = "${drovaPrice(netSettlementBalanceEgp)}",
                         valueColor = DrovaTurquoiseHover
                     )
 
@@ -467,7 +467,7 @@ private fun SettlementHistoryCard(
                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
                     )
                     Text(
-                        text = "${drovaPrice("%,.0f".format(settlement.grossSalesEgp))}",
+                        text = "${drovaPrice0(settlement.grossSalesEgp)}",
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = DrovaTextPrimary)
                     )
                 }
@@ -478,7 +478,7 @@ private fun SettlementHistoryCard(
                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
                     )
                     Text(
-                        text = "${drovaPrice("%,.0f".format(settlement.netPayoutEgp))}",
+                        text = "${drovaPrice0(settlement.netPayoutEgp)}",
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.Black,
                             color = DrovaTurquoiseHover

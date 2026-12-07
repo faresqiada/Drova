@@ -65,6 +65,7 @@ fun drovaDigits(input: String): String = buildString(input.length) {
         when {
             c in '0'..'9' -> append(ARABIC_ZERO + (c - '0'))
             c == '.' -> append(ARABIC_DECIMAL)
+            c == ',' -> append('٬')
             else -> append(c)
         }
     }
@@ -75,6 +76,10 @@ fun drovaPrice(amount: Double, currency: String = "ج.م"): String =
     drovaDigits(String.format(Locale.US, "%.1f", amount)) + " " + currency
 
 fun drovaCount(value: Int): String = drovaDigits(value.toString())
+
+/** Whole pounds with a thousands separator: "12,450" becomes "١٢٬٤٥٠ ج.م". */
+fun drovaPrice0(amount: Double, currency: String = "ج.م"): String =
+    drovaDigits(String.format(Locale.US, "%,.0f", amount)) + " " + currency
 
 /** "3.6 كم" - one decimal, Arabic digits. */
 fun drovaKm(value: Double): String =

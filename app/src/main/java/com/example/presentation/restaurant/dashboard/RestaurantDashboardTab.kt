@@ -133,7 +133,7 @@ fun RestaurantDashboardTab(
                 ) {
                     KpiMetricCard(
                         title = if (isAr) "مبيعات اليوم" else "Today's Sales",
-                        value = "${drovaPrice("%,.0f".format(todaySalesEgp))}",
+                        value = "${drovaPrice0(todaySalesEgp)}",
                         subtitle = if (isAr) "$todayOrdersCount طلبات مسجلة" else "$todayOrdersCount orders",
                         icon = Icons.Default.Payments,
                         containerColor = DrovaCharcoal,
@@ -142,7 +142,7 @@ fun RestaurantDashboardTab(
                     )
                     KpiMetricCard(
                         title = if (isAr) "التسوية المستحقة" else "Pending Settlement",
-                        value = "${drovaPrice("%,.0f".format(netSettlementBalanceEgp))}",
+                        value = "${drovaPrice0(netSettlementBalanceEgp)}",
                         subtitle = if (isAr) "تحويل بنكي أسبوعي" else "Weekly bank transfer",
                         icon = Icons.Default.AccountBalance,
                         containerColor = DrovaTurquoise,
