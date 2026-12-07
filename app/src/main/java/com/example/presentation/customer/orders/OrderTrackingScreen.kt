@@ -233,7 +233,7 @@ fun OrderTrackingScreen(
                                     )
                                 )
                                 Text(
-                                    text = order.restaurantAddressAr,
+                                    text = drovaLocalizeDigits(order.restaurantAddressAr),
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         color = DrovaTextSecondary,
                                         fontSize = 11.sp
@@ -270,7 +270,7 @@ fun OrderTrackingScreen(
                                     )
                                 )
                                 Text(
-                                    text = order.deliveryAddressAr,
+                                    text = drovaLocalizeDigits(order.deliveryAddressAr),
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         color = DrovaTextSecondary,
                                         fontSize = 11.sp

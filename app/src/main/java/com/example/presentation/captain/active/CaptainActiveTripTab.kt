@@ -492,7 +492,7 @@ fun CaptainActiveTripTab(
 
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "العنوان: ${task.restaurantAddressAr}",
+                            text = "العنوان: ${drovaLocalizeDigits(task.restaurantAddressAr)}",
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextPrimary)
                         )
                         Text(

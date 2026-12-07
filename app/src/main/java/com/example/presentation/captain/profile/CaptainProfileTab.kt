@@ -455,7 +455,7 @@ fun CaptainProfileTab(
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                     )
                     Text(
-                        text = "الاستلام: ${task.restaurantAddressAr}",
+                        text = "الاستلام: ${drovaLocalizeDigits(task.restaurantAddressAr)}",
                         style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                     )
                     Spacer(modifier = Modifier.height(4.dp))

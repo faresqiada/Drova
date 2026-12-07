@@ -219,7 +219,7 @@ fun RestaurantOrderDetailDialog(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = order.deliveryAddressAr,
+                                    text = drovaLocalizeDigits(order.deliveryAddressAr),
                                     style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                                 )
                             }

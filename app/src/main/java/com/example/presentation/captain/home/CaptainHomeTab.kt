@@ -680,7 +680,7 @@ private fun DeliveryRequestCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "الاستلام: ${task.restaurantAddressAr}",
+                        text = "الاستلام: ${drovaLocalizeDigits(task.restaurantAddressAr)}",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = DrovaTextPrimary,
                             fontWeight = FontWeight.Medium

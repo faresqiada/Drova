@@ -349,7 +349,7 @@ private fun RestaurantQueueOrderCard(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = order.deliveryAddressAr,
+                    text = drovaLocalizeDigits(order.deliveryAddressAr),
                     style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary),
                     maxLines = 1
                 )
