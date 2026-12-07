@@ -417,7 +417,7 @@ private fun TransactionItemRow(tx: CaptainTransaction) {
                         )
                     }
                     Text(
-                        text = tx.dateFormatted,
+                        text = if (isAr) drovaLocalizeDigits(tx.dateFormatted) else tx.dateFormatted,
                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                     )
                 }

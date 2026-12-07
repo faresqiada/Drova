@@ -204,7 +204,7 @@ fun CaptainModesTab(
                                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                                     )
                                     Text(
-                                        text = "${shiftData.hoursWorked} / ${shiftData.scheduledHours} س",
+                                        text = drovaLocalizeDigits("${shiftData.hoursWorked} / ${shiftData.scheduledHours} س"),
                                         style = MaterialTheme.typography.titleSmall.copy(
                                             fontWeight = FontWeight.Bold,
                                             color = DrovaTurquoiseHover
@@ -333,7 +333,7 @@ fun CaptainModesTab(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = if (isAr) "نظام العمل الحر (On-Demand)" else "Free Mode",
+                                    text = if (isAr) "نظام العمل الحر" else "Free Mode",
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = DrovaTextPrimary
@@ -384,7 +384,7 @@ fun CaptainModesTab(
                                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                                     )
                                     Text(
-                                        text = "48.0 ج.م / رحلة",
+                                        text = drovaLocalizeDigits("48.0 ج.م / رحلة"),
                                         style = MaterialTheme.typography.titleSmall.copy(
                                             fontWeight = FontWeight.Bold,
                                             color = DrovaTextPrimary
