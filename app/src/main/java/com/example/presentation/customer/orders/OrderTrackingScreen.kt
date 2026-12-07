@@ -13,12 +13,22 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.designsystem.*
 import com.example.domain.model.Order
 import com.example.domain.model.OrderStatus
@@ -41,9 +51,14 @@ fun OrderTrackingScreen(
             .drovaPageGradient()
             .testTag("order_tracking_screen"),
         topBar = {
-            DrovaTopBar(
-                title = "${if (isAr) "تتبع الطلب" else "Track Order"} #${order.orderNumber}",
-                onBackClick = { viewModel.navigateBack() }
+            DrovaFlowHeader(
+                title = "${if (isAr) "طلب" else "Order"} ${drovaDigits(order.orderNumber)}",
+                subtitle = if (order.status.isFailure) {
+                    if (isAr) "الطلب متوقف" else "Order stopped"
+                } else {
+                    order.status.titleAr
+                },
+                onBack = { viewModel.navigateBack() }
             )
         },
         containerColor = Color.Transparent
@@ -56,7 +71,16 @@ fun OrderTrackingScreen(
             contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Hero Active State Card
+            // 1. The live map card
+            item {
+                FlowMapCard(
+                    etaMinutes = order.estimatedArrivalMin,
+                    isAr = isAr,
+                    active = !order.status.isTerminal && !order.status.isFailure
+                )
+            }
+
+            // 2. Where the order is right now
             item {
                 HeroOrderStatusCard(order = order)
             }
@@ -504,80 +528,152 @@ fun OrderTrackingScreen(
 private fun HeroOrderStatusCard(order: Order) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
 
-    DrovaSurface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("hero_order_status_card"),
-        style = if (order.status.isFailure) DrovaSurfaceStyle.FLAT else DrovaSurfaceStyle.HERO_DEEP,
-        shape = RoundedCornerShape(12.dp),
-        contentPadding = PaddingValues(16.dp)
+            .testTag("hero_order_status_card")
+            .padding(horizontal = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(100.dp),
-                    color = if (order.status.isFailure) DrovaError.copy(alpha = 0.15f) else DrovaPrimary.copy(alpha = 0.3f)
-                ) {
-                    Text(
-                        text = if (order.status.isFailure)
-                            (if (isAr) "طلب متوقف" else "Terminated")
-                        else
-                            "${if (isAr) "المرحلة" else "Stage"} ${order.status.stepIndex} / 9",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = if (order.status.isFailure) DrovaError else DrovaCyanAccent,
-                            fontSize = 11.sp
-                        ),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+        Text(
+            text = if (order.status.isFailure) {
+                if (isAr) "الطلب متوقف" else "Order stopped"
+            } else {
+                order.status.titleAr
+            },
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = FontWeight.Black,
+                fontSize = 22.sp,
+                color = DrovaFlowColor.Ink
+            ),
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = order.status.descriptionAr,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 13.sp,
+                color = DrovaFlowColor.Muted,
+                lineHeight = 20.sp
+            ),
+            textAlign = TextAlign.Center
+        )
+        if (order.estimatedArrivalMin > 0 && !order.status.isTerminal) {
+            Spacer(Modifier.height(10.dp))
+            Surface(shape = RoundedCornerShape(100.dp), color = DrovaFlowColor.Track) {
+                Text(
+                    text = if (isAr) {
+                        "وقت الوصول ${drovaCount(order.estimatedArrivalMin)} دقيقة"
+                    } else {
+                        "ETA ${order.estimatedArrivalMin} mins"
+                    },
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = DrovaFlowColor.Primary
+                    ),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                )
+            }
+        }
+    }
+}
+
+/** The map the approved tracking screen opens on: mint blocks, a teal route and the ETA pill. */
+@Composable
+private fun FlowMapCard(etaMinutes: Int, isAr: Boolean, active: Boolean) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color(0xFFE6EFE1))
+            .testTag("tracking_map_card")
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val block = Color(0xFFD8E6D2)
+            val street = Color.White
+            val streetW = w * 0.035f
+            for (i in 0..3) {
+                for (j in 0..4) {
+                    val left = i * (w / 4f) + streetW
+                    val top = j * (h / 5f) + streetW
+                    drawRoundRect(
+                        color = block,
+                        topLeft = Offset(left, top),
+                        size = androidx.compose.ui.geometry.Size(w / 4f - streetW * 2, h / 5f - streetW * 2),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f)
                     )
                 }
-
-                if (order.estimatedArrivalMin > 0 && !order.status.isTerminal) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.AccessTime,
-                            contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.8f),
-                            modifier = Modifier.size(14.dp)
+            }
+            for (i in 0..4) {
+                drawRect(
+                    color = street,
+                    topLeft = Offset(i * (w / 4f) - streetW / 2, 0f),
+                    size = androidx.compose.ui.geometry.Size(streetW, h)
+                )
+            }
+            for (j in 0..5) {
+                drawRect(
+                    color = street,
+                    topLeft = Offset(0f, j * (h / 5f) - streetW / 2),
+                    size = androidx.compose.ui.geometry.Size(w, streetW)
+                )
+            }
+            val start = Offset(w * 0.22f, h * 0.78f)
+            val mid = Offset(w * 0.52f, h * 0.50f)
+            val end = Offset(w * 0.72f, h * 0.26f)
+            val route = Path().apply {
+                moveTo(start.x, start.y)
+                quadraticTo(start.x + w * 0.14f, h * 0.66f, mid.x, mid.y)
+                quadraticTo(mid.x + w * 0.06f, h * 0.40f, end.x, end.y)
+            }
+            drawPath(
+                path = route,
+                color = Color(0xFF1E9078),
+                style = Stroke(width = w * 0.014f, cap = StrokeCap.Round)
+            )
+            drawCircle(Color.White, radius = w * 0.022f, center = start)
+            drawCircle(Color(0xFF1E9078), radius = w * 0.013f, center = start)
+            drawCircle(Color.White, radius = w * 0.026f, center = mid)
+            drawCircle(Color(0xFF1E9078), radius = w * 0.016f, center = mid)
+            drawCircle(Color(0xFF1E9078), radius = w * 0.036f, center = end)
+            drawCircle(Color.White, radius = w * 0.016f, center = end)
+        }
+        if (etaMinutes > 0 && active) {
+            Surface(
+                shape = RoundedCornerShape(100.dp),
+                color = Color.White,
+                shadowElevation = 3.dp,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = drovaCount(etaMinutes),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Black,
+                            fontSize = 18.sp,
+                            color = DrovaFlowColor.Primary
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "${if (isAr) "الوصول المتوقع:" else "ETA:"} ${order.estimatedArrivalMin} ${if (isAr) "دقيقة" else "mins"}",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                fontSize = 11.sp
-                            )
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = if (isAr) "دقيقة وقت الوصول" else "min to arrive",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DrovaFlowColor.Ink
                         )
-                    }
+                    )
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = order.status.titleAr,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Black,
-                    color = if (order.status.isFailure) DrovaTextPrimary else Color.White,
-                    fontSize = 18.sp
-                )
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = order.status.descriptionAr,
-                style = MaterialTheme.typography.bodySmall.copy(
-                    color = if (order.status.isFailure) DrovaTextSecondary else Color.White.copy(alpha = 0.85f),
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp
-                )
-            )
         }
     }
 }
@@ -690,85 +786,74 @@ private fun CaptainInfoCard(
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
 
-    DrovaSurface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("captain_info_card"),
-        style = DrovaSurfaceStyle.FLAT,
-        shape = RoundedCornerShape(10.dp),
-        contentPadding = PaddingValues(14.dp)
-    ) {
+    DrovaFlowCard {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("captain_info_card")
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                modifier = Modifier
+                    .size(54.dp)
+                    .clip(CircleShape)
+                    .background(DrovaFlowColor.Track),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
+                Image(
+                    painter = painterResource(R.drawable.avatar_captain),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(44.dp)
+                        .fillMaxSize()
                         .clip(CircleShape)
-                        .background(DrovaTurquoiseLight),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.TwoWheeler,
-                        contentDescription = null,
-                        tint = DrovaPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column {
-                    Text(
-                        text = captainName,
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaTextPrimary,
-                            fontSize = 14.sp
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "$vehicleType • $rating ★",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = DrovaTextSecondary,
-                            fontSize = 11.sp
-                        )
-                    )
-                }
+                )
             }
-
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = DrovaTurquoiseLight,
-                border = BorderStroke(1.dp, DrovaTurquoise.copy(alpha = 0.4f))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = captainName,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = DrovaFlowColor.Ink
+                    ),
+                    maxLines = 1
+                )
+                Text(
+                    text = if (isAr) {
+                        "كابتن دروفا ★ ${drovaDigits(String.format(java.util.Locale.US, "%.1f", rating))}"
+                    } else {
+                        "Drova captain ★ ${String.format(java.util.Locale.US, "%.1f", rating)}"
+                    },
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontSize = 12.sp,
+                        color = DrovaFlowColor.Muted
+                    )
+                )
+                Text(
+                    text = vehicleType,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontSize = 11.sp,
+                        color = DrovaFlowColor.Muted
+                    ),
+                    maxLines = 1
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .background(DrovaFlowColor.Primary, CircleShape),
+                contentAlignment = Alignment.Center
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Phone,
-                        contentDescription = null,
-                        tint = DrovaTurquoiseHover,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (isAr) "اتصال" else "Call",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaTurquoiseHover,
-                            fontSize = 11.sp
-                        )
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Default.Phone,
+                    contentDescription = if (isAr) "اتصال بالكابتن" else "Call the captain",
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }
