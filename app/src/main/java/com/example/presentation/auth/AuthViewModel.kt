@@ -54,6 +54,7 @@ class AuthViewModel(
             when (val result = authRepository.signInWithGoogle(activity)) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -65,6 +66,7 @@ class AuthViewModel(
             when (val result = authRepository.completePhoneSignIn(firebaseUser)) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -93,6 +95,7 @@ class AuthViewModel(
             when (val result = authRepository.registerWithEmail(email, password, fullName, phone)) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -104,6 +107,7 @@ class AuthViewModel(
             when (val result = authRepository.registerCustomer(fullName, phone, city, district)) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -121,6 +125,7 @@ class AuthViewModel(
             when (val result = authRepository.registerRestaurant(businessName, managerName, phone, commercialRegister, address)) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
@@ -138,6 +143,7 @@ class AuthViewModel(
             when (val result = authRepository.registerCaptain(fullName, phone, nationalId, vehicleType, captainMode)) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }
