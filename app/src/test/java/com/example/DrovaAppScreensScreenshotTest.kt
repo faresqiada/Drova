@@ -246,7 +246,7 @@ class DrovaAppScreensScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h1230dp-420dpi")
+    @Config(qualifiers = "w411dp-h1110dp-420dpi")
     fun restaurantDashboard() {
         val viewModel = RestaurantViewModel(
             authRepository = ScreenshotAuthRepository(),
