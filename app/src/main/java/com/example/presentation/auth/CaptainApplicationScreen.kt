@@ -17,6 +17,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,6 +49,8 @@ fun CaptainApplicationScreen(
     val uiState by authViewModel.uiState.collectAsState()
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -84,29 +91,39 @@ fun CaptainApplicationScreen(
         val license = driverLicensePhoto
         val vehicle = vehicleLicensePhoto
         if (error == null && card != null && license != null && vehicle != null) {
-            if (alreadySignedIn) {
-                authViewModel.submitCaptainDocuments(
-                    fullName = fullName,
-                    phone = phone,
-                    nationalId = nationalId,
-                    vehicleType = vehicleType,
-                    cardPhoto = card,
-                    driverLicensePhoto = license,
-                    vehicleLicensePhoto = vehicle
-                )
-                return
+            val signedIn = alreadySignedIn
+            scope.launch {
+                val cardData = withContext(Dispatchers.IO) { ImageCompressor.compressToBase64(context, card) }
+                val licenseData = withContext(Dispatchers.IO) { ImageCompressor.compressToBase64(context, license) }
+                val vehicleData = withContext(Dispatchers.IO) { ImageCompressor.compressToBase64(context, vehicle) }
+                if (cardData == null || licenseData == null || vehicleData == null) {
+                    error = if (isAr) "تعذر قراءة الصور. جرّب صور تانية." else "Could not read the photos. Please pick them again."
+                    return@launch
+                }
+                if (signedIn) {
+                    authViewModel.submitCaptainDocuments(
+                        fullName = fullName,
+                        phone = phone,
+                        nationalId = nationalId,
+                        vehicleType = vehicleType,
+                        cardPhotoBase64 = cardData,
+                        driverLicensePhotoBase64 = licenseData,
+                        vehicleLicensePhotoBase64 = vehicleData
+                    )
+                } else {
+                    authViewModel.registerCaptainWithDocuments(
+                        email = email,
+                        password = password,
+                        fullName = fullName,
+                        phone = phone,
+                        nationalId = nationalId,
+                        vehicleType = vehicleType,
+                        cardPhotoBase64 = cardData,
+                        driverLicensePhotoBase64 = licenseData,
+                        vehicleLicensePhotoBase64 = vehicleData
+                    )
+                }
             }
-            authViewModel.registerCaptainWithDocuments(
-                email = email,
-                password = password,
-                fullName = fullName,
-                phone = phone,
-                nationalId = nationalId,
-                vehicleType = vehicleType,
-                cardPhoto = card,
-                driverLicensePhoto = license,
-                vehicleLicensePhoto = vehicle
-            )
         }
     }
 

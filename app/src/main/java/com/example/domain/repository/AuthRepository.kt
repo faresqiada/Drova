@@ -1,7 +1,6 @@
 package com.example.domain.repository
 
 import android.app.Activity
-import android.net.Uri
 
 import com.example.domain.model.CaptainMode
 import com.example.domain.model.User
@@ -86,9 +85,9 @@ interface AuthRepository {
         phone: String,
         nationalId: String,
         vehicleType: String,
-        cardPhoto: Uri,
-        driverLicensePhoto: Uri,
-        vehicleLicensePhoto: Uri
+        cardPhotoBase64: String,
+        driverLicensePhotoBase64: String,
+        vehicleLicensePhotoBase64: String
     ): AuthResult = AuthResult.Error(
         messageAr = "تسجيل الكابتن غير متاح.",
         messageEn = "Captain registration is unavailable."
@@ -100,9 +99,9 @@ interface AuthRepository {
         phone: String,
         nationalId: String,
         vehicleType: String,
-        cardPhoto: Uri,
-        driverLicensePhoto: Uri,
-        vehicleLicensePhoto: Uri
+        cardPhotoBase64: String,
+        driverLicensePhotoBase64: String,
+        vehicleLicensePhotoBase64: String
     ): AuthResult = AuthResult.Error(
         messageAr = "إرسال المستندات غير متاح.",
         messageEn = "Sending the documents is unavailable."

@@ -1,7 +1,6 @@
 package com.example.presentation.auth
 
 import android.app.Activity
-import android.net.Uri
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -207,15 +206,15 @@ class AuthViewModel(
         phone: String,
         nationalId: String,
         vehicleType: String,
-        cardPhoto: Uri,
-        driverLicensePhoto: Uri,
-        vehicleLicensePhoto: Uri
+        cardPhotoBase64: String,
+        driverLicensePhotoBase64: String,
+        vehicleLicensePhotoBase64: String
     ) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
             val result = authRepository.registerCaptainWithDocuments(
                 email, password, fullName, phone, nationalId, vehicleType,
-                cardPhoto, driverLicensePhoto, vehicleLicensePhoto
+                cardPhotoBase64, driverLicensePhotoBase64, vehicleLicensePhotoBase64
             )
             when (result) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
@@ -232,15 +231,15 @@ class AuthViewModel(
         phone: String,
         nationalId: String,
         vehicleType: String,
-        cardPhoto: Uri,
-        driverLicensePhoto: Uri,
-        vehicleLicensePhoto: Uri
+        cardPhotoBase64: String,
+        driverLicensePhotoBase64: String,
+        vehicleLicensePhotoBase64: String
     ) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
             val result = authRepository.submitCaptainDocuments(
                 fullName, phone, nationalId, vehicleType,
-                cardPhoto, driverLicensePhoto, vehicleLicensePhoto
+                cardPhotoBase64, driverLicensePhotoBase64, vehicleLicensePhotoBase64
             )
             when (result) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)

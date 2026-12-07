@@ -1,7 +1,6 @@
 package com.example.data.repository
 
 import android.app.Activity
-import android.net.Uri
 import com.example.core.result.DrovaResult
 import com.example.data.auth.FirebaseGoogleSignInManager
 import com.example.data.seed.CnmnFactorySeed
@@ -10,7 +9,6 @@ import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.storage.FirebaseStorage
 import com.example.data.auth.GoogleSignInException
 import com.example.data.local.source.SessionManager
 import com.example.data.remote.dto.*
@@ -737,9 +735,9 @@ class AuthRepositoryImpl(
         phone: String,
         nationalId: String,
         vehicleType: String,
-        cardPhoto: Uri,
-        driverLicensePhoto: Uri,
-        vehicleLicensePhoto: Uri
+        cardPhotoBase64: String,
+        driverLicensePhotoBase64: String,
+        vehicleLicensePhotoBase64: String
     ): AuthResult {
         val firebaseUser = FirebaseAuth.getInstance().currentUser
             ?: return AuthResult.Error(
@@ -752,9 +750,9 @@ class AuthRepositoryImpl(
             phone = phone,
             nationalId = nationalId,
             vehicleType = vehicleType,
-            cardPhoto = cardPhoto,
-            driverLicensePhoto = driverLicensePhoto,
-            vehicleLicensePhoto = vehicleLicensePhoto
+            cardPhotoBase64 = cardPhotoBase64,
+            driverLicensePhotoBase64 = driverLicensePhotoBase64,
+            vehicleLicensePhotoBase64 = vehicleLicensePhotoBase64
         )
     }
 
@@ -765,9 +763,9 @@ class AuthRepositoryImpl(
         phone: String,
         nationalId: String,
         vehicleType: String,
-        cardPhoto: Uri,
-        driverLicensePhoto: Uri,
-        vehicleLicensePhoto: Uri
+        cardPhotoBase64: String,
+        driverLicensePhotoBase64: String,
+        vehicleLicensePhotoBase64: String
     ): AuthResult {
         return try {
             val created = FirebaseAuth.getInstance()
@@ -784,9 +782,9 @@ class AuthRepositoryImpl(
                 phone = phone,
                 nationalId = nationalId,
                 vehicleType = vehicleType,
-                cardPhoto = cardPhoto,
-                driverLicensePhoto = driverLicensePhoto,
-                vehicleLicensePhoto = vehicleLicensePhoto
+                cardPhotoBase64 = cardPhotoBase64,
+                driverLicensePhotoBase64 = driverLicensePhotoBase64,
+                vehicleLicensePhotoBase64 = vehicleLicensePhotoBase64
             )
         } catch (error: Exception) {
             firebaseEmailLoginError(error)
@@ -803,25 +801,23 @@ class AuthRepositoryImpl(
         phone: String,
         nationalId: String,
         vehicleType: String,
-        cardPhoto: Uri,
-        driverLicensePhoto: Uri,
-        vehicleLicensePhoto: Uri
+        cardPhotoBase64: String,
+        driverLicensePhotoBase64: String,
+        vehicleLicensePhotoBase64: String
     ): AuthResult {
         return try {
-            val storage = FirebaseStorage.getInstance().reference
-            suspend fun upload(uri: Uri, name: String): String {
-                val reference = storage.child("captain-documents/${firebaseUser.uid}/$name.jpg")
-                reference.putFile(uri).await()
-                return reference.downloadUrl.await().toString()
+            if (cardPhotoBase64.isBlank() || driverLicensePhotoBase64.isBlank() || vehicleLicensePhotoBase64.isBlank()) {
+                return AuthResult.Error(
+                    messageAr = "صور المستندات ناقصة. جرّب تختارهم تاني.",
+                    messageEn = "The document photos are missing. Please pick them again."
+                )
             }
-
-            val cardUrl = upload(cardPhoto, "card")
-            val licenseUrl = upload(driverLicensePhoto, "driver-license")
-            val vehicleUrl = upload(vehicleLicensePhoto, "vehicle-license")
+            // The documents live inside the applicant's own profile, which only they and an admin
+            // can read. No storage bucket is involved.
             val documents = mapOf(
-                "card" to cardUrl,
-                "driver_license" to licenseUrl,
-                "vehicle_license" to vehicleUrl
+                "card" to cardPhotoBase64,
+                "driver_license" to driverLicensePhotoBase64,
+                "vehicle_license" to vehicleLicensePhotoBase64
             )
 
             FirebaseFirestore.getInstance()
