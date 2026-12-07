@@ -229,17 +229,20 @@ service cloud.firestore {
         || (signedIn()
         && request.auth.uid == userId
         && request.auth.token.firebase.sign_in_provider in ['google.com', 'phone', 'password']
-        && request.resource.data.keys().hasOnly(['role', 'email', 'full_name'])
+        && request.resource.data.keys().hasOnly([
+          'role', 'email', 'full_name', 'phone', 'address', 'business_name',
+          'instagram', 'facebook', 'tiktok', 'national_id', 'vehicle_type', 'documents'
+        ])
         && (!request.resource.data.keys().hasAny(['email'])
           || request.resource.data.email == request.auth.token.email)
         && (!request.resource.data.keys().hasAny(['full_name'])
           || request.resource.data.full_name is string)
         && (
-          request.resource.data.role == 'CUSTOMER'
+          // A customer and a restaurant open their own profile. A captain profile is only ever
+          // created in the waiting state; the role that grants captain access is set on approval.
+          request.resource.data.role in ['CUSTOMER', 'RESTAURANT', 'CAPTAIN_PENDING']
           || (request.resource.data.role == 'CAPTAIN'
             && request.auth.token.email == 'qiada2022+drova.captain@gmail.com')
-          || (request.resource.data.role == 'RESTAURANT'
-            && request.auth.token.role == 'RESTAURANT')
         ));
       allow update: if isAdmin() || (signedIn() && request.auth.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([

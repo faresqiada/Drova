@@ -33,6 +33,7 @@ import com.example.ui.theme.*
 fun RegisterScreen(
     authViewModel: AuthViewModel,
     onRegisterSuccess: (UserRole) -> Unit,
+    onCaptainApplication: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onChangeRoleClick: () -> Unit,
     onBackClick: () -> Unit,
@@ -76,6 +77,11 @@ fun RegisterScreen(
 
     fun submitRegistration() {
         focusManager.clearFocus()
+        // A captain signs up with the documents the review needs, on its own screen.
+        if (selectedRole == UserRole.CAPTAIN) {
+            onCaptainApplication()
+            return
+        }
         if (!email.contains("@")) {
             formError = if (isAr) "يرجى إدخال بريد إلكتروني صحيح" else "Please enter a valid email address"
             return

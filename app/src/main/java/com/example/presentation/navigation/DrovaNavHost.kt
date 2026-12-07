@@ -26,6 +26,10 @@ import com.example.presentation.customer.feedback.CustomerFeedbackScreen
 import com.example.presentation.restaurant.RestaurantDashboardScreen
 import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.presentation.support.ContactUsScreen
+import com.example.presentation.auth.CaptainApplicationScreen
+import com.example.presentation.auth.CaptainPendingScreen
+import com.example.presentation.auth.CustomerProfileScreen
+import com.example.presentation.auth.RestaurantOnboardingScreen
 import com.example.presentation.roleselection.RoleSelectionScreen
 import com.example.presentation.splash.SplashScreen
 import com.example.presentation.welcome.WelcomeScreen
@@ -91,6 +95,18 @@ fun DrovaNavHost(
                         popUpTo(Screen.Welcome.route) { inclusive = true }
                     }
                 },
+                onNeedsProfile = { role ->
+                    val destination = when (role) {
+                        UserRole.CUSTOMER -> Screen.CustomerProfile.route
+                        UserRole.RESTAURANT -> Screen.RestaurantOnboarding.route
+                        UserRole.CAPTAIN -> Screen.CaptainApplication.route
+                        UserRole.ADMIN -> Screen.Login.route
+                    }
+                    if (destination != Screen.Login.route) navController.navigate(destination)
+                },
+                onPendingApproval = {
+                    navController.navigate(Screen.CaptainPending.route)
+                },
                 onNavigateToRegister = {
                     navController.navigate(Screen.Register.route)
                 },
@@ -130,6 +146,9 @@ fun DrovaNavHost(
         composable(Screen.Register.route) {
             RegisterScreen(
                 authViewModel = authViewModel,
+                onCaptainApplication = {
+                    navController.navigate(Screen.CaptainApplication.route)
+                },
                 onRegisterSuccess = { role ->
                     val destination = RoleDestination.routeFor(role)
                     navController.navigate(destination) {
@@ -144,6 +163,52 @@ fun DrovaNavHost(
                 },
                 onBackClick = {
                     navController.popBackStack()
+                }
+            )
+        }
+
+        composable(Screen.CustomerProfile.route) {
+            CustomerProfileScreen(
+                authViewModel = authViewModel,
+                onProfileSaved = { role ->
+                    navController.navigate(RoleDestination.routeFor(role)) {
+                        popUpTo(Screen.Welcome.route) { inclusive = true }
+                    }
+                },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.RestaurantOnboarding.route) {
+            RestaurantOnboardingScreen(
+                authViewModel = authViewModel,
+                onProfileSaved = { role ->
+                    navController.navigate(RoleDestination.routeFor(role)) {
+                        popUpTo(Screen.Welcome.route) { inclusive = true }
+                    }
+                },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.CaptainApplication.route) {
+            CaptainApplicationScreen(
+                authViewModel = authViewModel,
+                onSubmitted = {
+                    authViewModel.resetState()
+                    navController.navigate(Screen.CaptainPending.route)
+                },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.CaptainPending.route) {
+            CaptainPendingScreen(
+                onBackToLogin = {
+                    authViewModel.logout()
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
                 }
             )
         }

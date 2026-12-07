@@ -65,6 +65,21 @@ service firebase.storage {
       allow delete: if isAdmin();
     }
 
+    // The documents a captain sends with the application: only the applicant uploads them, and
+    // only an admin (or the applicant) reads them back.
+    match /captain-documents/{uid}/{file} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource != null
+        && request.resource.contentType.matches('image/.*')
+        && request.resource.size > 8192
+        && request.resource.size <= 10 * 1024 * 1024;
+
+      allow update, delete: if isAdmin();
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

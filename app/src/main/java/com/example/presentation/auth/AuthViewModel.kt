@@ -1,6 +1,7 @@
 package com.example.presentation.auth
 
 import android.app.Activity
+import android.net.Uri
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,6 +22,9 @@ sealed interface AuthUiState {
     object Loading : AuthUiState
     data class Success(val user: User) : AuthUiState
     data class PendingApproval(val messageAr: String, val messageEn: String) : AuthUiState
+
+    /** Signed in but no profile yet: the app has to collect it before entry. */
+    data class NeedsProfile(val role: UserRole) : AuthUiState
     data class Error(val messageAr: String, val messageEn: String) : AuthUiState
 }
 
@@ -134,6 +138,67 @@ class AuthViewModel(
             when (val result = authRepository.registerCaptain(fullName, phone, nationalId, vehicleType, captainMode)) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
                 is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
+            }
+        }
+    }
+
+    fun saveCustomerProfile(fullName: String, phone: String, address: String) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+            when (val result = authRepository.saveCustomerProfile(fullName, phone, address)) {
+                is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
+                is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
+            }
+        }
+    }
+
+    fun saveRestaurantProfile(
+        businessName: String,
+        phone: String,
+        address: String,
+        instagram: String,
+        facebook: String,
+        tiktok: String
+    ) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+            when (
+                val result = authRepository.saveRestaurantProfile(
+                    businessName, phone, address, instagram, facebook, tiktok
+                )
+            ) {
+                is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
+                is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
+                is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
+            }
+        }
+    }
+
+    fun registerCaptainWithDocuments(
+        email: String,
+        password: String,
+        fullName: String,
+        phone: String,
+        nationalId: String,
+        vehicleType: String,
+        cardPhoto: Uri,
+        driverLicensePhoto: Uri,
+        vehicleLicensePhoto: Uri
+    ) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+            val result = authRepository.registerCaptainWithDocuments(
+                email, password, fullName, phone, nationalId, vehicleType,
+                cardPhoto, driverLicensePhoto, vehicleLicensePhoto
+            )
+            when (result) {
+                is AuthResult.Success -> _uiState.value = AuthUiState.Success(result.user)
+                is AuthResult.PendingApproval -> _uiState.value = AuthUiState.PendingApproval(result.messageAr, result.messageEn)
+                is AuthResult.NeedsProfile -> _uiState.value = AuthUiState.NeedsProfile(result.role)
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.messageAr, result.messageEn)
             }
         }

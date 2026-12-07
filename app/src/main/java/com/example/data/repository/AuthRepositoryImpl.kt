@@ -1,12 +1,16 @@
 package com.example.data.repository
 
 import android.app.Activity
+import android.net.Uri
 import com.example.core.result.DrovaResult
 import com.example.data.auth.FirebaseGoogleSignInManager
+import com.example.data.seed.CnmnFactorySeed
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
 import com.example.data.auth.GoogleSignInException
 import com.example.data.local.source.SessionManager
 import com.example.data.remote.dto.*
@@ -103,6 +107,10 @@ class AuthRepositoryImpl(
                 "CAPTAIN" -> UserRole.CAPTAIN
                 "RESTAURANT" -> UserRole.RESTAURANT
                 "ADMIN" -> UserRole.ADMIN
+                "CAPTAIN_PENDING", "RESTAURANT_PENDING" -> return AuthResult.PendingApproval(
+                    messageAr = "طلبك تحت المراجعة. هيتفعّل حسابك بعد الموافقة، وهيوصلك إيميل بالتفعيل.",
+                    messageEn = "Your application is under review. Your account is activated after approval and you will get an activation email."
+                )
                 else -> return AuthResult.Error(
                     messageAr = "دور الحساب غير معروف أو غير موثق في Firestore.",
                     messageEn = "The account role is missing or not recognized in Firestore."
@@ -161,8 +169,22 @@ class AuthRepositoryImpl(
             )
         }
 
+        // A signed-in account with no profile is sent to the screen that collects it.
+        val existingProfile = FirebaseFirestore.getInstance()
+            .collection("users")
+            .document(firebaseUser.uid)
+            .get()
+            .await()
+        if (!existingProfile.exists()) {
+            return if (selectedRole.value == UserRole.ADMIN) {
+                completeVerifiedFirebaseUser(firebaseUser)
+            } else {
+                AuthResult.NeedsProfile(selectedRole.value)
+            }
+        }
+
         return when (selectedRole.value) {
-            UserRole.CUSTOMER -> completeVerifiedFirebaseUser(firebaseUser, autoProvisionCustomer = true)
+            UserRole.CUSTOMER -> completeVerifiedFirebaseUser(firebaseUser)
             UserRole.ADMIN -> completeVerifiedFirebaseUser(firebaseUser)
             UserRole.CAPTAIN, UserRole.RESTAURANT -> {
                 val existing = FirebaseFirestore.getInstance()
@@ -572,6 +594,223 @@ class AuthRepositoryImpl(
         }
         delay(150)
         sessionManager.clearSession()
+    }
+    override suspend fun saveCustomerProfile(
+        fullName: String,
+        phone: String,
+        address: String
+    ): AuthResult {
+        val firebaseUser = FirebaseAuth.getInstance().currentUser
+            ?: return AuthResult.Error(
+                messageAr = "انتهت الجلسة. سجّل الدخول من جديد.",
+                messageEn = "The session ended. Please sign in again."
+            )
+        return try {
+            val profile = mutableMapOf<String, Any>(
+                "role" to "CUSTOMER",
+                "full_name" to fullName.trim(),
+                "phone" to phone.trim(),
+                "address" to address.trim()
+            )
+            firebaseUser.email?.takeIf { it.isNotBlank() }?.let { profile["email"] = it }
+            FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(firebaseUser.uid)
+                .set(profile)
+                .await()
+            completeVerifiedFirebaseUser(firebaseUser)
+        } catch (_: Exception) {
+            AuthResult.Error(
+                messageAr = "تعذر حفظ البيانات. حاول مرة أخرى.",
+                messageEn = "Could not save the profile. Please try again."
+            )
+        }
+    }
+
+    override suspend fun saveRestaurantProfile(
+        businessName: String,
+        phone: String,
+        address: String,
+        instagram: String,
+        facebook: String,
+        tiktok: String
+    ): AuthResult {
+        val firebaseUser = FirebaseAuth.getInstance().currentUser
+            ?: return AuthResult.Error(
+                messageAr = "انتهت الجلسة. سجّل الدخول من جديد.",
+                messageEn = "The session ended. Please sign in again."
+            )
+        return try {
+            val profile = mutableMapOf<String, Any>(
+                "role" to "RESTAURANT",
+                "business_name" to businessName.trim(),
+                "phone" to phone.trim(),
+                "address" to address.trim()
+            )
+            firebaseUser.email?.takeIf { it.isNotBlank() }?.let { profile["email"] = it }
+            if (instagram.isNotBlank()) profile["instagram"] = instagram.trim()
+            if (facebook.isNotBlank()) profile["facebook"] = facebook.trim()
+            if (tiktok.isNotBlank()) profile["tiktok"] = tiktok.trim()
+            FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(firebaseUser.uid)
+                .set(profile)
+                .await()
+
+            // The restaurant document opens at once: a restaurant does not wait for approval.
+            val restaurant = mutableMapOf<String, Any>(
+                "ownerUid" to firebaseUser.uid,
+                "nameAr" to businessName.trim(),
+                "nameEn" to businessName.trim(),
+                "categoryAr" to "",
+                "categoryEn" to "",
+                "phone" to phone.trim(),
+                "addressAr" to address.trim(),
+                "isOpen" to true,
+                "minOrderEgp" to 0.0,
+                "deliveryFeeEgp" to 0.0,
+                "deliveryTimeMin" to 30
+            )
+            // The one real menu we have is Cnmn factory's; any other restaurant starts empty.
+            if (businessName.contains("cnmn", ignoreCase = true)) {
+                restaurant["menu"] = CnmnFactorySeed.restaurant.menu.map { item ->
+                    mapOf(
+                        "id" to item.id,
+                        "nameAr" to item.nameAr,
+                        "nameEn" to item.nameEn,
+                        "descriptionAr" to item.descriptionAr,
+                        "price" to item.price,
+                        "category" to item.category,
+                        "isAvailable" to item.isAvailable,
+                        "preparationTimeMin" to item.preparationTimeMin
+                    )
+                }
+            }
+            FirebaseFirestore.getInstance()
+                .collection("restaurants")
+                .document(firebaseUser.uid)
+                .set(restaurant)
+                .await()
+
+            completeVerifiedFirebaseUser(firebaseUser)
+        } catch (_: Exception) {
+            AuthResult.Error(
+                messageAr = "تعذر حفظ بيانات المطعم. حاول مرة أخرى.",
+                messageEn = "Could not save the restaurant profile. Please try again."
+            )
+        }
+    }
+
+    override suspend fun registerCaptainWithDocuments(
+        email: String,
+        password: String,
+        fullName: String,
+        phone: String,
+        nationalId: String,
+        vehicleType: String,
+        cardPhoto: Uri,
+        driverLicensePhoto: Uri,
+        vehicleLicensePhoto: Uri
+    ): AuthResult {
+        return try {
+            val created = FirebaseAuth.getInstance()
+                .createUserWithEmailAndPassword(email.trim(), password)
+                .await()
+                .user
+                ?: return AuthResult.Error(
+                    messageAr = "تعذر إنشاء الحساب.",
+                    messageEn = "Could not create the account."
+                )
+            submitCaptainApplication(
+                firebaseUser = created,
+                fullName = fullName,
+                phone = phone,
+                nationalId = nationalId,
+                vehicleType = vehicleType,
+                cardPhoto = cardPhoto,
+                driverLicensePhoto = driverLicensePhoto,
+                vehicleLicensePhoto = vehicleLicensePhoto
+            )
+        } catch (error: Exception) {
+            firebaseEmailLoginError(error)
+        }
+    }
+
+    /**
+     * Uploads the three documents, writes a profile in the waiting state and opens a review
+     * request. Nothing here grants captain powers: that happens when the review approves it.
+     */
+    private suspend fun submitCaptainApplication(
+        firebaseUser: FirebaseUser,
+        fullName: String,
+        phone: String,
+        nationalId: String,
+        vehicleType: String,
+        cardPhoto: Uri,
+        driverLicensePhoto: Uri,
+        vehicleLicensePhoto: Uri
+    ): AuthResult {
+        return try {
+            val storage = FirebaseStorage.getInstance().reference
+            suspend fun upload(uri: Uri, name: String): String {
+                val reference = storage.child("captain-documents/${firebaseUser.uid}/$name.jpg")
+                reference.putFile(uri).await()
+                return reference.downloadUrl.await().toString()
+            }
+
+            val cardUrl = upload(cardPhoto, "card")
+            val licenseUrl = upload(driverLicensePhoto, "driver-license")
+            val vehicleUrl = upload(vehicleLicensePhoto, "vehicle-license")
+            val documents = mapOf(
+                "card" to cardUrl,
+                "driver_license" to licenseUrl,
+                "vehicle_license" to vehicleUrl
+            )
+
+            FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(firebaseUser.uid)
+                .set(
+                    mapOf(
+                        "role" to "CAPTAIN_PENDING",
+                        "full_name" to fullName.trim(),
+                        "phone" to phone.trim(),
+                        "national_id" to nationalId.trim(),
+                        "vehicle_type" to vehicleType,
+                        "email" to (firebaseUser.email ?: ""),
+                        "documents" to documents
+                    )
+                )
+                .await()
+
+            FirebaseFirestore.getInstance()
+                .collection("role_requests")
+                .document("${firebaseUser.uid}_CAPTAIN")
+                .set(
+                    mapOf(
+                        "requesterUid" to firebaseUser.uid,
+                        "requestedRole" to "CAPTAIN",
+                        "status" to "PENDING",
+                        "email" to (firebaseUser.email ?: ""),
+                        "fullName" to fullName.trim(),
+                        "phone" to phone.trim(),
+                        "documents" to documents,
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+                .await()
+
+            AuthResult.PendingApproval(
+                messageAr = "تم استلام طلبك وصور مستنداتك. طلبك تحت المراجعة، وهيوصلك إيميل بالتفعيل.",
+                messageEn = "Your application and documents were received. It is under review and you will get an activation email."
+            )
+        } catch (_: Exception) {
+            AuthResult.Error(
+                messageAr = "تعذر إرسال الطلب. تأكد من الصور والاتصال وحاول مرة أخرى.",
+                messageEn = "Could not submit the application. Check the photos and your connection, then try again."
+            )
+        }
     }
 }
 

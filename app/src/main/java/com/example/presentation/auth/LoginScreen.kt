@@ -38,6 +38,8 @@ import com.example.ui.theme.*
 fun LoginScreen(
     authViewModel: AuthViewModel,
     onLoginSuccess: (UserRole) -> Unit,
+    onNeedsProfile: (UserRole) -> Unit,
+    onPendingApproval: () -> Unit,
     onNavigateToRegister: () -> Unit,
     onChangeRoleClick: () -> Unit,
     onBackClick: () -> Unit,
@@ -56,8 +58,11 @@ fun LoginScreen(
     var passwordError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(uiState) {
-        if (uiState is AuthUiState.Success) {
-            onLoginSuccess((uiState as AuthUiState.Success).user.role)
+        when (val state = uiState) {
+            is AuthUiState.Success -> onLoginSuccess(state.user.role)
+            is AuthUiState.NeedsProfile -> onNeedsProfile(state.role)
+            is AuthUiState.PendingApproval -> onPendingApproval()
+            else -> Unit
         }
     }
 

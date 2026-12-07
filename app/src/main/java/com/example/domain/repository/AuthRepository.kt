@@ -1,6 +1,7 @@
 package com.example.domain.repository
 
 import android.app.Activity
+import android.net.Uri
 
 import com.example.domain.model.CaptainMode
 import com.example.domain.model.User
@@ -11,6 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 sealed class AuthResult {
     data class Success(val user: User) : AuthResult()
     data class PendingApproval(val messageAr: String, val messageEn: String) : AuthResult()
+
+    /** Signed in, but this account has no profile yet: the app has to collect it before entry. */
+    data class NeedsProfile(val role: UserRole) : AuthResult()
     data class Error(val messageAr: String, val messageEn: String) : AuthResult()
 }
 
@@ -45,6 +49,48 @@ interface AuthRepository {
     suspend fun registerCustomer(fullName: String, phone: String, city: String, district: String): AuthResult
     suspend fun registerRestaurant(businessName: String, managerName: String, phone: String, commercialRegister: String, address: String): AuthResult
     suspend fun registerCaptain(fullName: String, phone: String, nationalId: String, vehicleType: String, captainMode: CaptainMode): AuthResult
+    /** Writes the customer's profile (name, phone, full address) for the signed-in account. */
+    suspend fun saveCustomerProfile(fullName: String, phone: String, address: String): AuthResult =
+        AuthResult.Error(
+            messageAr = "حفظ بيانات العميل غير متاح.",
+            messageEn = "Saving the customer profile is unavailable."
+        )
+
+    /**
+     * Writes the restaurant profile and opens the dashboard straight away: a restaurant does not
+     * wait for approval.
+     */
+    suspend fun saveRestaurantProfile(
+        businessName: String,
+        phone: String,
+        address: String,
+        instagram: String,
+        facebook: String,
+        tiktok: String
+    ): AuthResult = AuthResult.Error(
+        messageAr = "حفظ بيانات المطعم غير متاح.",
+        messageEn = "Saving the restaurant profile is unavailable."
+    )
+
+    /**
+     * Creates a captain account with its documents (ID card, driver licence, vehicle licence) and
+     * submits it for review. The account cannot use captain screens until it is approved.
+     */
+    suspend fun registerCaptainWithDocuments(
+        email: String,
+        password: String,
+        fullName: String,
+        phone: String,
+        nationalId: String,
+        vehicleType: String,
+        cardPhoto: Uri,
+        driverLicensePhoto: Uri,
+        vehicleLicensePhoto: Uri
+    ): AuthResult = AuthResult.Error(
+        messageAr = "تسجيل الكابتن غير متاح.",
+        messageEn = "Captain registration is unavailable."
+    )
+
     suspend fun logout()
     fun quickSwitchRole(role: UserRole)
 }
