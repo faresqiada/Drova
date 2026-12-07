@@ -241,19 +241,33 @@ private fun RestaurantMenuItemCard(
         border = BorderStroke(1.dp, if (item.isAvailable) DrovaBorder else DrovaError.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
-            AsyncImage(
-                model = item.imageUri?.takeIf { it.isNotBlank() } ?: drovaDishPhoto(item.id),
-                contentDescription = if (isAr) "صورة ${item.nameAr}" else item.nameEn,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .testTag("menu_item_image_${item.id}"),
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                placeholder = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.id)),
-                error = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.id)),
-                fallback = androidx.compose.ui.res.painterResource(drovaDishPhoto(item.id))
-            )
+            val photoRes = drovaDishPhoto(item.id)
+            if (!item.imageUri.isNullOrBlank()) {
+                AsyncImage(
+                    model = item.imageUri,
+                    contentDescription = if (isAr) "صورة ${item.nameAr}" else item.nameEn,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .testTag("menu_item_image_${item.id}"),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    placeholder = androidx.compose.ui.res.painterResource(photoRes),
+                    error = androidx.compose.ui.res.painterResource(photoRes),
+                    fallback = androidx.compose.ui.res.painterResource(photoRes)
+                )
+            } else {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(photoRes),
+                    contentDescription = if (isAr) "صورة ${item.nameAr}" else item.nameEn,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .testTag("menu_item_image_${item.id}")
+                )
+            }
             Spacer(modifier = Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
