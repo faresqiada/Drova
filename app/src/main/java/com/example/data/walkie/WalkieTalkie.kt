@@ -336,16 +336,14 @@ class WalkieTalkie(private val context: Context) {
         const val FAILED_MESSAGE = "تعذر الاتصال المباشر. جرّب تاني أو ابعت رسالة صوتية."
 
         /**
-         * Public Open Relay TURN: no account, no card. UDP 80/443, TCP 443 and TLS 443 are all
-         * listed so a blocked UDP path still has a relay to fall back on.
+         * No TURN relay is configured: the public Open Relay host now resolves to 192.0.2.1
+         * (a documentation address) and answers no Allocate request on UDP 80, UDP 443,
+         * TCP 443 or TLS 443, so listing it only delays ICE gathering.
+         * STUN alone reaches the relay-free paths; behind carrier NAT the button reports
+         * the failure instead of going silent. Fill these three when a real relay exists.
          */
-        var TURN_URLS: List<String> = listOf(
-            "turn:openrelay.metered.ca:80",
-            "turn:openrelay.metered.ca:443",
-            "turn:openrelay.metered.ca:443?transport=tcp",
-            "turns:openrelay.metered.ca:443"
-        )
-        var TURN_USER: String = "openrelayproject"
-        var TURN_CREDENTIAL: String = "openrelayproject"
+        var TURN_URLS: List<String> = emptyList()
+        var TURN_USER: String = ""
+        var TURN_CREDENTIAL: String = ""
     }
 }
