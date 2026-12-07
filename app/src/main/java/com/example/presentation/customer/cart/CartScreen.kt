@@ -1,31 +1,38 @@
 package com.example.presentation.customer.cart
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.example.R
 import com.example.core.designsystem.*
 import com.example.domain.model.CartItem
 import com.example.presentation.customer.CustomerViewModel
 import com.example.ui.theme.*
 
+/**
+ * The basket on the approved Flow design: circle-back header, one white card of
+ * item rows with the pill stepper, the note row, the totals card and the white
+ * bottom sheet that carries the total and the checkout pill.
+ */
 @Composable
 fun CartScreen(
     viewModel: CustomerViewModel,
@@ -38,20 +45,28 @@ fun CartScreen(
     val deliveryFee by viewModel.cartDeliveryFeeEgp.collectAsState()
     val total by viewModel.cartTotalEgp.collectAsState()
     val platformFee = viewModel.platformFeeEgp
+    val specialInstructions by viewModel.specialInstructions.collectAsState()
 
     val minOrder = cartRestaurant?.minOrderEgp ?: 0.0
     val isBelowMinOrder = subtotal < minOrder && cartItems.isNotEmpty()
+    var showNoteDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .drovaPageGradient()
             .testTag("cart_screen"),
+        containerColor = Color.Transparent,
         topBar = {
-            DrovaTopBar(
-                title = if (isAr) "سلة المشتريات" else "Shopping Basket",
-                onBackClick = { viewModel.navigateBack() },
-                trailingContent = {
+            DrovaFlowHeader(
+                title = if (isAr) "السلة" else "Basket",
+                subtitle = if (cartItems.isEmpty()) {
+                    null
+                } else {
+                    "${drovaCount(cartItems.sumOf { it.quantity })} ${if (isAr) "أصناف" else "items"}"
+                },
+                onBack = { viewModel.navigateBack() },
+                trailing = {
                     if (cartItems.isNotEmpty()) {
                         TextButton(
                             onClick = { viewModel.clearCart() },
@@ -59,9 +74,10 @@ fun CartScreen(
                         ) {
                             Text(
                                 text = if (isAr) "إفراغ" else "Clear",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    color = DrovaError,
-                                    fontWeight = FontWeight.Bold
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = DrovaTextSecondary,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 12.sp
                                 )
                             )
                         }
@@ -71,85 +87,25 @@ fun CartScreen(
         },
         bottomBar = {
             if (cartItems.isNotEmpty()) {
-                Surface(
-                    color = DrovaSurface,
-                    border = BorderStroke(1.dp, DrovaBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
-                    ) {
-                        if (isBelowMinOrder) {
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = DrovaWarningContainer,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 8.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Warning,
-                                        contentDescription = null,
-                                        tint = DrovaWarningText,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = if (isAr)
-                                            "الحد الأدنى للطلب هو ${minOrder.toInt()} ج.م (أضف ${(minOrder - subtotal).toInt()} ج.م)"
-                                        else
-                                            "Min order is ${minOrder.toInt()} EGP (Add ${(minOrder - subtotal).toInt()} EGP)",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            color = DrovaWarningText,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 11.sp
-                                        )
-                                    )
-                                }
-                            }
+                DrovaFlowBottomBar(
+                    totalLabel = if (isAr) "الإجمالي" else "Total",
+                    totalValue = drovaPrice(total, if (isAr) "ج.م" else "EGP"),
+                    actionLabel = if (isAr) "إتمام الطلب" else "Checkout",
+                    onAction = { viewModel.navigateToCheckout() },
+                    enabled = !isBelowMinOrder,
+                    note = if (isBelowMinOrder) {
+                        if (isAr) {
+                            "الحد الأدنى للطلب ${drovaPrice(minOrder)} — ناقص ${drovaPrice(minOrder - subtotal)}"
+                        } else {
+                            "Minimum order is ${drovaPrice(minOrder, "EGP")}"
                         }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.padding(end = 12.dp)) {
-                                Text(
-                                    text = if (isAr) "الإجمالي" else "Total",
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        color = DrovaTextSecondary,
-                                        fontSize = 11.sp
-                                    )
-                                )
-                                Text(
-                                    text = "$total ${if (isAr) "ج.م" else "EGP"}",
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = FontWeight.Black,
-                                        color = DrovaTextPrimary,
-                                        fontSize = 17.sp
-                                    )
-                                )
-                            }
-                            DrovaPrimaryButton(
-                                text = if (isAr) "إتمام الطلب" else "Checkout",
-                                onClick = { viewModel.navigateToCheckout() },
-                                enabled = !isBelowMinOrder,
-                                modifier = Modifier.weight(1f),
-                                testTag = "cart_proceed_to_checkout_btn"
-                            )
-                        }
-                    }
-                }
+                    } else {
+                        null
+                    },
+                    actionTestTag = "cart_proceed_to_checkout_btn"
+                )
             }
-        },
-        containerColor = Color.Transparent
+        }
     ) { innerPadding ->
         if (cartItems.isEmpty()) {
             EmptyCartView(
@@ -163,64 +119,50 @@ fun CartScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .padding(horizontal = 14.dp),
+                contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Restaurant Info Banner
                 if (cartRestaurant != null) {
                     item {
-                        DrovaSurface(
-                            modifier = Modifier.fillMaxWidth(),
-                            style = DrovaSurfaceStyle.TONAL,
-                            shape = RoundedCornerShape(20.dp),
-                            contentPadding = PaddingValues(12.dp)
-                        ) {
+                        DrovaFlowCard(padding = 12) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .background(DrovaFlowColor.Track, RoundedCornerShape(12.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     Icon(
-                                        imageVector = Icons.Default.Storefront,
+                                        imageVector = Icons.Default.ShoppingBag,
                                         contentDescription = null,
-                                        tint = DrovaPrimary,
+                                        tint = DrovaFlowColor.Primary,
                                         modifier = Modifier.size(18.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Column {
-                                        Text(
-                                            text = cartRestaurant!!.nameAr,
-                                            style = MaterialTheme.typography.titleSmall.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                color = DrovaTextPrimary,
-                                                fontSize = 13.sp
-                                            )
-                                        )
-                                        Text(
-                                            text = "${cartRestaurant!!.deliveryTimeMin} ${if (isAr) "دقيقة توصيل تقريباً" else "mins delivery"}",
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                color = DrovaTextSecondary,
-                                                fontSize = 11.sp
-                                            )
-                                        )
-                                    }
                                 }
-
-                                Surface(
-                                    shape = RoundedCornerShape(100.dp),
-                                    color = DrovaSurface,
-                                    border = BorderStroke(1.dp, DrovaBorder)
-                                ) {
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
                                     Text(
-                                        text = "${cartItems.size} ${if (isAr) "وجبات" else "items"}",
-                                        style = MaterialTheme.typography.labelSmall.copy(
+                                        text = if (isAr) cartRestaurant!!.nameAr else cartRestaurant!!.nameEn,
+                                        style = MaterialTheme.typography.titleSmall.copy(
                                             fontWeight = FontWeight.Bold,
-                                            color = DrovaTextPrimary,
-                                            fontSize = 11.sp
-                                        ),
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                            fontSize = 14.sp,
+                                            color = DrovaFlowColor.Ink
+                                        )
+                                    )
+                                    Text(
+                                        text = if (isAr) {
+                                            "${drovaCount(cartRestaurant!!.deliveryTimeMin)} دقيقة توصيل تقريباً"
+                                        } else {
+                                            "${cartRestaurant!!.deliveryTimeMin} mins delivery"
+                                        },
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            fontSize = 12.sp,
+                                            color = DrovaFlowColor.Muted
+                                        )
                                     )
                                 }
                             }
@@ -228,210 +170,233 @@ fun CartScreen(
                     }
                 }
 
-                // Cart Items List
-                items(cartItems, key = { it.menuItem.id }) { item ->
-                    CartItemRow(
-                        item = item,
-                        onIncrement = { viewModel.updateCartItemQuantity(item.menuItem.id, item.quantity + 1) },
-                        onDecrement = { viewModel.updateCartItemQuantity(item.menuItem.id, item.quantity - 1) },
-                        onRemove = { viewModel.removeCartItem(item.menuItem.id) }
-                    )
+                item {
+                    DrovaFlowCard {
+                        cartItems.forEachIndexed { index, item ->
+                            CartItemRow(
+                                item = item,
+                                isAr = isAr,
+                                onIncrement = { viewModel.updateCartItemQuantity(item.menuItem.id, item.quantity + 1) },
+                                onDecrement = { viewModel.updateCartItemQuantity(item.menuItem.id, item.quantity - 1) },
+                                onRemove = { viewModel.removeCartItem(item.menuItem.id) }
+                            )
+                            if (index != cartItems.lastIndex) {
+                                DrovaFlowDivider(Modifier.padding(horizontal = 14.dp))
+                            }
+                        }
+                    }
                 }
 
-                // Financial Breakdown Invoice Card
                 item {
-                    DrovaSectionContainer(
-                        title = if (isAr) "تفاصيل الفاتورة" else "Order Summary",
-                        style = DrovaSurfaceStyle.FLAT
-                    ) {
-                        InvoiceRow(
-                            label = if (isAr) "مجموع الأصناف" else "Items Subtotal",
-                            value = "${subtotal} ج.م"
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        InvoiceRow(
-                            label = if (isAr) "رسوم التوصيل" else "Delivery Fee",
-                            value = "${deliveryFee} ج.م"
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        InvoiceRow(
-                            label = if (isAr) "رسوم الخدمة والتشغيل" else "Service Fee",
-                            value = "${platformFee} ج.م"
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-                        HorizontalDivider(color = DrovaBorder, thickness = 0.5.dp)
-                        Spacer(modifier = Modifier.height(10.dp))
-
+                    DrovaFlowCard {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showNoteDialog = true }
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = if (isAr) "المبلغ الإجمالي" else "Total Amount",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Black,
-                                    color = DrovaDeep,
-                                    fontSize = 15.sp
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isAr) "ملاحظة على الطلب" else "Note for the order",
+                                    style = MaterialTheme.typography.titleSmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp,
+                                        color = DrovaFlowColor.Ink
+                                    )
                                 )
-                            )
-                            Text(
-                                text = "${total} ج.م",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Black,
-                                    color = DrovaPrimary,
-                                    fontSize = 16.sp
+                                Text(
+                                    text = specialInstructions.ifBlank {
+                                        if (isAr) "اكتب أي ملاحظة للمطعم أو للكابتن" else "Anything for the kitchen or the captain"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontSize = 12.sp,
+                                        color = DrovaFlowColor.Muted
+                                    ),
+                                    maxLines = 1
                                 )
-                            )
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .background(DrovaFlowColor.Track, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = null,
+                                    tint = DrovaFlowColor.Primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
+                    }
+                }
+
+                item {
+                    DrovaFlowCard(padding = 16) {
+                        DrovaFlowLabelValueRow(
+                            label = if (isAr) "المجموع الفرعي" else "Subtotal",
+                            value = drovaPrice(subtotal, if (isAr) "ج.م" else "EGP")
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        DrovaFlowLabelValueRow(
+                            label = if (isAr) "التوصيل" else "Delivery",
+                            value = drovaPrice(deliveryFee, if (isAr) "ج.م" else "EGP")
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        DrovaFlowLabelValueRow(
+                            label = if (isAr) "رسوم الخدمة" else "Service fee",
+                            value = drovaPrice(platformFee, if (isAr) "ج.م" else "EGP")
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        DrovaFlowDivider()
+                        Spacer(Modifier.height(12.dp))
+                        DrovaFlowLabelValueRow(
+                            label = if (isAr) "الإجمالي" else "Total",
+                            value = drovaPrice(total, if (isAr) "ج.م" else "EGP"),
+                            strong = true
+                        )
                     }
                 }
             }
         }
+    }
+
+    if (showNoteDialog) {
+        OrderNoteDialog(
+            initial = specialInstructions,
+            isAr = isAr,
+            onDismiss = { showNoteDialog = false },
+            onConfirm = {
+                viewModel.updateSpecialInstructions(it)
+                showNoteDialog = false
+            }
+        )
     }
 }
 
 @Composable
 private fun CartItemRow(
     item: CartItem,
+    isAr: Boolean,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
     onRemove: () -> Unit
 ) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-
-    DrovaSurface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("cart_item_${item.menuItem.id}"),
-        style = DrovaSurfaceStyle.FLAT,
-        shape = RoundedCornerShape(20.dp),
-        contentPadding = PaddingValues(12.dp)
+            .testTag("cart_item_${item.menuItem.id}")
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(DrovaFlowColor.Soft),
+            contentAlignment = Alignment.Center
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 8.dp)
-            ) {
-                Text(
-                    text = item.menuItem.nameAr,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = DrovaTextPrimary,
-                        fontSize = 13.sp
-                    )
-                )
-
-                if (item.specialNotes.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "ملاحظة: ${item.specialNotes}",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = DrovaTextSecondary,
-                            fontSize = 11.sp
-                        )
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "${item.totalEgp} ج.م (${item.menuItem.price} × ${item.quantity})",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = DrovaPrimary,
-                        fontSize = 12.sp
-                    )
-                )
-            }
-
-            // Stepper and delete
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = DrovaSurfaceVariant,
-                    border = BorderStroke(1.dp, DrovaBorder)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(2.dp)
-                    ) {
-                        IconButton(
-                            onClick = onDecrement,
-                            modifier = Modifier
-                                .size(28.dp)
-                                .testTag("cart_item_decrement_${item.menuItem.id}")
-                        ) {
-                            Icon(
-                                imageVector = if (item.quantity == 1) Icons.Default.DeleteOutline else Icons.Default.Remove,
-                                contentDescription = "تقليل",
-                                tint = if (item.quantity == 1) DrovaError else DrovaPrimary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-
-                        Text(
-                            text = "${item.quantity}",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = DrovaTextPrimary,
-                                fontSize = 12.sp
-                            ),
-                            modifier = Modifier.padding(horizontal = 6.dp)
-                        )
-
-                        IconButton(
-                            onClick = onIncrement,
-                            modifier = Modifier
-                                .size(28.dp)
-                                .testTag("cart_item_increment_${item.menuItem.id}")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "زيادة",
-                                tint = DrovaPrimary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                    }
-                }
-            }
+            AsyncImage(
+                model = item.menuItem.imageUri ?: R.drawable.photo_dish1,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                placeholder = androidx.compose.ui.res.painterResource(R.drawable.photo_dish1),
+                error = androidx.compose.ui.res.painterResource(R.drawable.photo_dish1),
+                fallback = androidx.compose.ui.res.painterResource(R.drawable.photo_dish1),
+                modifier = Modifier.fillMaxSize()
+            )
         }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = if (isAr) item.menuItem.nameAr else item.menuItem.nameEn,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = DrovaFlowColor.Ink
+                ),
+                maxLines = 1
+            )
+            Text(
+                text = item.specialNotes.ifBlank {
+                    if (isAr) "وجبة واحدة" else "1 meal"
+                },
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontSize = 12.sp,
+                    color = DrovaFlowColor.Muted
+                ),
+                maxLines = 1
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        DrovaFlowStepper(
+            quantity = item.quantity,
+            onDecrement = { if (item.quantity == 1) onRemove() else onDecrement() },
+            onIncrement = onIncrement,
+            decrementRemoves = item.quantity == 1,
+            testTagPrefix = "cart_item_${item.menuItem.id}"
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = drovaPrice(item.totalEgp, if (isAr) "ج.م" else "EGP"),
+            style = MaterialTheme.typography.titleSmall.copy(
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                color = DrovaFlowColor.Ink
+            )
+        )
     }
 }
 
 @Composable
-private fun InvoiceRow(
-    label: String,
-    value: String
+private fun OrderNoteDialog(
+    initial: String,
+    isAr: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall.copy(
-                color = DrovaTextSecondary,
-                fontSize = 12.sp
+    var text by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color.White,
+        shape = RoundedCornerShape(20.dp),
+        title = {
+            Text(
+                text = if (isAr) "ملاحظة على الطلب" else "Note for the order",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = DrovaFlowColor.Ink
+                )
             )
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodySmall.copy(
-                fontWeight = FontWeight.SemiBold,
-                color = DrovaTextPrimary,
-                fontSize = 12.sp
+        },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                placeholder = {
+                    Text(
+                        text = if (isAr) "مثال: من غير بصل" else "e.g. no onions",
+                        style = MaterialTheme.typography.bodySmall.copy(color = DrovaFlowColor.Muted)
+                    )
+                },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
             )
-        )
-    }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(text) }) {
+                Text(if (isAr) "حفظ" else "Save", color = DrovaFlowColor.Primary, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(if (isAr) "إلغاء" else "Cancel", color = DrovaFlowColor.Muted)
+            }
+        }
+    )
 }
 
 @Composable
@@ -448,53 +413,68 @@ private fun EmptyCartView(
     ) {
         Box(
             modifier = Modifier
-                .size(68.dp)
+                .size(72.dp)
                 .clip(CircleShape)
-                .background(DrovaSurfaceVariant),
+                .background(Color.White),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Default.ShoppingBag,
                 contentDescription = null,
-                tint = DrovaPrimary,
-                modifier = Modifier.size(32.dp)
+                tint = DrovaFlowColor.Primary,
+                modifier = Modifier.size(30.dp)
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
 
         Text(
-            text = if (isAr) "سلة المشتريات فارغة" else "Your Basket is Empty",
+            text = if (isAr) "السلة فاضية" else "Your basket is empty",
             style = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.Black,
-                color = DrovaDeep,
-                fontSize = 16.sp
+                color = DrovaFlowColor.Ink,
+                fontSize = 17.sp
             )
         )
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(Modifier.height(6.dp))
 
         Text(
-            text = if (isAr)
-                "تصفح أفضل المطاعم وأضف وجباتك المفضلة لبدء تجربة التوصيل السريع مع DROVA"
-            else
-                "Explore partner restaurants and add your favorite meals to start your order",
+            text = if (isAr) {
+                "اختار مطعم وأضف وجباتك، وإحنا نوصلها لباب البيت"
+            } else {
+                "Pick a restaurant, add your meals and we will bring them to your door"
+            },
             style = MaterialTheme.typography.bodyMedium.copy(
-                color = DrovaTextSecondary,
-                fontSize = 12.sp,
-                lineHeight = 18.sp
+                color = DrovaFlowColor.Muted,
+                fontSize = 13.sp,
+                lineHeight = 19.sp
             ),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(22.dp))
 
-        DrovaPrimaryButton(
-            text = if (isAr) "تصفح المطاعم الآن" else "Browse Restaurants",
-            onClick = onBrowseClick,
-            modifier = Modifier.width(220.dp),
-            testTag = "empty_cart_browse_btn"
-        )
+        Surface(
+            shape = RoundedCornerShape(100.dp),
+            color = DrovaFlowColor.Primary,
+            modifier = Modifier
+                .width(230.dp)
+                .height(54.dp)
+                .testTag("empty_cart_browse_btn")
+                .clickable(onClick = onBrowseClick)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = if (isAr) "تصفح المطاعم" else "Browse restaurants",
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = Color.White
+                    )
+                )
+            }
+        }
     }
 }
