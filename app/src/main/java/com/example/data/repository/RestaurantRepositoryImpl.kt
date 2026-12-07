@@ -35,9 +35,12 @@ class RestaurantRepositoryImpl(
     override fun getRestaurantById(id: String): Restaurant? =
         _restaurants.value.firstOrNull { it.id == id }
 
-    override fun getCategories(): List<String> = listOf(
-        "الكل", "شاورما ومشويات", "برجر وسريع", "مأكولات شعبية", "بيتزا وإيطالي", "حلويات ومخابز", "أسماك وبحرية"
-    )
+    /** The categories that actually exist: taken from the restaurants we have. */
+    override fun getCategories(): List<String> =
+        listOf("الكل") + _restaurants.value
+            .map { it.categoryAr.ifBlank { it.categoryEn } }
+            .filter { it.isNotBlank() }
+            .distinct()
 
     override suspend fun toggleRestaurantOpenStatus(restaurantId: String, isOpen: Boolean) {
         updateDocument(restaurantId, mapOf("isOpen" to isOpen))
