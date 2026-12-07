@@ -49,7 +49,10 @@ class WalkieTalkie(private val context: Context) {
     val state: StateFlow<WalkieState> = _state.asStateFlow()
 
     private val database: FirebaseDatabase? by lazy {
-        runCatching { FirebaseDatabase.getInstance() }.getOrNull()
+        // google-services.json predates Realtime Database, so the instance is opened by URL.
+        runCatching { FirebaseDatabase.getInstance(DATABASE_URL) }
+            .recoverCatching { FirebaseDatabase.getInstance() }
+            .getOrNull()
     }
 
     private var factory: PeerConnectionFactory? = null
@@ -332,6 +335,9 @@ class WalkieTalkie(private val context: Context) {
         private const val CALLER_CANDIDATES = "callerCandidates"
         private const val CALLEE_CANDIDATES = "calleeCandidates"
         private const val STREAM_ID = "drova-walkie"
+
+        /** The project's Realtime Database (europe-west1), used for signaling only. */
+        const val DATABASE_URL = "https://drova-92fc8-default-rtdb.europe-west1.firebasedatabase.app"
 
         const val FAILED_MESSAGE = "تعذر الاتصال المباشر. جرّب تاني أو ابعت رسالة صوتية."
 
