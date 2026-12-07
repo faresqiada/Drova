@@ -35,7 +35,14 @@ import java.io.File
  * so the real screens can be rendered without Firebase.
  */
 class ScreenshotRestaurantRepository(
-    private val items: List<Restaurant> = DrovaMockData.sampleRestaurants
+    private val items: List<Restaurant> = DrovaMockData.sampleRestaurants.map { restaurant ->
+        // The sample data points at remote photos. The harness runs with no network,
+        // so it asks for the local placeholder instead of letting Coil throw off-screen.
+        restaurant.copy(
+            imageUrl = null,
+            menu = restaurant.menu.map { it.copy(imageUri = null) }
+        )
+    }
 ) : RestaurantRepository {
 
     override val restaurants: StateFlow<List<Restaurant>> = MutableStateFlow(items)
