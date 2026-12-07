@@ -219,7 +219,7 @@ class AdminRepositoryImpl(
                 approvedUserId = userId
                 approvedEmail = requestSnapshot.getString("email") ?: ""
                 approvedPhone = requestSnapshot.getString("phone") ?: ""
-                approvedRole = requestedRole
+                approvedRole = requestedRole ?: ""
                 transaction.set(userReference, mapOf(
                     "role" to requestedRole,
                     "email" to (requestSnapshot.getString("email") ?: ""),
