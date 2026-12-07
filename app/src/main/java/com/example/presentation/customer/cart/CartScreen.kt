@@ -336,7 +336,8 @@ private fun CartItemRow(
                 text = if (isAr) item.menuItem.nameAr else item.menuItem.nameEn,
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     color = DrovaFlowColor.Ink
                 ),
                 maxLines = 2,
