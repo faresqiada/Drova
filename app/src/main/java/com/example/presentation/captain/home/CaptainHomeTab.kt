@@ -220,7 +220,7 @@ fun CaptainHomeTab(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "${earnings.todayNetEarningsEgp} ج.م",
+                                text = "${drovaPrice(earnings.todayNetEarningsEgp)}",
                                 style = MaterialTheme.typography.headlineMedium.copy(
                                     fontWeight = FontWeight.Black,
                                     color = DrovaCyanAccent,
@@ -238,7 +238,7 @@ fun CaptainHomeTab(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "${earnings.walletBalanceEgp} ج.م",
+                                text = "${drovaPrice(earnings.walletBalanceEgp)}",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -395,7 +395,7 @@ fun CaptainHomeTab(
                             color = DrovaTextPrimary
                         )
                         Text(
-                            text = "${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr} • +${inYourWayTask.estimatedEarningsEgp} ج.م",
+                            text = "${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr} • +${drovaPrice(inYourWayTask.estimatedEarningsEgp)}",
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                             color = DrovaTextPrimary,
                             maxLines = 2
@@ -559,7 +559,7 @@ fun CaptainHomeTab(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr}")
                     Text(inYourWayTask.itemsSummary)
-                    Text("+${inYourWayTask.estimatedEarningsEgp} ج.م • ${inYourWayTask.estimatedTimeMin} دقيقة")
+                    Text("+${drovaPrice(inYourWayTask.estimatedEarningsEgp)} • ${inYourWayTask.estimatedTimeMin} دقيقة")
                     Text(
                         if (isAr) "يمكنك قبول الطلب من القائمة لاحقًا. لن يتغير الطلب الحالي تلقائيًا."
                         else "You can accept it from the list later. The active order will never change automatically."
@@ -637,7 +637,7 @@ private fun DeliveryRequestCard(
 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "+${task.estimatedEarningsEgp} ج.م",
+                        text = "+${drovaPrice(task.estimatedEarningsEgp)}",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Black,
                             color = DrovaTurquoiseHover,

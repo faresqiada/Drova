@@ -70,7 +70,7 @@ fun CaptainWalletTab(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "${earnings.walletBalanceEgp} ج.م",
+                                text = "${drovaPrice(earnings.walletBalanceEgp)}",
                                 style = MaterialTheme.typography.headlineMedium.copy(
                                     fontWeight = FontWeight.Black,
                                     color = DrovaCyanAccent,
@@ -109,7 +109,7 @@ fun CaptainWalletTab(
                                 style = MaterialTheme.typography.labelSmall.copy(color = Color.White.copy(alpha = 0.7f))
                             )
                             Text(
-                                text = "${earnings.weekEarningsEgp} ج.م",
+                                text = "${drovaPrice(earnings.weekEarningsEgp)}",
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -123,7 +123,7 @@ fun CaptainWalletTab(
                                 style = MaterialTheme.typography.labelSmall.copy(color = Color.White.copy(alpha = 0.7f))
                             )
                             Text(
-                                text = "${earnings.todayNetEarningsEgp} ج.م",
+                                text = "${drovaPrice(earnings.todayNetEarningsEgp)}",
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = DrovaCyanAccent
@@ -189,7 +189,7 @@ fun CaptainWalletTab(
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                         )
                         Text(
-                            text = "${earnings.baseEarningsEgp} ج.م",
+                            text = "${drovaPrice(earnings.baseEarningsEgp)}",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = DrovaTextPrimary
@@ -208,7 +208,7 @@ fun CaptainWalletTab(
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                         )
                         Text(
-                            text = "+${earnings.bonusesEgp} ج.م",
+                            text = "+${drovaPrice(earnings.bonusesEgp)}",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = DrovaSuccessText
@@ -227,7 +227,7 @@ fun CaptainWalletTab(
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                         )
                         Text(
-                            text = "${earnings.deductionsEgp} ج.م",
+                            text = "${drovaPrice(earnings.deductionsEgp)}",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = DrovaTextPrimary
@@ -248,7 +248,7 @@ fun CaptainWalletTab(
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                         )
                         Text(
-                            text = "${earnings.todayNetEarningsEgp} ج.م",
+                            text = "${drovaPrice(earnings.todayNetEarningsEgp)}",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Black,
                                 color = DrovaTurquoiseHover
@@ -289,7 +289,7 @@ fun CaptainWalletTab(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = if (isAr) "الرصيد المتاح حالياً: ${earnings.walletBalanceEgp} ج.م"
+                        text = if (isAr) "الرصيد المتاح حالياً: ${drovaPrice(earnings.walletBalanceEgp)}"
                         else "Current Available: ${earnings.walletBalanceEgp} EGP",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = DrovaTurquoiseHover,
@@ -425,7 +425,7 @@ private fun TransactionItemRow(tx: CaptainTransaction) {
 
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "${if (tx.isCredit) "+" else "-"}${tx.amountEgp} ج.م",
+                    text = "${if (tx.isCredit) "+" else "-"}${drovaPrice(tx.amountEgp)}",
                     style = MaterialTheme.typography.titleSmall.copy(
                         fontWeight = FontWeight.Black,
                         color = if (tx.isCredit) DrovaSuccessText else DrovaErrorText

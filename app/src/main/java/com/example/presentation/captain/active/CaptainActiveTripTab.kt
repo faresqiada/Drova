@@ -235,7 +235,7 @@ fun CaptainActiveTripTab(
                                 style = MaterialTheme.typography.bodySmall.copy(color = Color.White.copy(alpha = 0.85f))
                             )
                             Text(
-                                text = "+${task.estimatedEarningsEgp} ج.م",
+                                text = "+${drovaPrice(task.estimatedEarningsEgp)}",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontWeight = FontWeight.Black,
                                     color = DrovaCyanAccent
@@ -377,7 +377,7 @@ fun CaptainActiveTripTab(
                                     )
                                 )
                                 Text(
-                                    text = if (isAr) "يرجى تحصيل ${task.orderTotalEgp} ج.م نقداً من العميل قبل إنهاء التسليم"
+                                    text = if (isAr) "يرجى تحصيل ${drovaPrice(task.orderTotalEgp)} نقداً من العميل قبل إنهاء التسليم"
                                     else "Please collect ${task.orderTotalEgp} EGP in cash from customer",
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         color = DrovaWarningText,
@@ -645,7 +645,7 @@ fun CaptainActiveTripTab(
                                         )
                                     )
                                     Text(
-                                        text = "${item.totalEgp} ج.م",
+                                        text = "${drovaPrice(item.totalEgp)}",
                                         style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                                     )
                                 }
@@ -670,7 +670,7 @@ fun CaptainActiveTripTab(
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                             )
                             Text(
-                                text = "${task.orderTotalEgp} ج.م",
+                                text = "${drovaPrice(task.orderTotalEgp)}",
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = DrovaCharcoal
@@ -745,7 +745,7 @@ fun CaptainActiveTripTab(
                     OrderStatus.ON_THE_WAY -> {
                         DrovaPrimaryButton(
                             text = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY)
-                                (if (isAr) "تأكيد التسليم وتحصيل ${task.orderTotalEgp} ج.م كاش" else "Confirm Delivered & Collected Cash")
+                                (if (isAr) "تأكيد التسليم وتحصيل ${drovaPrice(task.orderTotalEgp)} كاش" else "Confirm Delivered & Collected Cash")
                             else
                                 (if (isAr) "تأكيد تسليم الطلب للعميل" else "Confirm Delivered to Customer"),
                             onClick = {

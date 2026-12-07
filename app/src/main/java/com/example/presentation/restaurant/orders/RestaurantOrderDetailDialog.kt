@@ -376,7 +376,7 @@ fun RestaurantOrderDetailDialog(
                                                 )
                                             )
                                             Text(
-                                                text = "سعر الوحدة: ${item.unitPriceEgp} ج.م",
+                                                text = "سعر الوحدة: ${drovaPrice(item.unitPriceEgp)}",
                                                 style = MaterialTheme.typography.bodySmall.copy(
                                                     color = DrovaTextSecondary,
                                                     fontSize = 11.sp
@@ -395,7 +395,7 @@ fun RestaurantOrderDetailDialog(
                                     }
 
                                     Text(
-                                        text = "${item.totalEgp} ج.م",
+                                        text = "${drovaPrice(item.totalEgp)}",
                                         style = MaterialTheme.typography.bodyMedium.copy(
                                             fontWeight = FontWeight.Bold,
                                             color = DrovaTextPrimary
@@ -430,26 +430,26 @@ fun RestaurantOrderDetailDialog(
 
                             FinancialDetailRow(
                                 label = if (isAr) "المجموع الفرعي للأصناف" else "Subtotal",
-                                value = "${order.subtotalEgp} ج.م"
+                                value = "${drovaPrice(order.subtotalEgp)}"
                             )
                             Spacer(modifier = Modifier.height(6.dp))
 
                             FinancialDetailRow(
                                 label = if (isAr) "رسوم التوصيل" else "Delivery Fee",
-                                value = "${order.deliveryFeeEgp} ج.م"
+                                value = "${drovaPrice(order.deliveryFeeEgp)}"
                             )
                             Spacer(modifier = Modifier.height(6.dp))
 
                             FinancialDetailRow(
                                 label = if (isAr) "رسوم منصة DROVA" else "Platform Fee",
-                                value = "${order.platformFeeEgp} ج.م"
+                                value = "${drovaPrice(order.platformFeeEgp)}"
                             )
 
                             if (order.discountEgp > 0) {
                                 Spacer(modifier = Modifier.height(6.dp))
                                 FinancialDetailRow(
                                     label = if (isAr) "الخصم" else "Discount",
-                                    value = "- ${order.discountEgp} ج.م",
+                                    value = "- ${drovaPrice(order.discountEgp)}",
                                     valueColor = DrovaSuccessText
                                 )
                             }
@@ -471,7 +471,7 @@ fun RestaurantOrderDetailDialog(
                                     )
                                 )
                                 Text(
-                                    text = "${order.totalEgp} ج.م",
+                                    text = "${drovaPrice(order.totalEgp)}",
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Black,
                                         color = DrovaTurquoiseHover,

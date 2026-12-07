@@ -190,7 +190,7 @@ fun CaptainModesTab(
                                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                                     )
                                     Text(
-                                        text = "${shiftData.hourlyGuaranteedRateEgp} ج.م / ساعة",
+                                        text = "${drovaPrice(shiftData.hourlyGuaranteedRateEgp)} / ساعة",
                                         style = MaterialTheme.typography.titleSmall.copy(
                                             fontWeight = FontWeight.Bold,
                                             color = DrovaTextPrimary
@@ -226,7 +226,7 @@ fun CaptainModesTab(
                                     style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                                 )
                                 Text(
-                                    text = "${shiftData.shiftBaseEarningsEgp} ج.م",
+                                    text = "${drovaPrice(shiftData.shiftBaseEarningsEgp)}",
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = DrovaTextPrimary
@@ -245,7 +245,7 @@ fun CaptainModesTab(
                                     style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                                 )
                                 Text(
-                                    text = "+${shiftData.shiftDeliveriesBonusEgp} ج.م",
+                                    text = "+${drovaPrice(shiftData.shiftDeliveriesBonusEgp)}",
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = DrovaSuccessText
@@ -266,7 +266,7 @@ fun CaptainModesTab(
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                                 )
                                 Text(
-                                    text = "${shiftData.totalShiftEarningsEgp} ج.م",
+                                    text = "${drovaPrice(shiftData.totalShiftEarningsEgp)}",
                                     style = MaterialTheme.typography.titleSmall.copy(
                                         fontWeight = FontWeight.Black,
                                         color = DrovaTurquoiseHover
@@ -420,7 +420,7 @@ fun CaptainModesTab(
                                     style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                                 )
                                 Text(
-                                    text = "${earnings.baseEarningsEgp} ج.م",
+                                    text = "${drovaPrice(earnings.baseEarningsEgp)}",
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = DrovaTextPrimary
@@ -439,7 +439,7 @@ fun CaptainModesTab(
                                     style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                                 )
                                 Text(
-                                    text = "+${earnings.bonusesEgp} ج.م",
+                                    text = "+${drovaPrice(earnings.bonusesEgp)}",
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = DrovaSuccessText
@@ -460,7 +460,7 @@ fun CaptainModesTab(
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                                 )
                                 Text(
-                                    text = "${earnings.todayNetEarningsEgp} ج.م",
+                                    text = "${drovaPrice(earnings.todayNetEarningsEgp)}",
                                     style = MaterialTheme.typography.titleSmall.copy(
                                         fontWeight = FontWeight.Black,
                                         color = DrovaTurquoiseHover

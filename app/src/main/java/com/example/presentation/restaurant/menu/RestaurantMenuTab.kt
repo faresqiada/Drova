@@ -328,7 +328,7 @@ private fun RestaurantMenuItemCard(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "${item.price} ج.م",
+                            text = "${drovaPrice(item.price)}",
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Black,
                                 color = DrovaTurquoiseHover

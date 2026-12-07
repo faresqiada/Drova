@@ -326,7 +326,7 @@ fun CaptainProfileTab(
                         }
 
                         Text(
-                            text = "+${task.estimatedEarningsEgp} ج.م",
+                            text = "+${drovaPrice(task.estimatedEarningsEgp)}",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Black,
                                 color = DrovaSuccessText
@@ -354,7 +354,7 @@ fun CaptainProfileTab(
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) "كاش (${task.orderTotalEgp} ج.م)" else "إلكتروني",
+                                text = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) "كاش (${drovaPrice(task.orderTotalEgp)})" else "إلكتروني",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) DrovaWarningText else DrovaSuccessText
@@ -486,7 +486,7 @@ fun CaptainProfileTab(
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                         )
                         Text(
-                            text = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) "نقداً (${task.orderTotalEgp} ج.م)" else "إلكتروني مدفوع",
+                            text = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) "نقداً (${drovaPrice(task.orderTotalEgp)})" else "إلكتروني مدفوع",
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
                         )
                     }
@@ -500,7 +500,7 @@ fun CaptainProfileTab(
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
                         )
                         Text(
-                            text = "+${task.estimatedEarningsEgp} ج.م",
+                            text = "+${drovaPrice(task.estimatedEarningsEgp)}",
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontWeight = FontWeight.Black,
                                 color = DrovaSuccessText

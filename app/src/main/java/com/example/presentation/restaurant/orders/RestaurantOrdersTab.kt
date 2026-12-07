@@ -390,7 +390,7 @@ private fun RestaurantQueueOrderCard(
                         }
 
                         Text(
-                            text = "${item.totalEgp} ج.م",
+                            text = "${drovaPrice(item.totalEgp)}",
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 color = DrovaTextPrimary,
                                 fontWeight = FontWeight.SemiBold
@@ -481,7 +481,7 @@ private fun RestaurantQueueOrderCard(
             ) {
                 Column {
                     Text(
-                        text = "المجموع الفرعي: ${order.subtotalEgp} ج.م • التوصيل: ${order.deliveryFeeEgp} ج.م",
+                        text = "المجموع الفرعي: ${drovaPrice(order.subtotalEgp)} • التوصيل: ${drovaPrice(order.deliveryFeeEgp)}",
                         style = MaterialTheme.typography.labelSmall.copy(
                             color = DrovaTextSecondary,
                             fontSize = 10.sp
@@ -494,7 +494,7 @@ private fun RestaurantQueueOrderCard(
                         style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                     )
                     Text(
-                        text = "${order.totalEgp} ج.م",
+                        text = "${drovaPrice(order.totalEgp)}",
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Black,
                             color = DrovaCharcoal
