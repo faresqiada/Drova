@@ -21,7 +21,7 @@ object ImageCompressor {
 
     private const val MAX_DIMENSION = 900
     private const val START_QUALITY = 55
-    private const val TARGET_BYTES = 220 * 1024
+    private const val TARGET_BYTES = 150 * 1024
 
     fun compressToBase64(context: Context, uri: Uri): String? = try {
         val resolver = context.contentResolver
