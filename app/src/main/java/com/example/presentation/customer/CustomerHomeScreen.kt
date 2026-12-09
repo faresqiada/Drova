@@ -107,6 +107,7 @@ fun CustomerHomeScreen(
                         CustomerTab.HOME -> {
                             CustomerHomeScreenContent(
                                 viewModel = customerViewModel,
+                                addressLabel = selectedAddress.labelAr,
                                 modifier = Modifier.fillMaxSize()
                             )
                         }

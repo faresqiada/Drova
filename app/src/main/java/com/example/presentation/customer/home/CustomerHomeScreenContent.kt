@@ -22,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +41,7 @@ import com.example.ui.theme.*
 @Composable
 fun CustomerHomeScreenContent(
     viewModel: CustomerViewModel,
+    addressLabel: String = "",
     modifier: Modifier = Modifier
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
@@ -48,6 +51,7 @@ fun CustomerHomeScreenContent(
     val searchQuery by viewModel.searchQuery.collectAsState()
     val activeOrders by viewModel.activeCustomerOrders.collectAsState()
     val latestActiveOrder = activeOrders.firstOrNull()
+    val searchFocus = remember { FocusRequester() }
 
     LazyColumn(
         modifier = modifier
@@ -56,34 +60,18 @@ fun CustomerHomeScreenContent(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 140.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Brand header: the owner's own mark, the same art the launcher icon ships with.
+        // The approved v2 header: DROVA green, the mark, the promise and the address.
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("customer_brand_header"),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                DrovaApprovedMark(size = 40.dp)
-                Spacer(modifier = Modifier.width(10.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "DROVA",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp,
-                            color = DrovaCharcoal
-                        )
-                    )
-                    Text(
-                        text = if (isAr) "توصيل سريع لكل اللي محتاجه" else "Fast delivery for everything you need",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = DrovaTextSecondary,
-                            fontSize = 11.sp
-                        )
-                    )
-                }
-            }
+            DrovaBrowseHeader(
+                addressLabel = addressLabel,
+                deliveryPromise = drovaDeliveryWindow(20),
+                isArabic = isAr,
+                onSearchClick = { searchFocus.requestFocus() }
+            )
+        }
+
+        item {
+            DrovaOfferStrip(text = if (isAr) "اطلب أكتر، ووفّر أكتر!" else "Order more, save more!")
         }
 
         // Search Input
@@ -93,6 +81,7 @@ fun CustomerHomeScreenContent(
                 onValueChange = { viewModel.updateSearchQuery(it) },
                 modifier = Modifier
                     .fillMaxWidth()
+                    .focusRequester(searchFocus)
                     .testTag("customer_search_input"),
                 placeholder = {
                     Text(
@@ -144,63 +133,28 @@ fun CustomerHomeScreenContent(
             }
         }
 
-        // Promotional Hero Section
+        // The gold promo card from the approved design.
         item {
-            PromotionalBanner(
-                titleAr = "خصم ٢٠٪ على أول طلب ليك من دروفا",
-                subtitleAr = "الكود DROVA20 مع توصيل فائق السرعة",
-                titleEn = "20% OFF Your First Order on DROVA",
-                subtitleEn = "Use code DROVA20 with ultra-fast delivery"
+            DrovaGoldPromo(
+                title = if (isAr) "اكتشف عالم دروفا" else "Discover DROVA",
+                subtitle = if (isAr) "خصم ٢٠٪ على أول طلب — كود DROVA20" else "20% off your first order - code DROVA20"
             )
         }
 
-        // Food Categories Horizontal Filter
+        // The four category cards of the approved design.
         item {
             Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (isAr) "التصنيفات" else "Categories",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaTextPrimary
-                        )
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    viewModel.categories.forEach { category ->
-                        val isSelected = selectedCategory == category
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = if (isSelected) DrovaTurquoise else DrovaSurface,
-                            border = BorderStroke(1.dp, if (isSelected) DrovaTurquoise else DrovaBorder),
-                            modifier = Modifier
-                                .clickable { viewModel.selectCategory(category) }
-                                .testTag("category_chip_$category")
-                        ) {
-                            Text(
-                                text = category,
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) Color.White else DrovaTextPrimary,
-                                    fontSize = 12.sp
-                                ),
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
-                            )
-                        }
-                    }
-                }
+                DrovaSectionHead(
+                    title = if (isAr) "شوف الأقسام" else "Browse sections",
+                    action = if (isAr) "شوف الكل" else "See all",
+                    onAction = { viewModel.selectCategory("الكل") }
+                )
+                DrovaCategoryRow(
+                    tiles = drovaHomeCategoryTiles,
+                    selectedLabel = selectedCategory,
+                    isArabic = isAr,
+                    onSelect = { viewModel.selectCategory(it) }
+                )
             }
         }
 
