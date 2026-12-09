@@ -122,18 +122,6 @@ service cloud.firestore {
           )
         )
         || (
-          // A captain takes a ready order that nobody has claimed yet. The claim is the only
-          // thing they may change, and only on their own uid.
-          isCaptain()
-          && resource.data.status == 'READY_FOR_PICKUP'
-          && resource.data.captainId == null
-          && request.resource.data.status == 'CAPTAIN_ASSIGNED'
-          && request.resource.data.captainId == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'captainId', 'captainName', 'captainPhone', 'status', 'timeline', 'updatedAt'
-          ])
-        )
-        || (
           isAssignedCaptain(orderId)
           && resource.data.status == 'CAPTAIN_ASSIGNED'
           && request.resource.data.status == 'PICKED_UP'
