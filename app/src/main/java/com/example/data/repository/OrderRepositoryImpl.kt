@@ -24,9 +24,13 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.io.File
 import java.text.SimpleDateFormat
@@ -47,6 +51,7 @@ class OrderRepositoryImpl(
     private val roleProvider: () -> UserRole = { UserRole.CUSTOMER }
 ) : OrderRepository {
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _orders = MutableStateFlow<List<Order>>(emptyList())
     override val allOrders: StateFlow<List<Order>>
         get() {
@@ -77,15 +82,35 @@ class OrderRepositoryImpl(
         lastSeenIds = emptySet()
         snapshotSeen = false
         observingKey = key
-        OrderQueryPlan.forRole(role, uid).forEachIndexed { index, filters ->
+        if (role == UserRole.RESTAURANT) {
+            // A restaurant's orders carry the restaurant document id, so it is resolved once first.
+            scope.launch { attachListeners(role, uid, ownedRestaurantId(uid)) }
+        } else {
+            attachListeners(role, uid, null)
+        }
+    }
+
+    private fun attachListeners(role: UserRole, uid: String, restaurantId: String?) {
+        OrderQueryPlan.forRole(role, uid, restaurantId).forEachIndexed { index, filters ->
             var query: Query = firestore.collection(COLLECTION)
             filters.forEach { filter -> query = query.whereEqualTo(filter.field, filter.value) }
-            registrations += query.addSnapshotListener { snapshot, error ->
+            val registration = query.addSnapshotListener { snapshot, error ->
                 if (error != null) return@addSnapshotListener
                 sources[index] = snapshot?.documents.orEmpty().mapNotNull { it.toOrder() }
                 publishOrders()
             }
+            synchronized(this) { registrations += registration }
         }
+    }
+
+    /** The restaurant record this account owns: by ownerUid first, then by document id == uid. */
+    private suspend fun ownedRestaurantId(uid: String): String? = try {
+        firestore.collection("restaurants").whereEqualTo("ownerUid", uid).limit(1).get().await()
+            .documents.firstOrNull()?.id
+            ?: firestore.collection("restaurants").document(uid).get().await()
+                .takeIf { it.exists() }?.id
+    } catch (t: Exception) {
+        null
     }
 
     @Synchronized
@@ -203,7 +228,9 @@ class OrderRepositoryImpl(
         val payload = order.copy(
             id = document.id,
             customerId = uid,
-            status = OrderStatus.CREATED
+            // A restaurant delivery request is raised ready for a captain; a customer order starts
+            // as CREATED and waits for the restaurant to confirm it.
+            status = if (isRestaurantDelivery) OrderStatus.READY_FOR_PICKUP else OrderStatus.CREATED
         ).toMap() + mapOf(
             "createdAt" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp()

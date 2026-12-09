@@ -16,9 +16,15 @@ data class OrderFilter(val field: String, val value: Any?)
 object OrderQueryPlan {
 
     /** One entry per listener; several entries are merged into a single order list. */
-    fun forRole(role: UserRole, uid: String): List<List<OrderFilter>> = when (role) {
+    fun forRole(
+        role: UserRole,
+        uid: String,
+        /** The restaurant document id this account owns, when it is not the uid. */
+        restaurantId: String? = null
+    ): List<List<OrderFilter>> = when (role) {
         UserRole.CUSTOMER -> listOf(listOf(OrderFilter("customerId", uid)))
-        UserRole.RESTAURANT -> listOf(listOf(OrderFilter("restaurantId", uid)))
+        // Orders carry the restaurant document id, which is not the account uid.
+        UserRole.RESTAURANT -> listOf(listOf(OrderFilter("restaurantId", restaurantId ?: uid)))
         UserRole.CAPTAIN -> listOf(
             // The captain's own deliveries.
             listOf(OrderFilter("captainId", uid)),

@@ -47,8 +47,17 @@ service cloud.firestore {
       return isCaptain() && currentOrder(orderId).data.captainId == request.auth.uid;
     }
 
+    // A restaurant owns the orders addressed to the restaurant record it owns. The record id is
+    // usually not the uid, so the ownerUid on the restaurant document decides it.
+    function ownsRestaurant(restaurantId) {
+      return isRestaurant()
+        && (restaurantId == request.auth.uid
+          || get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.ownerUid
+             == request.auth.uid);
+    }
+
     function isOrderRestaurant(orderId) {
-      return isRestaurant() && currentOrder(orderId).data.restaurantId == request.auth.uid;
+      return ownsRestaurant(currentOrder(orderId).data.restaurantId);
     }
 
     function isOrderCustomer(orderId) {
@@ -63,6 +72,7 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (signedIn() && resource.data.customerId == request.auth.uid)
         || (signedIn() && resource.data.restaurantId == request.auth.uid)
+        || (isRestaurant() && ownsRestaurant(resource.data.restaurantId))
         || (signedIn() && resource.data.captainId == request.auth.uid)
         || (isCaptain()
             && resource.data.status == 'READY_FOR_PICKUP'
@@ -77,8 +87,7 @@ service cloud.firestore {
           && !request.resource.data.keys().hasAny(['pickupProof', 'pickupProofId'])
         )
         || (
-          isRestaurant()
-          && request.resource.data.restaurantId == request.auth.uid
+          ownsRestaurant(request.resource.data.restaurantId)
           && request.resource.data.status == 'READY_FOR_PICKUP'
           && request.resource.data.requestType == 'RESTAURANT_DELIVERY'
           && (!request.resource.data.keys().hasAny(['captainId'])
