@@ -245,10 +245,13 @@ fun RestaurantFinanceTab(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    // The payout is computed after the platform's cut, so this line says a deduction
+                    // happens instead of claiming the fees are covered. The rate itself is not shown
+                    // until the owner settles the payout rule.
                     FinancialRowItem(
                         label = if (isAr) "رسوم المنصة والخدمة" else "Platform & Tech Fees",
-                        value = "مشمولة بالكامل",
-                        valueColor = DrovaSuccessText
+                        value = if (isAr) "بتتخصم من إجمالي المبيعات" else "Deducted from gross sales",
+                        valueColor = DrovaTextSecondary
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
