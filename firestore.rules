@@ -122,6 +122,17 @@ service cloud.firestore {
           && request.resource.data.pickupProof.validationStatus == 'VALIDATED'
           && existsAfter(/databases/$(database)/documents/orders/$(orderId)/pickupProofs/$(request.resource.data.pickupProofId))
           && orderAfter(orderId).data.status == 'PICKED_UP'
+        )
+        || (
+          // A captain claims an unclaimed order that is ready for pickup, for their own uid only.
+          isCaptain()
+          && resource.data.status == 'READY_FOR_PICKUP'
+          && resource.data.captainId == null
+          && request.resource.data.status == 'CAPTAIN_ASSIGNED'
+          && request.resource.data.captainId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'captainId', 'captainName', 'captainPhone', 'timeline', 'updatedAt'
+          ])
         );
 
       allow delete: if isAdmin();

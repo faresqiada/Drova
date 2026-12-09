@@ -204,11 +204,23 @@ class CaptainRepositoryImpl(
         val order = orderRepository.getOrderById(orderId) ?: return false
         if (order.status != OrderStatus.READY_FOR_PICKUP) return false
 
+        // The captain who accepts is the signed-in account: the rules only let a captain claim
+        // an order for their own uid, so the old fixed id was always rejected.
+        val uid = auth.currentUser?.uid ?: return false
+        val profile = runCatching {
+            firestore.collection("users").document(uid).get().await()
+        }.getOrNull()
+        val captainName = profile?.getString("full_name")?.takeIf { it.isNotBlank() }
+            ?: auth.currentUser?.displayName?.takeIf { it.isNotBlank() }
+            ?: "كابتن DROVA"
+        val captainPhone = profile?.getString("phone")?.takeIf { it.isNotBlank() }
+            ?: auth.currentUser?.phoneNumber.orEmpty()
+
         val assignSuccess = orderRepository.assignCaptainToOrder(
             orderId = orderId,
-            captainId = "cap_1",
-            captainName = "محمود عادل (كابتن DROVA)",
-            captainPhone = "+201198765432"
+            captainId = uid,
+            captainName = captainName,
+            captainPhone = captainPhone
         )
 
         if (!assignSuccess) return false
