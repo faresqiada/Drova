@@ -4,6 +4,7 @@ import com.example.BuildConfig
 import com.example.data.remote.dto.*
 import com.example.domain.model.*
 import com.example.domain.repository.CaptainRepository
+import com.example.data.location.CaptainLocationPublisher
 import com.example.domain.repository.OrderRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
@@ -62,8 +63,27 @@ class CaptainRepositoryImpl(
     private val orderRepository: OrderRepository,
     private val captainIdProvider: () -> String = { "cap_1" },
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
-    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
+    appContext: android.content.Context? = null
 ) : CaptainRepository {
+
+    /**
+     * Publishes the captain's position onto the order he is delivering, with no action from him,
+     * so the customer's map (and the restaurant's) moves with the trip.
+     */
+    private val locationPublisher: CaptainLocationPublisher? = appContext?.let { context ->
+        CaptainLocationPublisher(context) { orderId, latitude, longitude ->
+            orderRepository.updateCaptainCoordinates(orderId, latitude, longitude)
+        }
+    }
+
+    private fun startPublishingLocation(orderId: String) {
+        locationPublisher?.start(orderId)
+    }
+
+    private fun stopPublishingLocation() {
+        locationPublisher?.stop()
+    }
 
     private val _isOnline = MutableStateFlow(BuildConfig.DEBUG)
     override val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
@@ -142,7 +162,9 @@ class CaptainRepositoryImpl(
                     order.captainId == uid && order.status in CAPTAIN_ACTIVE_STATUSES
                 }
                 if (mine != null) {
-                    _activeTask.value = mine.toDeliveryTask()
+                    val restored = mine.toDeliveryTask()
+                    _activeTask.value = restored
+                    startPublishingLocation(restored.orderId)
                     refreshAvailableTasks()
                 }
             }
@@ -278,6 +300,7 @@ class CaptainRepositoryImpl(
         val updatedOrder = orderRepository.getOrderById(orderId) ?: order
         val assignedTask = updatedOrder.toDeliveryTask().copy(status = OrderStatus.CAPTAIN_ASSIGNED)
         _activeTask.value = assignedTask
+        startPublishingLocation(assignedTask.orderId)
         refreshAvailableTasks()
 
         val notif = CaptainNotification(
@@ -452,10 +475,12 @@ class CaptainRepositoryImpl(
                 _notifications.update { listOf(notifDelivered) + it }
 
                 _activeTask.value = null
+                stopPublishingLocation()
                 val nextOnTheWay = _queuedTasks.value.firstOrNull()
                 if (nextOnTheWay != null) {
                     _queuedTasks.update { list -> list.filterNot { it.orderId == nextOnTheWay.orderId } }
                     _activeTask.value = nextOnTheWay
+                    startPublishingLocation(nextOnTheWay.orderId)
                     val nextNotif = CaptainNotification(
                         id = "notif_${System.currentTimeMillis()}",
                         titleAr = "الطلب اللي في سكتك جاهز للاستلام",

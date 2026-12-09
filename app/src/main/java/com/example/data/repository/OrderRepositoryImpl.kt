@@ -406,6 +406,29 @@ class OrderRepositoryImpl(
     private class InvalidTransitionException(val from: String, val to: String) : Exception("$from -> $to")
     private class NotAssignedException : Exception("Captain mismatch")
 
+    override suspend fun updateCaptainCoordinates(
+        orderId: String,
+        latitude: Double,
+        longitude: Double
+    ): Boolean {
+        if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return false
+        return try {
+            firestore.collection(COLLECTION).document(orderId).update(
+                mapOf(
+                    "captainCoordinates" to mapOf(
+                        "latitude" to latitude,
+                        "longitude" to longitude,
+                        "addressLabel" to ""
+                    ),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     override suspend fun submitOrderRating(
         orderId: String,
         restaurantStars: Int,

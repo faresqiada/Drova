@@ -171,6 +171,12 @@ class ScreenshotOrderRepository : OrderRepository {
 
     override suspend fun addTimelineEvent(orderId: String, event: OrderTimelineEvent): DrovaResult<Boolean> = notAvailable()
 
+    override suspend fun updateCaptainCoordinates(
+        orderId: String,
+        latitude: Double,
+        longitude: Double
+    ): Boolean = true
+
     override suspend fun submitOrderRating(
         orderId: String,
         restaurantStars: Int,

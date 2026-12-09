@@ -108,6 +108,7 @@ object ServiceLocator {
     val captainRepository: CaptainRepository by lazy {
         CaptainRepositoryImpl(
             orderRepository = orderRepository,
+            appContext = runCatching { requireApplicationContext() }.getOrNull(),
             captainIdProvider = {
                 sessionManager.firebaseUid.value
                     ?: sessionManager.currentUser.value?.id

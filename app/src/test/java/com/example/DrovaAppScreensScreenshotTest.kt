@@ -284,7 +284,8 @@ class DrovaAppScreensScreenshotTest {
                 restaurantViewModel = viewModel,
                 onRoleSwitch = {},
                 onContactUs = {},
-                onLogout = {}
+                onLogout = {},
+                mapEnabled = false
             )
         }
     }
@@ -338,7 +339,8 @@ class DrovaAppScreensScreenshotTest {
                 restaurantViewModel = viewModel,
                 onRoleSwitch = {},
                 onContactUs = {},
-                onLogout = {}
+                onLogout = {},
+                mapEnabled = false
             )
         }
     }

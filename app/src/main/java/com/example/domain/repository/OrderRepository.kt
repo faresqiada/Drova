@@ -53,6 +53,9 @@ interface OrderRepository {
     suspend fun rejectOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean>
     suspend fun addTimelineEvent(orderId: String, event: OrderTimelineEvent): DrovaResult<Boolean>
 
+    /** Publishes the captain's live position onto the order the customer is tracking. */
+    suspend fun updateCaptainCoordinates(orderId: String, latitude: Double, longitude: Double): Boolean
+
     /** Saves the customer's stars for the restaurant and the captain, plus their note. */
     suspend fun submitOrderRating(
         orderId: String,

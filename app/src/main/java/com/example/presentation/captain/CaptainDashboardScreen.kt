@@ -17,6 +17,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.core.designsystem.*
 import com.example.domain.model.UserRole
@@ -50,6 +55,22 @@ fun CaptainDashboardScreen(
     val feedbackMessage by captainViewModel.userFeedbackMessage.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // The captain's position is published automatically during a trip, so the permission is
+    // asked for once, as soon as he has an order, without any extra action from him.
+    val context = LocalContext.current
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+    LaunchedEffect(activeTask?.orderId) {
+        if (activeTask != null) {
+            val granted = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            }
+        }
+    }
 
     LaunchedEffect(feedbackMessage) {
         feedbackMessage?.let { msg ->

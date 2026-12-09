@@ -56,6 +56,36 @@ fun CustomerHomeScreenContent(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 140.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Brand header: the owner's own mark, the same art the launcher icon ships with.
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("customer_brand_header"),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DrovaApprovedMark(size = 40.dp)
+                Spacer(modifier = Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "DROVA",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.sp,
+                            color = DrovaCharcoal
+                        )
+                    )
+                    Text(
+                        text = if (isAr) "توصيل سريع لكل اللي محتاجه" else "Fast delivery for everything you need",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = DrovaTextSecondary,
+                            fontSize = 11.sp
+                        )
+                    )
+                }
+            }
+        }
+
         // Search Input
         item {
             OutlinedTextField(

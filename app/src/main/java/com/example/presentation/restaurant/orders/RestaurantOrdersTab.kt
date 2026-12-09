@@ -24,14 +24,18 @@ import com.example.core.designsystem.*
 import com.example.domain.model.Order
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.PaymentStatus
+import com.example.presentation.map.DrovaMapView
 import com.example.presentation.restaurant.OrderQueueFilter
 import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.ui.theme.*
+import org.maplibre.android.geometry.LatLng
 
 @Composable
 fun RestaurantOrdersTab(
     restaurantViewModel: RestaurantViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The screenshot harness cannot render MapLibre; it asks for the neutral stand-in instead. */
+    mapEnabled: Boolean = true
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     val filteredOrders by restaurantViewModel.filteredOrders.collectAsState()
@@ -223,6 +227,19 @@ fun RestaurantOrdersTab(
                 contentPadding = PaddingValues(top = 14.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                val trackedOrder = filteredOrders.firstOrNull { candidate ->
+                    candidate.captainCoordinates != null && candidate.status in setOf(
+                        OrderStatus.CAPTAIN_ASSIGNED,
+                        OrderStatus.PICKED_UP,
+                        OrderStatus.ON_THE_WAY
+                    )
+                }
+                if (trackedOrder != null) {
+                    item(key = "captain_tracking") {
+                        RestaurantCaptainTrackingCard(order = trackedOrder, mapEnabled = mapEnabled)
+                    }
+                }
+
                 items(filteredOrders, key = { it.id }) { order ->
                     RestaurantQueueOrderCard(
                         order = order,
@@ -660,6 +677,72 @@ private fun RestaurantQueueOrderCard(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The restaurant follows the captain's live position on the order it is preparing.
+ * The position arrives from the captain's app on its own; nothing here is typed or sent.
+ */
+@Composable
+private fun RestaurantCaptainTrackingCard(order: Order, mapEnabled: Boolean) {
+    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
+    val captainPoint = order.captainCoordinates?.let { LatLng(it.latitude, it.longitude) }
+    val restaurantPoint = order.restaurantCoordinates?.let { LatLng(it.latitude, it.longitude) }
+    val destination = order.deliveryCoordinates?.let { LatLng(it.latitude, it.longitude) }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("restaurant_captain_tracking_card"),
+        shape = RoundedCornerShape(16.dp),
+        color = DrovaSurface,
+        border = BorderStroke(1.dp, DrovaTurquoise.copy(alpha = 0.6f))
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    tint = DrovaTurquoise,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = if (isAr) "تتبع الكابتن لحظة بلحظة" else "Captain live tracking",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = DrovaTextPrimary
+                )
+            }
+            Text(
+                text = listOfNotNull(
+                    order.captainName?.takeIf { it.isNotBlank() },
+                    order.captainPhone?.takeIf { it.isNotBlank() },
+                    order.orderNumber
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = DrovaTextSecondary
+            )
+            if (mapEnabled && captainPoint != null) {
+                DrovaMapView(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(170.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .testTag("restaurant_captain_map"),
+                    center = captainPoint,
+                    zoom = 14.0,
+                    destination = destination,
+                    route = listOfNotNull(restaurantPoint, captainPoint, destination).distinct()
+                )
+            }
+            Text(
+                text = if (isAr) "الموقع بيتحدّث تلقائيًا من تطبيق الكابتن أثناء الرحلة."
+                else "The position updates automatically from the captain's app during the trip.",
+                style = MaterialTheme.typography.labelSmall,
+                color = DrovaTextSecondary
+            )
         }
     }
 }

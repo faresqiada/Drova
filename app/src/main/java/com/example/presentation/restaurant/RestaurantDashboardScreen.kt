@@ -33,7 +33,8 @@ fun RestaurantDashboardScreen(
     onRoleSwitch: (UserRole) -> Unit,
     onContactUs: () -> Unit,
     onLogout: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    mapEnabled: Boolean = true
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     val currentUser by restaurantViewModel.currentUser.collectAsState()
@@ -194,7 +195,8 @@ fun RestaurantDashboardScreen(
                 }
                 RestaurantMainTab.ORDERS -> {
                     RestaurantOrdersTab(
-                        restaurantViewModel = restaurantViewModel
+                        restaurantViewModel = restaurantViewModel,
+                        mapEnabled = mapEnabled
                     )
                 }
                 RestaurantMainTab.MENU -> {

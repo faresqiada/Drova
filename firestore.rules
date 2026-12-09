@@ -138,6 +138,17 @@ service cloud.firestore {
           && orderAfter(orderId).data.status == 'PICKED_UP'
         )
         || (
+          // The assigned captain keeps his live position on the order so the customer and the
+          // restaurant can follow the trip. Nothing else on the order may change.
+          isCaptain()
+          && request.auth.uid == resource.data.captainId
+          && resource.data.status in ['CAPTAIN_ASSIGNED', 'PICKED_UP', 'ON_THE_WAY']
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'captainCoordinates', 'updatedAt'
+          ])
+        )
+        || (
           // A captain claims an unclaimed order that is ready for pickup, for their own uid only.
           isCaptain()
           && resource.data.status == 'READY_FOR_PICKUP'
