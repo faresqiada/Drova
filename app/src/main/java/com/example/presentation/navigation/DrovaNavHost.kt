@@ -156,7 +156,17 @@ fun DrovaNavHost(
         }
 
         composable(Screen.CustomerFeedback.route) {
-            CustomerFeedbackScreen(onBackClick = { navController.popBackStack() })
+            CustomerFeedbackScreen(
+                onBackClick = { navController.popBackStack() },
+                onSubmitComplaint = { subject, body ->
+                    ServiceLocator.restaurantRepository.submitComplaint(
+                        authorRole = UserRole.CUSTOMER.name,
+                        subject = subject,
+                        body = body,
+                        orderId = null
+                    )
+                }
+            )
         }
 
         composable(Screen.Register.route) {

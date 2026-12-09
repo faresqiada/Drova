@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -32,9 +33,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,18 +51,24 @@ import com.example.ui.theme.DrovaTextPrimary
 import com.example.ui.theme.DrovaTextSecondary
 import com.example.ui.theme.DrovaTurquoise
 import com.example.ui.theme.DrovaWarning
+import com.example.core.designsystem.drovaCount
+import kotlinx.coroutines.launch
 
 @Composable
 fun CustomerFeedbackScreen(
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Writes the complaint to the server; returns true only when it was actually stored. */
+    onSubmitComplaint: suspend (subject: String, body: String) -> Boolean = { _, _ -> false }
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     var selectedRating by remember { mutableIntStateOf(0) }
     var complaintText by remember { mutableStateOf("") }
     var complaintCategory by remember { mutableStateOf("") }
-    var submitted by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    var sentOk by remember { mutableStateOf<Boolean?>(null) }
     var showCategoryDialog by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         modifier = modifier.fillMaxSize().testTag("customer_feedback_screen"),
@@ -152,21 +161,53 @@ fun CustomerFeedbackScreen(
                         label = { Text(if (isAr) "التفاصيل" else "Details") }
                     )
                     Button(
-                        onClick = { submitted = true },
-                        enabled = complaintCategory.isNotBlank() && complaintText.isNotBlank(),
+                        onClick = {
+                            if (!sending) {
+                            val stars = if (selectedRating > 0) {
+                                if (isAr) "تقييم ${drovaCount(selectedRating)} نجوم" else "$selectedRating stars"
+                            } else {
+                                if (isAr) "بدون تقييم" else "no rating"
+                            }
+                            val subject = "$complaintCategory — $stars"
+                            val body = complaintText.trim()
+                            scope.launch {
+                                sending = true
+                                sentOk = null
+                                val ok = runCatching { onSubmitComplaint(subject, body) }.getOrDefault(false)
+                                sending = false
+                                sentOk = ok
+                            }
+                            }
+                        },
+                        enabled = !sending && complaintCategory.isNotBlank() && complaintText.isNotBlank(),
                         modifier = Modifier.fillMaxWidth().testTag("submit_feedback_button")
                     ) {
-                        Text(if (isAr) "حفظ التقييم والشكوى" else "Save rating and complaint")
+                        if (sending) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp).testTag("feedback_sending"),
+                                strokeWidth = 2.dp,
+                                color = Color.White
+                            )
+                            Spacer(modifier = Modifier.size(8.dp))
+                            Text(if (isAr) "بيتبعت للإدارة…" else "Sending…")
+                        } else {
+                            Text(if (isAr) "إرسال التقييم والشكوى" else "Send rating and complaint")
+                        }
                     }
-                    if (submitted) {
+                    if (sentOk != null) {
                         HorizontalDivider(color = DrovaBorder)
                         Text(
-                            text = if (isAr)
-                                "تم حفظ النموذج محليًا. سيرسل إلى الخادم عند توفر API الشكاوى والتقييمات القديم."
-                            else
-                                "The form was saved locally. It will sync when the legacy ratings and complaints API is available.",
-                            color = DrovaTextSecondary,
-                            modifier = Modifier.testTag("feedback_saved_message")
+                            text = if (sentOk == true) {
+                                if (isAr) "تم إرسال الشكوى للإدارة ووصلت للوحة المتابعة."
+                                else "The complaint reached the administration."
+                            } else {
+                                if (isAr) "تعذّر إرسال الشكوى. اتأكد من الإنترنت وجرّب تاني."
+                                else "The complaint could not be sent. Check the connection and try again."
+                            },
+                            color = if (sentOk == true) DrovaTurquoise else DrovaWarning,
+                            modifier = Modifier.testTag(
+                                if (sentOk == true) "feedback_sent_message" else "feedback_error_message"
+                            )
                         )
                     }
                 }
