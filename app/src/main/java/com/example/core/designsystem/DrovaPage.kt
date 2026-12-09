@@ -36,8 +36,8 @@ fun DrovaPageBackground(
 }
 
 /**
- * The mark the owner approved: the D carved out of the dark square, the same art
- * the launcher icon ships with (res/drawable-nodpi/drova_mark.png).
+ * The mark the owner approved: his own Drova artwork (green D with the eagle head),
+ * the same art the launcher icon ships with (res/drawable-nodpi/drova_mark.png).
  */
 @Composable
 fun DrovaApprovedMark(
