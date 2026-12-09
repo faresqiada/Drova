@@ -369,11 +369,13 @@ private fun RestaurantHeaderSection(
                         value = drovaPrice(restaurant.deliveryFeeEgp, "ج.م")
                     )
 
-                    StatPill(
-                        icon = Icons.Default.ShoppingBag,
-                        label = if (isAr) "الحد الأدنى" else "Min",
-                        value = drovaPrice(restaurant.minOrderEgp, "ج.م")
-                    )
+                    if (restaurant.minOrderEgp > 0.0) {
+                        StatPill(
+                            icon = Icons.Default.ShoppingBag,
+                            label = if (isAr) "الحد الأدنى" else "Min",
+                            value = drovaPrice(restaurant.minOrderEgp, "ج.م")
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))

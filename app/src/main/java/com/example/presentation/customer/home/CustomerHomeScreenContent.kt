@@ -775,18 +775,20 @@ private fun RestaurantListItem(
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.ShoppingBag,
-                        contentDescription = null,
-                        tint = DrovaTextSecondary,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (isAr) "حد أدنى ${drovaPrice(restaurant.minOrderEgp)}" else "Min ${restaurant.minOrderEgp.toInt()} EGP",
-                        style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
-                    )
+                if (restaurant.minOrderEgp > 0.0) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.ShoppingBag,
+                            contentDescription = null,
+                            tint = DrovaTextSecondary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (isAr) "حد أدنى ${drovaPrice(restaurant.minOrderEgp)}" else "Min ${restaurant.minOrderEgp.toInt()} EGP",
+                            style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
+                        )
+                    }
                 }
             }
         }

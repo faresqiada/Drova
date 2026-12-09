@@ -440,6 +440,7 @@ fun DrovaStoreCard(
             )
         }
 
+        if (restaurant.minOrderEgp > 0.0) {
         Row(
             modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -460,6 +461,7 @@ fun DrovaStoreCard(
                     color = DrovaTextPrimary.copy(alpha = 0.5f)
                 )
             )
+        }
         }
     }
 }
