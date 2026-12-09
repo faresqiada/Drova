@@ -629,8 +629,8 @@ class CaptainRepositoryImpl(
             amountEgp = amountEgp,
             isCredit = false,
             type = CaptainTransactionType.PAYOUT_WITHDRAWAL,
-            statusAr = "قيد التحويل الفوري",
-            statusEn = "Instant Transfer In Progress"
+            statusAr = "بانتظار تحويل الإدارة",
+            statusEn = "Waiting for the admin transfer"
         )
         _transactions.update { listOf(payoutTx) + it }
 
@@ -638,8 +638,8 @@ class CaptainRepositoryImpl(
             id = "notif_${System.currentTimeMillis()}",
             titleAr = "تم استلام طلب سحب الأرباح",
             titleEn = "Payout Request Received",
-            messageAr = "جاري تحويل $amountEgp ج.م عبر ${method.labelAr} على الرقم $phone",
-            messageEn = "Transfer of $amountEgp EGP via ${method.labelEn} to $phone",
+            messageAr = "طلبك وصل للإدارة: $amountEgp ج.م عبر ${method.labelAr} على الرقم $phone — الإدارة بتحوّل يدويًا",
+            messageEn = "Admin received it: $amountEgp EGP via ${method.labelEn} to $phone. The transfer is made by hand.",
             timestampFormatted = "الآن",
             type = CaptainNotificationType.EARNINGS_CREDITED,
             isRead = false
