@@ -44,12 +44,18 @@ fun DrovaApprovedMark(
     size: Dp = 56.dp,
     modifier: Modifier = Modifier
 ) {
-    Image(
-        painter = painterResource(R.drawable.drova_mark),
-        contentDescription = "DROVA",
-        contentScale = ContentScale.Fit,
+    Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.22f))
-    )
+            .clip(RoundedCornerShape(size * 0.24f))
+            .background(androidx.compose.ui.graphics.Color(0xFFF2EDDA)),
+        contentAlignment = androidx.compose.ui.Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(R.drawable.drova_mark),
+            contentDescription = "DROVA",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize(0.78f)
+        )
+    }
 }
