@@ -1,5 +1,6 @@
 package com.example.data.remote.dto
 
+import com.example.domain.model.DrovaPayout
 import com.example.domain.model.MenuItem
 import com.example.domain.model.Restaurant
 import com.squareup.moshi.Json
@@ -36,7 +37,7 @@ data class RestaurantDto(
     @Json(name = "phone") val phone: String = "+201000000000",
     @Json(name = "description_ar") val descriptionAr: String = "",
     @Json(name = "opening_hours") val openingHours: String = "11:00 AM - 02:00 AM",
-    @Json(name = "commission_rate_percent") val commissionRatePercent: Double = 12.0,
+    @Json(name = "commission_rate_percent") val commissionRatePercent: Double = DrovaPayout.COMMISSION_RATE_PERCENT,
     @Json(name = "active_subscription_tier") val activeSubscriptionTier: String = "DROVA Pro Partner",
     @Json(name = "monthly_subscription_egp") val monthlySubscriptionEgp: Double = 450.0,
     @Json(name = "subscription_renewal_date") val subscriptionRenewalDate: String = "15 سبتمبر 2026",

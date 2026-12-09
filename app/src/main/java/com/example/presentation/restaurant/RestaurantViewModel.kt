@@ -375,7 +375,7 @@ class RestaurantViewModel(
     // KPIs & Operations Summary
     // ==========================================
     val todayOrdersCount: StateFlow<Int> = restaurantOrders.map { orders ->
-        orders.count { it.status != OrderStatus.CANCELLED && it.status != OrderStatus.REJECTED }
+        orders.count { DrovaPayout.isSettled(it) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val activeOrdersCount: StateFlow<Int> = restaurantOrders.map { orders ->
@@ -405,8 +405,7 @@ class RestaurantViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val todaySalesEgp: StateFlow<Double> = restaurantOrders.map { orders ->
-        orders.filter { it.status != OrderStatus.CANCELLED && it.status != OrderStatus.REJECTED }
-            .sumOf { it.subtotalEgp }
+        orders.filter { DrovaPayout.isSettled(it) }.sumOf { it.subtotalEgp }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
     // ==========================================
@@ -756,23 +755,28 @@ class RestaurantViewModel(
     // ==========================================
     // Financials & Settlements State
     // ==========================================
-    val commissionRatePercent: Double = 12.0
+    /** The platform rate lives in [DrovaPayout]; nothing else in the app hardcodes it. */
+    val commissionRatePercent: Double = DrovaPayout.COMMISSION_RATE_PERCENT
 
-    val grossSalesSumEgp: StateFlow<Double> = restaurantOrders.map { orders ->
-        orders.filter { it.status != OrderStatus.CANCELLED && it.status != OrderStatus.REJECTED }
-            .sumOf { it.subtotalEgp }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), if (BuildConfig.DEBUG) 2480.0 else 0.0)
+    /** Orders that count as money earned, so every figure below covers the same set. */
+    val settledOrders: StateFlow<List<Order>> = restaurantOrders.map { orders ->
+        orders.filter { DrovaPayout.isSettled(it) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val commissionDeductedEgp: StateFlow<Double> = grossSalesSumEgp.map { gross ->
-        (gross * (commissionRatePercent / 100.0))
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), if (BuildConfig.DEBUG) 297.6 else 0.0)
+    val settledOrdersCount: StateFlow<Int> = settledOrders.map { it.size }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
-    val netSettlementBalanceEgp: StateFlow<Double> = combine(
-        grossSalesSumEgp,
-        commissionDeductedEgp
-    ) { gross, commission ->
-        gross - commission + if (BuildConfig.DEBUG) 12450.0 else 0.0
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), if (BuildConfig.DEBUG) 14632.40 else 0.0)
+    val grossSalesSumEgp: StateFlow<Double> = settledOrders.map { orders ->
+        orders.sumOf { it.subtotalEgp }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
+
+    val commissionDeductedEgp: StateFlow<Double> = settledOrders.map { orders ->
+        orders.sumOf { DrovaPayout.commissionEgp(it.subtotalEgp) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
+
+    val netSettlementBalanceEgp: StateFlow<Double> = settledOrders.map { orders ->
+        orders.sumOf { it.netRestaurantPayoutEgp }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
     val settlementHistory: List<SettlementRecord> = if (BuildConfig.DEBUG) listOf(
         SettlementRecord(

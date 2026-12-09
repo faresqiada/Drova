@@ -2,6 +2,7 @@ package com.example.data.repository
 
 import com.example.domain.model.MenuItem
 import com.example.domain.model.DrovaStoreSections
+import com.example.domain.model.DrovaPayout
 import com.example.domain.model.Restaurant
 import com.example.domain.repository.RestaurantRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -155,7 +156,7 @@ class RestaurantRepositoryImpl(
             phone = getString("phone").orEmpty(),
             descriptionAr = getString("descriptionAr").orEmpty(),
             openingHours = getString("openingHours").orEmpty(),
-            commissionRatePercent = getDouble("commissionRatePercent") ?: 12.0,
+            commissionRatePercent = getDouble("commissionRatePercent") ?: DrovaPayout.COMMISSION_RATE_PERCENT,
             activeSubscriptionTier = getString("activeSubscriptionTier").orEmpty(),
             monthlySubscriptionEgp = getDouble("monthlySubscriptionEgp") ?: 0.0,
             subscriptionRenewalDate = getString("subscriptionRenewalDate").orEmpty(),

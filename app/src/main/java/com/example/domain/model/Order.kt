@@ -161,9 +161,9 @@ data class Order(
     val isRestaurantDeliveryRequest: Boolean get() = requestType == OrderRequestType.RESTAURANT_DELIVERY
     
     /**
-     * Estimated net payout to the restaurant after platform commission (e.g. 12%)
+     * What the restaurant is paid for this order, at the platform rate in [DrovaPayout].
      */
-    val netRestaurantPayoutEgp: Double get() = (subtotalEgp * 0.88).coerceAtLeast(0.0)
+    val netRestaurantPayoutEgp: Double get() = DrovaPayout.restaurantPayoutEgp(subtotalEgp)
     
     /**
      * Estimated earnings for captain (base delivery fee share + bonus)

@@ -30,7 +30,7 @@ data class Restaurant(
     val phone: String = "+20 100 887 9922",
     val descriptionAr: String = "",
     val openingHours: String = "11:00 ص - 02:00 ص (يومياً)",
-    val commissionRatePercent: Double = 12.0,
+    val commissionRatePercent: Double = DrovaPayout.COMMISSION_RATE_PERCENT,
     val activeSubscriptionTier: String = "DROVA Pro Partner",
     val monthlySubscriptionEgp: Double = 450.0,
     val subscriptionRenewalDate: String = "15 سبتمبر 2026",

@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
+import com.example.domain.model.DrovaPayout
 import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.presentation.restaurant.SettlementRecord
 import com.example.ui.theme.*
@@ -33,12 +34,12 @@ fun RestaurantFinanceTab(
     val todaySalesEgp by restaurantViewModel.todaySalesEgp.collectAsState()
     val todayOrdersCount by restaurantViewModel.todayOrdersCount.collectAsState()
     val grossSalesSumEgp by restaurantViewModel.grossSalesSumEgp.collectAsState()
-    val restaurantOrders by restaurantViewModel.restaurantOrders.collectAsState()
     val netSettlementBalanceEgp by restaurantViewModel.netSettlementBalanceEgp.collectAsState()
+    val totalOrdersCount by restaurantViewModel.settledOrdersCount.collectAsState()
     val settlements = restaurantViewModel.settlementHistory
 
+    // Sales, payout and the order count all come from the same settled orders.
     val weeklySalesEgp = grossSalesSumEgp
-    val totalOrdersCount = restaurantOrders.count { it.status != com.example.domain.model.OrderStatus.CANCELLED && it.status != com.example.domain.model.OrderStatus.REJECTED }
     val completedSettlementsSumEgp = settlements.sumOf { it.netPayoutEgp }
 
     var showPayoutSuccessDialog by remember { mutableStateOf(false) }
@@ -245,13 +246,16 @@ fun RestaurantFinanceTab(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // The payout is computed after the platform's cut, so this line says a deduction
-                    // happens instead of claiming the fees are covered. The rate itself is not shown
-                    // until the owner settles the payout rule.
+                    // Worded from the rate itself: with a commission the line says a deduction
+                    // happens, and with none it says there is none. Net and gross then agree.
                     FinancialRowItem(
                         label = if (isAr) "رسوم المنصة والخدمة" else "Platform & Tech Fees",
-                        value = if (isAr) "بتتخصم من إجمالي المبيعات" else "Deducted from gross sales",
-                        valueColor = DrovaTextSecondary
+                        value = if (DrovaPayout.takesCommission) {
+                            if (isAr) "بتتخصم من إجمالي المبيعات" else "Deducted from gross sales"
+                        } else {
+                            if (isAr) "بدون خصم" else "No deduction"
+                        },
+                        valueColor = if (DrovaPayout.takesCommission) DrovaTextSecondary else DrovaSuccessText
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
