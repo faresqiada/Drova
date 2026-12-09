@@ -31,7 +31,7 @@ class FirestoreRulesTest {
         )
         assertTrue(
             "restaurant writes must be limited to the owner or an admin",
-            rules.contains("allowwrite:ifisAdmin()||(isRestaurant()&&restaurantId==request.auth.uid);")
+            rules.contains("allowwrite:ifisAdmin()||(isRestaurant()&&(restaurantId==request.auth.uid||resource.data.ownerUid==request.auth.uid));")
         )
     }
 
