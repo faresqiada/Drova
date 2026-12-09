@@ -68,7 +68,7 @@ fun LoginScreen(
         }
     }
 
-    val isFormValid = email.contains("@") && password.length >= 6
+    val isFormValid = DrovaLoginIdentity.isValidIdentifier(email) && password.length >= 6
 
     fun performLogin() {
         emailError = if (!email.contains("@")) {

@@ -309,11 +309,13 @@ class AuthRepositoryImpl(
             )
         }
 
-        // Email accounts authenticate with Firebase first; role is resolved from Firestore by UID.
-        if (trimmed.contains("@")) {
+        // A restaurant signs in with its phone. Firebase accounts are keyed by email, so the phone
+        // is mapped to the one fixed address for that phone and the account keeps the same email.
+        val loginEmail = DrovaLoginIdentity.emailFor(trimmed)
+        if (loginEmail != null) {
             try {
                 val firebaseUser = FirebaseAuth.getInstance()
-                    .signInWithEmailAndPassword(trimmed, normalizedPassword)
+                    .signInWithEmailAndPassword(loginEmail, normalizedPassword)
                     .await()
                     .user
                     ?: return AuthResult.Error(
