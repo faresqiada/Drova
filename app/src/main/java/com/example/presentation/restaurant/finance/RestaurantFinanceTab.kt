@@ -33,7 +33,6 @@ fun RestaurantFinanceTab(
     val todaySalesEgp by restaurantViewModel.todaySalesEgp.collectAsState()
     val todayOrdersCount by restaurantViewModel.todayOrdersCount.collectAsState()
     val grossSalesSumEgp by restaurantViewModel.grossSalesSumEgp.collectAsState()
-    val commissionDeductedEgp by restaurantViewModel.commissionDeductedEgp.collectAsState()
     val restaurantOrders by restaurantViewModel.restaurantOrders.collectAsState()
     val netSettlementBalanceEgp by restaurantViewModel.netSettlementBalanceEgp.collectAsState()
     val settlements = restaurantViewModel.settlementHistory
@@ -242,14 +241,6 @@ fun RestaurantFinanceTab(
                         label = if (isAr) "إجمالي المبيعات" else "Gross Sales",
                         value = "${drovaPrice(grossSalesSumEgp)}",
                         valueColor = DrovaTextPrimary
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    FinancialRowItem(
-                        label = if (isAr) "نسبة عمولة منصة DROVA (${drovaPercent(restaurant?.commissionRatePercent ?: 12.0)})" else "DROVA Commission Rate",
-                        value = "- ${drovaPrice(commissionDeductedEgp)}",
-                        valueColor = DrovaErrorText
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
