@@ -328,7 +328,7 @@ fun RestaurantProfileTab(
             }
         }
 
-        // 4. Complaints
+        // 4. Contact administration
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -338,25 +338,22 @@ fun RestaurantProfileTab(
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = if (isAr) "الشكاوى والاقتراحات" else "Complaints & suggestions",
+                        text = if (isAr) "تواصل مع الإدارة" else "Contact administration",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = DrovaTextPrimary
                     )
                     Text(
-                        text = if (isAr) "سجّل شكوى في طلب معين أو في المطعم نفسه، والإدارة بترد عليك."
-                        else "Raise a complaint about an order or the restaurant itself; the admin team replies.",
+                        text = if (isAr) "أي استفسار أو مشكلة في طلب أو في المطعم، كلّم الإدارة على خط دروفا الرسمي أو رقم الإدارة."
+                        else "For any question or problem with an order or the restaurant, reach the admin team on DROVA's official line or the admin number.",
                         style = MaterialTheme.typography.bodySmall,
                         color = DrovaTextSecondary
                     )
                     DrovaOutlinedButton(
-                        text = if (isAr) "تسجيل شكوى" else "Register a complaint",
-                        onClick = {
-                            restaurantViewModel.resetComplaintState()
-                            showComplaintDialog = true
-                        },
+                        text = if (isAr) "فتح صفحة التواصل" else "Open contact page",
+                        onClick = onContactUs,
                         leadingIcon = Icons.Default.SupportAgent,
                         modifier = Modifier.fillMaxWidth(),
-                        testTag = "restaurant_complaint_btn"
+                        testTag = "restaurant_contact_admin_btn"
                     )
                 }
             }

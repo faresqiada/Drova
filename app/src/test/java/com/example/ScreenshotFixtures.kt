@@ -6,6 +6,7 @@ import com.example.core.result.DrovaResult
 import com.example.data.seed.CnmnFactorySeed
 import com.example.domain.model.CaptainMode
 import com.example.domain.model.MenuItem
+import com.example.domain.model.PayoutMethod
 import com.example.domain.model.Order
 import com.example.domain.model.OrderItem
 import com.example.domain.model.OrderStatus
@@ -285,6 +286,7 @@ class ScreenshotCaptainRepository : CaptainRepository {
         )
     )
     override val availableTasks: MutableStateFlow<List<DeliveryTask>> = MutableStateFlow(emptyList())
+    override val queuedTasks: MutableStateFlow<List<DeliveryTask>> = MutableStateFlow(emptyList())
     override val activeTask: MutableStateFlow<DeliveryTask?> = MutableStateFlow(null)
     override val completedTasks: MutableStateFlow<List<DeliveryTask>> = MutableStateFlow(emptyList())
     override val transactions: MutableStateFlow<List<CaptainTransaction>> = MutableStateFlow(emptyList())
@@ -308,7 +310,14 @@ class ScreenshotCaptainRepository : CaptainRepository {
 
     override suspend fun rejectTask(orderId: String) = Unit
 
-    override suspend fun requestPayout(amountEgp: Double): Boolean = true
+    override suspend fun acceptOnTheWayTask(orderId: String): Boolean = true
+    override val alternatePayoutPhone: MutableStateFlow<String?> = MutableStateFlow(null)
+    override suspend fun requestPayout(
+        amountEgp: Double,
+        method: PayoutMethod?,
+        phone: String
+    ): Boolean = true
+    override suspend fun saveAlternatePayoutPhone(phone: String): Boolean = true
 
     override suspend fun markNotificationAsRead(id: String) = Unit
 

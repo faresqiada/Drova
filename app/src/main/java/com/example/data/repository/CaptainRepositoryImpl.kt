@@ -7,6 +7,7 @@ import com.example.domain.repository.CaptainRepository
 import com.example.domain.repository.OrderRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +50,11 @@ fun Order.toDeliveryTask(
         itemsSummary = itemsSummary,
         itemsList = items,
         specialInstructions = specialInstructions,
-        createdAtFormatted = createdAtFormatted
+        createdAtFormatted = createdAtFormatted,
+        restaurantLatitude = restaurantCoordinates?.latitude,
+        restaurantLongitude = restaurantCoordinates?.longitude,
+        dropoffLatitude = deliveryCoordinates?.latitude,
+        dropoffLongitude = deliveryCoordinates?.longitude
     )
 }
 
@@ -120,8 +125,12 @@ class CaptainRepositoryImpl(
     private val _availableTasks = MutableStateFlow<List<DeliveryTask>>(emptyList())
     override val availableTasks: StateFlow<List<DeliveryTask>> = _availableTasks.asStateFlow()
 
+    private val _queuedTasks = MutableStateFlow<List<DeliveryTask>>(emptyList())
+    override val queuedTasks: StateFlow<List<DeliveryTask>> = _queuedTasks.asStateFlow()
+
     init {
         refreshAvailableTasks()
+        loadAlternatePayoutPhone()
         // A trip already assigned to this captain is restored from the live order list: an accept
         // made before the app was closed, or an assignment made by dispatch, used to leave
         // "My Trip" empty because the active task only ever lived in memory.
@@ -176,9 +185,12 @@ class CaptainRepositoryImpl(
             val rejectedIds = _rejectedOrderIds.value
             val mode = _captainMode.value
             val now = System.currentTimeMillis()
+            val takenIds = _queuedTasks.value.map { it.orderId }.toSet() +
+                listOfNotNull(_activeTask.value?.orderId)
             _availableTasks.value = orderRepository.allOrders.value.filter { order ->
                 !rejectedIds.contains(order.id) &&
                     !rejectedIds.contains(order.orderNumber) &&
+                    !takenIds.contains(order.id) &&
                     DeliveryDispatch.isOfferedTo(order, mode, now)
             }.map { it.toDeliveryTask() }
         }
@@ -274,6 +286,57 @@ class CaptainRepositoryImpl(
             titleEn = "Order ${assignedTask.orderNumber} Accepted",
             messageAr = "توجه الآن إلى مطعم ${assignedTask.restaurantNameAr} لاستلام الطلب",
             messageEn = "Head to ${assignedTask.restaurantNameAr} for pickup",
+            timestampFormatted = "الآن",
+            type = CaptainNotificationType.REQUEST_ACCEPTED,
+            isRead = false
+        )
+        _notifications.update { listOf(notif) + it }
+
+        return true
+    }
+
+    /**
+     * Takes a second order whose restaurant is on the current route. The active trip is not
+     * touched: the new order waits in [queuedTasks] and starts when the active one is delivered.
+     */
+    override suspend fun acceptOnTheWayTask(orderId: String): Boolean {
+        if (!_isOnline.value) return false
+        if (_activeTask.value == null) return acceptTask(orderId)
+        if (_queuedTasks.value.any { it.orderId == orderId }) return false
+
+        val order = orderRepository.getOrderById(orderId) ?: return false
+        if (order.status != OrderStatus.READY_FOR_PICKUP) return false
+
+        val uid = auth.currentUser?.uid ?: return false
+        val profile = runCatching {
+            firestore.collection("users").document(uid).get().await()
+        }.getOrNull()
+        val captainName = profile?.getString("full_name")?.takeIf { it.isNotBlank() }
+            ?: auth.currentUser?.displayName?.takeIf { it.isNotBlank() }
+            ?: "كابتن DROVA"
+        val captainPhone = profile?.getString("phone")?.takeIf { it.isNotBlank() }
+            ?: auth.currentUser?.phoneNumber.orEmpty()
+
+        val assignSuccess = orderRepository.assignCaptainToOrder(
+            orderId = orderId,
+            captainId = uid,
+            captainName = captainName,
+            captainPhone = captainPhone
+        )
+        if (!assignSuccess) return false
+
+        val queued = (orderRepository.getOrderById(orderId) ?: order)
+            .toDeliveryTask()
+            .copy(status = OrderStatus.CAPTAIN_ASSIGNED)
+        _queuedTasks.update { it + queued }
+        refreshAvailableTasks()
+
+        val notif = CaptainNotification(
+            id = "notif_${System.currentTimeMillis()}",
+            titleAr = "تم إضافة طلب في سكتك ${queued.orderNumber}",
+            titleEn = "Order ${queued.orderNumber} added on your way",
+            messageAr = "هتستلمه من ${queued.restaurantNameAr} بعد ما تخلّص الطلب الحالي",
+            messageEn = "Collect it from ${queued.restaurantNameAr} after the current trip",
             timestampFormatted = "الآن",
             type = CaptainNotificationType.REQUEST_ACCEPTED,
             isRead = false
@@ -389,6 +452,22 @@ class CaptainRepositoryImpl(
                 _notifications.update { listOf(notifDelivered) + it }
 
                 _activeTask.value = null
+                val nextOnTheWay = _queuedTasks.value.firstOrNull()
+                if (nextOnTheWay != null) {
+                    _queuedTasks.update { list -> list.filterNot { it.orderId == nextOnTheWay.orderId } }
+                    _activeTask.value = nextOnTheWay
+                    val nextNotif = CaptainNotification(
+                        id = "notif_${System.currentTimeMillis()}",
+                        titleAr = "الطلب اللي في سكتك جاهز للاستلام",
+                        titleEn = "Your on-the-way order is ready",
+                        messageAr = "توجه إلى ${nextOnTheWay.restaurantNameAr} لاستلام ${nextOnTheWay.orderNumber}",
+                        messageEn = "Head to ${nextOnTheWay.restaurantNameAr} for ${nextOnTheWay.orderNumber}",
+                        timestampFormatted = "الآن",
+                        type = CaptainNotificationType.RESTAURANT_READY,
+                        isRead = false
+                    )
+                    _notifications.update { listOf(nextNotif) + it }
+                }
             }
             else -> {}
         }
@@ -469,11 +548,46 @@ class CaptainRepositoryImpl(
         refreshAvailableTasks()
     }
 
-    override suspend fun requestPayout(amountEgp: Double): Boolean {
+    private val _alternatePayoutPhone = MutableStateFlow<String?>(null)
+    override val alternatePayoutPhone: StateFlow<String?> = _alternatePayoutPhone.asStateFlow()
+
+    /** Loads the alternate payout number saved on the captain profile, if any. */
+    fun loadAlternatePayoutPhone() {
+        val uid = auth.currentUser?.uid ?: return
+        CoroutineScope(Dispatchers.IO).launch {
+            runCatching {
+                val doc = firestore.collection("users").document(uid).get().await()
+                val saved = doc.getString("alternatePayoutPhone")
+                if (!saved.isNullOrBlank()) _alternatePayoutPhone.value = saved
+            }
+        }
+    }
+
+    override suspend fun saveAlternatePayoutPhone(phone: String): Boolean {
+        val uid = auth.currentUser?.uid ?: return false
+        val trimmed = phone.trim()
+        if (trimmed.isBlank()) return false
+        return runCatching {
+            firestore.collection("users").document(uid)
+                .set(mapOf("alternatePayoutPhone" to trimmed), SetOptions.merge())
+                .await()
+            _alternatePayoutPhone.value = trimmed
+            true
+        }.getOrDefault(false)
+    }
+
+    override suspend fun requestPayout(
+        amountEgp: Double,
+        method: PayoutMethod?,
+        phone: String
+    ): Boolean {
         val currentBalance = _earnings.value.walletBalanceEgp
+        // A payout needs money in the wallet and a real destination.
+        if (currentBalance <= 0.0) return false
         if (amountEgp <= 0 || amountEgp > currentBalance) {
             return false
         }
+        if (method == null || phone.isBlank()) return false
 
         _earnings.update {
             it.copy(
@@ -484,8 +598,8 @@ class CaptainRepositoryImpl(
 
         val payoutTx = CaptainTransaction(
             id = "tx_${System.currentTimeMillis() % 100000}",
-            titleAr = "طلب سحب أرباح فوري",
-            titleEn = "Instant Payout Request",
+            titleAr = "سحب أرباح — ${method.labelAr}",
+            titleEn = "Payout - ${method.labelEn}",
             dateFormatted = "الآن",
             amountEgp = amountEgp,
             isCredit = false,
@@ -499,8 +613,8 @@ class CaptainRepositoryImpl(
             id = "notif_${System.currentTimeMillis()}",
             titleAr = "تم استلام طلب سحب الأرباح",
             titleEn = "Payout Request Received",
-            messageAr = "جاري تحويل مبلغ $amountEgp ج.م إلى حسابك المسجل",
-            messageEn = "Transfer of $amountEgp EGP in progress",
+            messageAr = "جاري تحويل $amountEgp ج.م عبر ${method.labelAr} على الرقم $phone",
+            messageEn = "Transfer of $amountEgp EGP via ${method.labelEn} to $phone",
             timestampFormatted = "الآن",
             type = CaptainNotificationType.EARNINGS_CREDITED,
             isRead = false

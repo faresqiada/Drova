@@ -141,8 +141,8 @@ fun DrovaNavHost(
 
         composable(Screen.RestaurantContactUs.route) {
             ContactUsScreen(
-                titleAr = "تواصل معنا",
-                titleEn = "Contact Us",
+                titleAr = "تواصل مع الإدارة",
+                titleEn = "Contact Administration",
                 onBackClick = { navController.popBackStack() }
             )
         }

@@ -88,5 +88,10 @@ data class DeliveryTask(
     val itemsSummary: String = "",
     val itemsList: List<OrderItem> = emptyList(),
     val specialInstructions: String = "",
-    val createdAtFormatted: String = "الآن"
+    val createdAtFormatted: String = "الآن",
+    // Coordinates of the two stops, used to tell whether another order is on the same route.
+    val restaurantLatitude: Double? = null,
+    val restaurantLongitude: Double? = null,
+    val dropoffLatitude: Double? = null,
+    val dropoffLongitude: Double? = null
 )

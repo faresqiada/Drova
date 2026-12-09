@@ -41,10 +41,12 @@ class CaptainViewModel(
     val earnings: StateFlow<CaptainEarnings> = captainRepository.earnings
     val shiftData: StateFlow<CaptainShiftData> = captainRepository.shiftData
     val availableTasks: StateFlow<List<DeliveryTask>> = captainRepository.availableTasks
+    val queuedTasks: StateFlow<List<DeliveryTask>> = captainRepository.queuedTasks
     val activeTask: StateFlow<DeliveryTask?> = captainRepository.activeTask
     val completedTasks: StateFlow<List<DeliveryTask>> = captainRepository.completedTasks
     val transactions: StateFlow<List<CaptainTransaction>> = captainRepository.transactions
     val notifications: StateFlow<List<CaptainNotification>> = captainRepository.notifications
+    val alternatePayoutPhone: StateFlow<String?> = captainRepository.alternatePayoutPhone
 
     val unreadNotificationsCount: StateFlow<Int> = captainRepository.notifications.map { list ->
         list.count { !it.isRead }
@@ -86,6 +88,18 @@ class CaptainViewModel(
                 onSuccess?.invoke()
             } else {
                 _userFeedbackMessage.value = "تعذر قبول الطلب (تأكد من حالة الاتصال وعدم وجود طلب نشط)"
+            }
+        }
+    }
+
+    fun acceptOnTheWay(orderId: String, onSuccess: (() -> Unit)? = null) {
+        viewModelScope.launch {
+            val success = captainRepository.acceptOnTheWayTask(orderId)
+            if (success) {
+                _userFeedbackMessage.value = "تم إضافة الطلب في سكتك، هيبدأ بعد ما تخلّص الطلب الحالي"
+                onSuccess?.invoke()
+            } else {
+                _userFeedbackMessage.value = "تعذر إضافة الطلب في سكتك"
             }
         }
     }
@@ -142,13 +156,22 @@ class CaptainViewModel(
         }
     }
 
-    fun requestPayout(amountEgp: Double, onResult: (Boolean) -> Unit) {
+    fun requestPayout(
+        amountEgp: Double,
+        method: PayoutMethod,
+        phone: String,
+        saveAsAlternate: Boolean = false,
+        onResult: (Boolean) -> Unit
+    ) {
         viewModelScope.launch {
-            val success = captainRepository.requestPayout(amountEgp)
-            if (success) {
-                _userFeedbackMessage.value = "تم إرسال طلب تحويل $amountEgp ج.م بنجاح"
+            val success = captainRepository.requestPayout(amountEgp, method, phone)
+            if (success && saveAsAlternate) {
+                captainRepository.saveAlternatePayoutPhone(phone)
+            }
+            _userFeedbackMessage.value = if (success) {
+                "تم إرسال طلب تحويل $amountEgp ج.م على ${method.labelAr}"
             } else {
-                _userFeedbackMessage.value = "الرصيد المتاح غير كافٍ لتحويل هذا المبلغ"
+                "تعذر إرسال الطلب — تأكد من الرصيد ووسيلة التحويل والرقم"
             }
             onResult(success)
         }

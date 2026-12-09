@@ -30,6 +30,7 @@ import com.example.presentation.captain.CaptainMainTab
 import com.example.presentation.captain.CaptainOrderOfferPolicy
 import com.example.presentation.captain.CaptainViewModel
 import com.example.ui.theme.*
+import kotlin.math.roundToInt
 
 @Composable
 fun CaptainHomeTab(
@@ -43,7 +44,9 @@ fun CaptainHomeTab(
     val earnings by captainViewModel.earnings.collectAsState()
     val availableTasks by captainViewModel.availableTasks.collectAsState()
     val activeTask by captainViewModel.activeTask.collectAsState()
-    val inYourWayTask = CaptainOrderOfferPolicy.findOrderInYourWay(activeTask, availableTasks)
+    val inYourWayOffer = CaptainOrderOfferPolicy.findOrderInYourWay(activeTask, availableTasks)
+    val inYourWayTask = inYourWayOffer?.task
+    val queuedTasks by captainViewModel.queuedTasks.collectAsState()
     var ignoredInYourWayOrderId by remember { mutableStateOf<String?>(null) }
     var showInYourWayDetails by remember { mutableStateOf(false) }
 
@@ -366,7 +369,11 @@ fun CaptainHomeTab(
         }
 
         // 4. Non-blocking "Order in your way" notification.
-        if (activeTask != null && inYourWayTask != null && ignoredInYourWayOrderId != inYourWayTask.orderId) {
+        val offer = inYourWayOffer
+        if (activeTask != null && offer != null && ignoredInYourWayOrderId != offer.task.orderId) {
+            @Suppress("NAME_SHADOWING")
+            val inYourWayTask = offer.task
+            val detourKmText = ((offer.detourDistanceKm * 10).roundToInt() / 10.0).toString()
             item {
                 Surface(
                     modifier = Modifier
@@ -400,6 +407,14 @@ fun CaptainHomeTab(
                             color = DrovaTextPrimary,
                             maxLines = 2
                         )
+                        Text(
+                            text = if (isAr)
+                                "$detourKmText كم من مسارك · +${offer.extraTimeMin} دقيقة · استلام ~${offer.pickupMinutes} دقيقة"
+                            else
+                                "$detourKmText km off your route · +${offer.extraTimeMin} min · ~${offer.pickupMinutes} min pickup",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = DrovaTextSecondary
+                        )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(
                                 onClick = { ignoredInYourWayOrderId = inYourWayTask.orderId },
@@ -416,7 +431,55 @@ fun CaptainHomeTab(
                             ) {
                                 Text(if (isAr) "التفاصيل" else "Details", color = Color.White)
                             }
+                            Button(
+                                onClick = {
+                                    captainViewModel.acceptOnTheWay(inYourWayTask.orderId) {
+                                        ignoredInYourWayOrderId = inYourWayTask.orderId
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).testTag("captain_order_in_your_way_accept"),
+                                colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Text(if (isAr) "أضفه لسكتي" else "Add to my trip", color = Color.White)
+                            }
                         }
+                    }
+                }
+            }
+        }
+
+        // 4b. Orders picked up on the way, waiting for the current trip to finish
+        if (queuedTasks.isNotEmpty()) {
+            item {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("captain_queued_orders_card"),
+                    shape = RoundedCornerShape(14.dp),
+                    color = DrovaSurface,
+                    border = BorderStroke(1.dp, DrovaTurquoise)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = if (isAr) "طلبات في سكتك" else "Orders on your way",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = DrovaTextPrimary
+                        )
+                        queuedTasks.forEach { queued ->
+                            Text(
+                                text = "${queued.orderNumber} · ${queued.restaurantNameAr} → ${queued.customerAddressAr}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = DrovaTextSecondary,
+                                maxLines = 2
+                            )
+                        }
+                        Text(
+                            text = if (isAr) "بتفتح تلقائيًا بعد ما تخلّص الطلب الحالي."
+                            else "They open automatically once the current trip is delivered.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = DrovaTextSecondary
+                        )
                     }
                 }
             }
@@ -552,6 +615,7 @@ fun CaptainHomeTab(
     }
 
     if (showInYourWayDetails && inYourWayTask != null) {
+        val detailOffer = inYourWayOffer
         AlertDialog(
             onDismissRequest = { showInYourWayDetails = false },
             title = { Text(if (isAr) "تفاصيل طلب في سكتك" else "Order in your way details") },
@@ -560,13 +624,32 @@ fun CaptainHomeTab(
                     Text("${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr}")
                     Text(drovaDigits(inYourWayTask.itemsSummary))
                     Text("+${drovaPrice(inYourWayTask.estimatedEarningsEgp)} · ${drovaCount(inYourWayTask.estimatedTimeMin)} دقيقة")
+                    if (detailOffer != null) {
+                        val detour = ((detailOffer.detourDistanceKm * 10).roundToInt() / 10.0).toString()
+                        Text(
+                            if (isAr)
+                                "المسافة عن مسارك: $detour كم\nوقت الاستلام المتوقع: ${detailOffer.pickupMinutes} دقيقة\nالزيادة في وقتك: ${detailOffer.extraTimeMin} دقيقة"
+                            else
+                                "Off your route: $detour km\nExpected pickup: ${detailOffer.pickupMinutes} min\nAdded to your time: ${detailOffer.extraTimeMin} min"
+                        )
+                    }
                     Text(
-                        if (isAr) "يمكنك قبول الطلب من القائمة لاحقًا. لن يتغير الطلب الحالي تلقائيًا."
-                        else "You can accept it from the list later. The active order will never change automatically."
+                        if (isAr) "الطلب الحالي مستمر زي ما هو، والطلب الجديد بيبدأ بعد تسليمه."
+                        else "The current order stays as it is; the new one starts after it is delivered."
                     )
                 }
             },
             confirmButton = {
+                TextButton(onClick = {
+                    captainViewModel.acceptOnTheWay(inYourWayTask.orderId) {
+                        showInYourWayDetails = false
+                        ignoredInYourWayOrderId = inYourWayTask.orderId
+                    }
+                }) {
+                    Text(if (isAr) "أضفه لسكتي" else "Add to my trip")
+                }
+            },
+            dismissButton = {
                 TextButton(onClick = { showInYourWayDetails = false }) {
                     Text(if (isAr) "إغلاق" else "Close")
                 }

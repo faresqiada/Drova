@@ -270,7 +270,7 @@ service cloud.firestore {
         ));
       allow update: if isAdmin() || (signedIn() && request.auth.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'displayName', 'phone', 'photoUrl', 'updatedAt'
+          'displayName', 'phone', 'photoUrl', 'updatedAt', 'alternatePayoutPhone'
         ]));
       allow delete: if isAdmin();
     }

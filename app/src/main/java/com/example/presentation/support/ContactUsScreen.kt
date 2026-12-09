@@ -57,18 +57,36 @@ data class ContactChannel(
 
 private fun approvedChannels(): List<ContactChannel> = listOf(
     ContactChannel(
-        id = "whatsapp",
-        labelAr = "واتساب",
-        labelEn = "WhatsApp",
+        id = "whatsapp_official",
+        labelAr = "واتساب دروفا الرسمي",
+        labelEn = "DROVA WhatsApp (official)",
+        value = DrovaSupportConfig.officialLine,
+        uri = "https://wa.me/${DrovaSupportConfig.officialLine.filter { it.isDigit() }}",
+        icon = Icons.Default.Chat,
+        action = "view"
+    ),
+    ContactChannel(
+        id = "call_official",
+        labelAr = "اتصال بخط دروفا",
+        labelEn = "Call DROVA line",
+        value = DrovaSupportConfig.officialLine,
+        uri = "tel:${DrovaSupportConfig.officialLine}",
+        icon = Icons.Default.Phone,
+        action = "dial"
+    ),
+    ContactChannel(
+        id = "whatsapp_admin",
+        labelAr = "واتساب الإدارة",
+        labelEn = "Admin WhatsApp",
         value = DrovaSupportConfig.phone,
         uri = DrovaSupportConfig.whatsappUrl,
         icon = Icons.Default.Chat,
         action = "view"
     ),
     ContactChannel(
-        id = "phone",
-        labelAr = "اتصال هاتفي",
-        labelEn = "Phone",
+        id = "call_admin",
+        labelAr = "اتصال بالإدارة",
+        labelEn = "Call admin",
         value = DrovaSupportConfig.phone,
         uri = "tel:${DrovaSupportConfig.phone}",
         icon = Icons.Default.Phone,
@@ -118,8 +136,8 @@ private fun openApprovedChannel(context: Context, channel: ContactChannel) {
 @Composable
 fun ContactUsScreen(
     onBackClick: () -> Unit,
-    titleAr: String = "تواصل معنا",
-    titleEn: String = "Contact Us",
+    titleAr: String = "تواصل مع الإدارة",
+    titleEn: String = "Contact Administration",
     modifier: Modifier = Modifier
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
@@ -177,6 +195,13 @@ fun ContactUsScreen(
                     )
                 }
             }
+
+            Text(
+                text = if (isAr) "خط دروفا الرسمي ورقم الإدارة تحت أمرك في أي وقت."
+                else "DROVA's official line and the admin number are available any time.",
+                style = MaterialTheme.typography.bodySmall,
+                color = DrovaTextSecondary
+            )
 
             channels.forEach { channel ->
                 // Phone numbers, URLs and handles are Latin text; isolate them so RTL does not flip them.
