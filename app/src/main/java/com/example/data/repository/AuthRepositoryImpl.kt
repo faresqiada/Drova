@@ -13,6 +13,7 @@ import com.example.data.auth.GoogleSignInException
 import com.example.data.local.source.SessionManager
 import com.example.data.remote.dto.*
 import com.example.data.remote.source.AuthRemoteDataSource
+import com.example.domain.model.DrovaLoginIdentity
 import com.example.domain.model.CaptainMode
 import com.example.domain.model.User
 import com.example.domain.model.UserRole

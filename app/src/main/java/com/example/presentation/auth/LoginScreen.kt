@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.BuildConfig
 import com.example.core.designsystem.*
+import com.example.domain.model.DrovaLoginIdentity
 import com.example.domain.model.UserRole
 import com.example.ui.theme.*
 
@@ -71,8 +72,8 @@ fun LoginScreen(
     val isFormValid = DrovaLoginIdentity.isValidIdentifier(email) && password.length >= 6
 
     fun performLogin() {
-        emailError = if (!email.contains("@")) {
-            if (isAr) "يرجى إدخال البريد الإلكتروني" else "Please enter your email address"
+        emailError = if (!DrovaLoginIdentity.isValidIdentifier(email)) {
+            if (isAr) "يرجى إدخال رقم الهاتف أو البريد الإلكتروني" else "Please enter your phone number or email"
         } else null
 
         passwordError = if (password.length < 6) {
@@ -247,8 +248,8 @@ fun LoginScreen(
                         email = it
                         if (emailError != null) emailError = null
                     },
-                    label = if (isAr) "البريد الإلكتروني" else "Email",
-                    placeholder = if (isAr) "مثال: name@example.com" else "e.g. name@example.com",
+                    label = if (isAr) "رقم الهاتف أو البريد الإلكتروني" else "Phone number or email",
+                    placeholder = if (isAr) "مثال: 01029936616" else "e.g. 01029936616",
                     leadingIcon = Icons.Default.Email,
                     isError = emailError != null,
                     errorMessage = emailError,
