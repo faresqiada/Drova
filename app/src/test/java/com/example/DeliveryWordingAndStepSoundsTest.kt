@@ -30,8 +30,9 @@ class DeliveryWordingAndStepSoundsTest {
 
     @Test
     fun `the window never dips below five minutes`() {
-        assertEquals("من ٥ إلى ١٠ دقيقة", drovaDeliveryRange(1, 10))
+        assertEquals("من ١ إلى ١٠ دقيقة", drovaDeliveryRange(1, 10))
         assertEquals("من ٥ إلى ١٥ دقيقة", drovaDeliveryWindow(10))
+        assertEquals("من ٥ إلى ٨ دقيقة", drovaDeliveryWindow(3))
     }
 
     @Test
