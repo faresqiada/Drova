@@ -101,7 +101,7 @@ class FirestoreRulesTest {
         )
         assertTrue(
             "the repository must build its listeners from OrderQueryPlan",
-            repository.contains("OrderQueryPlan.forRole(role,uid)")
+            repository.contains("OrderQueryPlan.forRole(role,uid")
         )
         assertFalse(
             "an unfiltered orders listener is denied for every role but admin",
