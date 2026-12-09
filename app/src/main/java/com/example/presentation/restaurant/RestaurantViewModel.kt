@@ -148,7 +148,8 @@ class RestaurantViewModel(
     val currentUser: StateFlow<User?> = authRepository.currentUser
 
     val restaurantData: StateFlow<Restaurant?> = restaurantRepository.restaurants.combine(currentUser) { list, user ->
-        list.find { it.id == (user?.id ?: "rest_1") } ?: list.firstOrNull()
+        val uid = user?.id
+        list.find { uid != null && (it.id == uid || it.ownerUid == uid) } ?: list.firstOrNull()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     // ==========================================

@@ -15,6 +15,8 @@ data class MenuItem(
 
 data class Restaurant(
     val id: String,
+    /** Firebase uid of the account that owns this restaurant; lets an account write its own record. */
+    val ownerUid: String? = null,
     val nameAr: String,
     val nameEn: String,
     val categoryAr: String,

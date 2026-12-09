@@ -180,7 +180,10 @@ service cloud.firestore {
     match /restaurants/{restaurantId} {
       // Any signed-in user browses restaurants; only the owner (document id == uid) or an admin writes.
       allow read: if signedIn();
-      allow write: if isAdmin() || (isRestaurant() && restaurantId == request.auth.uid);
+      // A restaurant owns the record whose ownerUid is its uid, even when the document id is not the uid.
+      allow write: if isAdmin()
+        || (isRestaurant() && (restaurantId == request.auth.uid
+          || resource.data.ownerUid == request.auth.uid));
     }
 
     match /captains/{captainId} {
