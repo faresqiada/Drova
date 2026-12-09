@@ -1,5 +1,17 @@
 package com.example.domain.model
 
+/** Discriminator values for [Order.requestType]. */
+object OrderRequestType {
+    const val RESTAURANT_DELIVERY = "RESTAURANT_DELIVERY"
+}
+
+/** Dispatch targeting stages for a restaurant delivery request. */
+object DispatchStage {
+    const val SHIFT = "SHIFT"
+    const val FREE = "FREE"
+    const val ASSIGNED = "ASSIGNED"
+}
+
 /**
  * Shared canonical Order Item representation across DROVA modules.
  */
@@ -124,6 +136,10 @@ data class Order(
     val requestType: String = "",
     /** Optional restaurant-selected delivery zone for restaurant-originated requests. */
     val deliveryZone: String? = null,
+    /** Which captains a restaurant delivery request is offered to: SHIFT first, then FREE. */
+    val dispatchStage: String = "",
+    /** When the shift-only window of a restaurant delivery request closes (epoch millis). */
+    val dispatchUntilMillis: Long = 0L,
     
     // Audit & Reasons
     val timeline: List<OrderTimelineEvent> = emptyList(),
@@ -136,6 +152,9 @@ data class Order(
     
     val isActive: Boolean get() = status.isActive
     val isTerminal: Boolean get() = status.isTerminal
+
+    /** True when this order is the restaurant asking DROVA for a captain. */
+    val isRestaurantDeliveryRequest: Boolean get() = requestType == OrderRequestType.RESTAURANT_DELIVERY
     
     /**
      * Estimated net payout to the restaurant after platform commission (e.g. 12%)

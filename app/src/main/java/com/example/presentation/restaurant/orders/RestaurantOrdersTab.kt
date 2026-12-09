@@ -132,6 +132,7 @@ fun RestaurantOrdersTab(
                             OrderQueueFilter.NEW -> allRestaurantOrders.count { it.status == OrderStatus.CREATED || it.status == OrderStatus.RESTAURANT_CONFIRMED }
                             OrderQueueFilter.PREPARING -> allRestaurantOrders.count { it.status == OrderStatus.PREPARING }
                             OrderQueueFilter.READY -> allRestaurantOrders.count { it.status == OrderStatus.READY_FOR_PICKUP }
+                            OrderQueueFilter.DELIVERY -> allRestaurantOrders.count { it.isRestaurantDeliveryRequest }
                             OrderQueueFilter.COMPLETED -> allRestaurantOrders.count { it.status.isTerminal || it.status == OrderStatus.DELIVERED || it.status == OrderStatus.ON_THE_WAY || it.status == OrderStatus.PICKED_UP || it.status == OrderStatus.CAPTAIN_ASSIGNED }
                         }
                         val isSelected = selectedFilter == filter

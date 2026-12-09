@@ -7,6 +7,7 @@ import com.example.data.pickupproof.PickupProofService
 import com.example.domain.model.Order
 import com.example.domain.model.OrderCoordinates
 import com.example.domain.model.OrderItem
+import com.example.domain.model.OrderRequestType
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.OrderTimelineEvent
 import com.example.domain.model.PaymentMethod
@@ -114,7 +115,9 @@ class OrderRepositoryImpl(
     override suspend fun createOrder(order: Order): DrovaResult<String> {
         val uid = auth.currentUser?.uid
             ?: return error(DrovaError.Network.Unauthorized(), "لازم تسجل دخول الأول.", "You must be signed in first.")
-        if (order.restaurantId.isBlank() || order.items.isEmpty()) {
+        // A restaurant delivery request carries no basket, so only a customer order needs items.
+        val isRestaurantDelivery = order.requestType == OrderRequestType.RESTAURANT_DELIVERY
+        if (order.restaurantId.isBlank() || (order.items.isEmpty() && !isRestaurantDelivery)) {
             return error(
                 DrovaError.Domain.ValidationFailed("order", "missing restaurant or items"),
                 "الطلب ناقص بيانات.",
@@ -444,6 +447,8 @@ class OrderRepositoryImpl(
             specialInstructions = getString("specialInstructions").orEmpty(),
             requestType = getString("requestType").orEmpty(),
             deliveryZone = getString("deliveryZone"),
+            dispatchStage = getString("dispatchStage").orEmpty(),
+            dispatchUntilMillis = getLong("dispatchUntilMillis") ?: 0L,
             timeline = timeline(),
             cancellationReason = getString("cancellationReason"),
             rejectionReason = getString("rejectionReason")
@@ -486,6 +491,8 @@ class OrderRepositoryImpl(
         "specialInstructions" to specialInstructions,
         "requestType" to requestType,
         "deliveryZone" to deliveryZone,
+        "dispatchStage" to dispatchStage,
+        "dispatchUntilMillis" to dispatchUntilMillis,
         "timeline" to timeline.map { it.toMap() },
         "cancellationReason" to cancellationReason,
         "rejectionReason" to rejectionReason

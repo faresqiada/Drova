@@ -33,6 +33,7 @@ enum class OrderQueueFilter(
     NEW("جديد", "New"),
     PREPARING("قيد التحضير", "Preparing"),
     READY("جاهز للاستلام", "Ready"),
+    DELIVERY("طلبات دليفري", "Delivery requests"),
     COMPLETED("مكتمل / سابق", "Completed")
 }
 
@@ -61,11 +62,66 @@ sealed interface DeliveryRequestState {
     data class Error(val message: String) : DeliveryRequestState
 }
 
-val DrovaDeliveryZones = listOf(
-    "أحياء 6 أكتوبر",
-    "أحياء حدائق أكتوبر",
-    "أحياء الشيخ زايد"
+sealed interface ComplaintState {
+    data object Idle : ComplaintState
+    data object Sending : ComplaintState
+    data object Sent : ComplaintState
+    data class Error(val message: String) : ComplaintState
+}
+
+/** A delivery area the restaurant can pick when it asks DROVA for a captain. */
+data class DeliveryAreaGroup(
+    val cityAr: String,
+    val cityEn: String,
+    val areas: List<String>
 )
+
+/**
+ * Areas DROVA covers around 6th of October: every district of 6th of October city, Hadayek October
+ * and Sheikh Zayed. Districts are the official residential ones; coverage grows as captains join.
+ */
+val DrovaDeliveryAreaGroups: List<DeliveryAreaGroup> = listOf(
+    DeliveryAreaGroup(
+        cityAr = "6 أكتوبر",
+        cityEn = "6th of October",
+        areas = listOf(
+            "الحي الأول", "الحي الثاني", "الحي الثالث", "الحي الرابع", "الحي الخامس",
+            "الحي السادس", "الحي السابع", "الحي الثامن", "الحي التاسع", "الحي العاشر",
+            "الحي الحادي عشر", "الحي الثاني عشر",
+            "الحي المتميز", "حي الورود", "حي البشاير", "حي الأشجار", "الحصري",
+            "غرب سوميد", "جنوب الأحياء السكنية", "المنطقة السياحية الشمالية",
+            "المنطقة الصناعية", "مدينة الإنتاج الإعلامي", "دريم لاند"
+        )
+    ),
+    DeliveryAreaGroup(
+        cityAr = "حدائق أكتوبر",
+        cityEn = "Hadayek October",
+        areas = listOf(
+            "الحي الأول", "الحي الثاني", "الحي الثالث", "الحي الرابع", "الحي الخامس",
+            "الحي الإيطالي", "الحي الإسباني", "حي المنتزه", "حي اللوتس", "المدينة المنورة",
+            "ابني بيتك 1", "ابني بيتك 2", "ابني بيتك 3", "ابني بيتك 4", "ابني بيتك 5",
+            "واحة أكتوبر", "القرية الكونية"
+        )
+    ),
+    DeliveryAreaGroup(
+        cityAr = "الشيخ زايد",
+        cityEn = "Sheikh Zayed",
+        areas = listOf(
+            "الحي الأول", "الحي الثاني", "الحي الثالث", "الحي الرابع", "الحي الخامس",
+            "الحي السادس", "الحي السابع", "الحي الثامن", "الحي التاسع", "الحي العاشر",
+            "الحي الحادي عشر", "الحي الثاني عشر", "الحي الثالث عشر", "الحي الرابع عشر",
+            "الحي الخامس عشر", "الحي السادس عشر", "الحي السابع عشر", "الحي الثامن عشر",
+            "الحي التاسع عشر", "الحي العشرون", "حدائق المهندسين"
+        )
+    )
+)
+
+/** "6 أكتوبر — الحي الأول" style labels, so the same district name in two cities stays distinct. */
+fun deliveryZoneLabel(cityAr: String, area: String): String = "$cityAr — $area"
+
+val DrovaDeliveryZones: List<String> = DrovaDeliveryAreaGroups.flatMap { group ->
+    group.areas.map { area -> deliveryZoneLabel(group.cityAr, area) }
+}
 
 data class SettlementRecord(
     val id: String,
@@ -103,6 +159,60 @@ class RestaurantViewModel(
 
     private val _deliveryRequestState = MutableStateFlow<DeliveryRequestState>(DeliveryRequestState.Idle)
     val deliveryRequestState: StateFlow<DeliveryRequestState> = _deliveryRequestState.asStateFlow()
+
+    // Delivery-only switch: local value first so the switch never flips back on navigation,
+    // then written to the restaurant document so it survives a restart.
+    private val _deliveryOnlyOverride = MutableStateFlow<Boolean?>(null)
+    val deliveryOnly: StateFlow<Boolean> = combine(restaurantData, _deliveryOnlyOverride) { restaurant, override ->
+        override ?: restaurant?.deliveryOnly ?: false
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    fun setDeliveryOnly(enabled: Boolean) {
+        _deliveryOnlyOverride.value = enabled
+        val restaurantId = restaurantData.value?.id ?: currentUser.value?.id ?: return
+        viewModelScope.launch {
+            runCatching { restaurantRepository.setDeliveryOnly(restaurantId, enabled) }
+        }
+    }
+
+    private val _complaintState = MutableStateFlow<ComplaintState>(ComplaintState.Idle)
+    val complaintState: StateFlow<ComplaintState> = _complaintState.asStateFlow()
+
+    fun resetComplaintState() {
+        _complaintState.value = ComplaintState.Idle
+    }
+
+    fun submitComplaint(subject: String, body: String, orderId: String? = null) {
+        if (subject.isBlank() || body.isBlank()) {
+            _complaintState.value = ComplaintState.Error("اكتب موضوع الشكوى وتفاصيلها الأول.")
+            return
+        }
+        _complaintState.value = ComplaintState.Sending
+        viewModelScope.launch {
+            val saved = runCatching {
+                restaurantRepository.submitComplaint(
+                    authorRole = UserRole.RESTAURANT.name,
+                    subject = subject.trim(),
+                    body = body.trim(),
+                    orderId = orderId?.trim().orEmpty()
+                )
+            }.getOrDefault(false)
+            _complaintState.value = if (saved) {
+                triggerAlert(
+                    RestaurantAlert(
+                        titleAr = "تم تسجيل الشكوى",
+                        titleEn = "Complaint registered",
+                        messageAr = "وصلت الشكوى للإدارة، وهيظهرلك ردها هنا.",
+                        messageEn = "The complaint reached the admin team.",
+                        type = AlertType.SUCCESS
+                    )
+                )
+                ComplaintState.Sent
+            } else {
+                ComplaintState.Error("الشكوى متسجلتش. جرّب تاني بعد لحظة.")
+            }
+        }
+    }
 
     fun selectTab(tab: RestaurantMainTab) {
         _selectedTab.value = tab
@@ -151,6 +261,9 @@ class RestaurantViewModel(
                 platformFeeEgp = 0.0,
                 totalEgp = 0.0,
                 status = OrderStatus.READY_FOR_PICKUP,
+                // Shift captains get one minute on their own before free-mode captains see it.
+                dispatchStage = DispatchStage.SHIFT,
+                dispatchUntilMillis = now + DeliveryDispatch.SHIFT_WINDOW_MILLIS,
                 createdAtFormatted = currentFormattedTime(),
                 estimatedArrivalMin = 0,
                 specialInstructions = "RESTAURANT_DELIVERY|zone=$zone",
@@ -176,7 +289,7 @@ class RestaurantViewModel(
                         RestaurantAlert(
                             titleAr = "تم إرسال طلب الكابتن",
                             titleEn = "Captain request sent",
-                            messageAr = "تم إنشاء طلب دليفري حقيقي لمنطقة $zone",
+                            messageAr = "طلب دليفري حقيقي اتفتح لمنطقة $zone — رايح الأول لكباتن الوردية، وبعد دقيقة لكل الكباتن لو محدش قبل",
                             messageEn = "A real delivery request was created for $zone",
                             type = AlertType.SUCCESS
                         )
@@ -205,6 +318,11 @@ class RestaurantViewModel(
         orders.filter { it.restaurantId == restId || it.restaurantId.isEmpty() }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** The delivery-only requests this restaurant asked DROVA for, newest first. */
+    val restaurantDeliveryRequests: StateFlow<List<Order>> = restaurantOrders.map { orders ->
+        orders.filter { it.isRestaurantDeliveryRequest }.sortedByDescending { it.createdAtMillis }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     private val _selectedQueueFilter = MutableStateFlow(OrderQueueFilter.ALL)
     val selectedQueueFilter: StateFlow<OrderQueueFilter> = _selectedQueueFilter.asStateFlow()
 
@@ -222,6 +340,7 @@ class RestaurantViewModel(
                 OrderQueueFilter.NEW -> order.status == OrderStatus.CREATED || order.status == OrderStatus.RESTAURANT_CONFIRMED
                 OrderQueueFilter.PREPARING -> order.status == OrderStatus.PREPARING
                 OrderQueueFilter.READY -> order.status == OrderStatus.READY_FOR_PICKUP || order.status == OrderStatus.CAPTAIN_ASSIGNED
+                OrderQueueFilter.DELIVERY -> order.isRestaurantDeliveryRequest
                 OrderQueueFilter.COMPLETED -> order.status.isTerminal || order.status == OrderStatus.DELIVERED || order.status == OrderStatus.ON_THE_WAY || order.status == OrderStatus.PICKED_UP
             }
             val matchQuery = query.isBlank() ||
@@ -470,6 +589,10 @@ class RestaurantViewModel(
         val cats = rest?.menu?.map { it.category }?.distinct().orEmpty()
         listOf("الكل") + cats
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), listOf("الكل"))
+
+    /** Every item on the menu, unfiltered: the offers strip and the section headers read it. */
+    val allMenuItems: StateFlow<List<MenuItem>> = restaurantData.map { it?.menu.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val filteredMenuItems: StateFlow<List<MenuItem>> = combine(
         restaurantData,

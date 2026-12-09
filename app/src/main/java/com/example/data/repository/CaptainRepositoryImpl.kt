@@ -10,6 +10,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -138,15 +139,28 @@ class CaptainRepositoryImpl(
             }
         }
         CoroutineScope(Dispatchers.Unconfined).launch {
-            combine(orderRepository.allOrders, _isOnline, _rejectedOrderIds) { orders, isOnline, rejectedIds ->
+            // The shift-only window on a restaurant delivery request lapses by itself, so the list
+            // is re-evaluated on a light ticker as well as whenever the data or the mode changes.
+            val ticker = flow {
+                while (true) {
+                    emit(System.currentTimeMillis())
+                    delay(5_000L)
+                }
+            }
+            combine(
+                orderRepository.allOrders,
+                _isOnline,
+                _rejectedOrderIds,
+                _captainMode,
+                ticker
+            ) { orders, isOnline, rejectedIds, mode, now ->
                 if (!isOnline) {
                     emptyList()
                 } else {
                     orders.filter { order ->
-                        order.status == OrderStatus.READY_FOR_PICKUP &&
-                        order.captainId == null &&
                         !rejectedIds.contains(order.id) &&
-                        !rejectedIds.contains(order.orderNumber)
+                            !rejectedIds.contains(order.orderNumber) &&
+                            DeliveryDispatch.isOfferedTo(order, mode, now)
                     }.map { it.toDeliveryTask() }
                 }
             }.collect { list ->
@@ -160,11 +174,12 @@ class CaptainRepositoryImpl(
             _availableTasks.value = emptyList()
         } else {
             val rejectedIds = _rejectedOrderIds.value
+            val mode = _captainMode.value
+            val now = System.currentTimeMillis()
             _availableTasks.value = orderRepository.allOrders.value.filter { order ->
-                order.status == OrderStatus.READY_FOR_PICKUP &&
-                order.captainId == null &&
                 !rejectedIds.contains(order.id) &&
-                !rejectedIds.contains(order.orderNumber)
+                    !rejectedIds.contains(order.orderNumber) &&
+                    DeliveryDispatch.isOfferedTo(order, mode, now)
             }.map { it.toDeliveryTask() }
         }
     }

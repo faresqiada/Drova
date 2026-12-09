@@ -22,5 +22,16 @@ interface RestaurantRepository {
         phone: String,
         openingHours: String
     )
+
+    /** Delivery-only mode for this restaurant; kept in Firestore so it survives a restart. */
+    suspend fun setDeliveryOnly(restaurantId: String, enabled: Boolean)
+
+    /** Files a complaint the restaurant raised; stored in the complaints collection. */
+    suspend fun submitComplaint(
+        authorRole: String,
+        subject: String,
+        body: String,
+        orderId: String?
+    ): Boolean
 }
 

@@ -35,6 +35,8 @@ data class Restaurant(
     val monthlySubscriptionEgp: Double = 450.0,
     val subscriptionRenewalDate: String = "15 سبتمبر 2026",
     val menu: List<MenuItem> = emptyList(),
+    /** Restaurant asked DROVA for delivery only; saved so it survives tab changes and restarts. */
+    val deliveryOnly: Boolean = false,
     /** Branch coordinates, filled once the owner supplies the location. Null means unknown. */
     val latitude: Double? = null,
     val longitude: Double? = null

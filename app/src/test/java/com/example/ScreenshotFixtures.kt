@@ -90,6 +90,15 @@ class ScreenshotRestaurantRepository(
         phone: String,
         openingHours: String
     ) = Unit
+
+    override suspend fun setDeliveryOnly(restaurantId: String, enabled: Boolean) = Unit
+
+    override suspend fun submitComplaint(
+        authorRole: String,
+        subject: String,
+        body: String,
+        orderId: String?
+    ): Boolean = true
 }
 
 class ScreenshotOrderRepository : OrderRepository {

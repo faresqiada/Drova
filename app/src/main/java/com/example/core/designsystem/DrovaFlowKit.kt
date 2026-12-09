@@ -124,6 +124,28 @@ fun drovaDishPhoto(seed: String): Int {
     return photos[(seed.hashCode() and Int.MAX_VALUE) % photos.size]
 }
 
+/**
+ * The photo that belongs to a menu section, so a card never shows a steak on an iced latte.
+ * Unknown sections fall back to the shared dish pool.
+ */
+fun drovaMenuCategoryPhoto(category: String, seed: String = ""): Int {
+    val key = category.uppercase(Locale.US)
+    return when {
+        key.contains("MOJITO") -> com.example.R.drawable.menu_mojito
+        key.contains("MATCHA") -> com.example.R.drawable.menu_matcha
+        key.contains("ICED") -> com.example.R.drawable.menu_iced
+        key.contains("SOFT") || key.contains("WATER") -> com.example.R.drawable.menu_iced
+        key.contains("HOT") || key.contains("COFFEE") -> com.example.R.drawable.menu_hot
+        key.contains("TIRAMISU") || key.contains("CUP") -> com.example.R.drawable.menu_cup
+        key.contains("CHEESE") -> com.example.R.drawable.menu_cheesecake
+        key.contains("COMBO") -> com.example.R.drawable.menu_combo
+        key.contains("ROLL") || key.contains("BOX") || key.contains("OVEN") ||
+            key.contains("MINI") || key.contains("BAKE") || key.contains("EXTRA") ->
+            com.example.R.drawable.menu_rolls
+        else -> drovaDishPhoto(seed.ifBlank { category })
+    }
+}
+
 /** Header: the circle back control sits at the reading start, the title under it. */
 @Composable
 fun DrovaFlowHeader(

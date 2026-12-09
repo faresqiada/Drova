@@ -3,6 +3,7 @@ package com.example.data.repository
 import com.example.domain.model.MenuItem
 import com.example.domain.model.Restaurant
 import com.example.domain.repository.RestaurantRepository
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -20,7 +21,8 @@ import kotlinx.coroutines.tasks.await
  * Reads are open to any signed-in user; writes go through the owner or an admin.
  */
 class RestaurantRepositoryImpl(
-    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
+    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 ) : RestaurantRepository {
 
     private val _restaurants = MutableStateFlow<List<Restaurant>>(emptyList())
@@ -86,6 +88,34 @@ class RestaurantRepositoryImpl(
         )
     }
 
+    override suspend fun setDeliveryOnly(restaurantId: String, enabled: Boolean) {
+        updateDocument(restaurantId, mapOf("deliveryOnly" to enabled))
+    }
+
+    override suspend fun submitComplaint(
+        authorRole: String,
+        subject: String,
+        body: String,
+        orderId: String?
+    ): Boolean = try {
+        val uid = auth.currentUser?.uid ?: return false
+        firestore.collection(COMPLAINTS).document().set(
+            mapOf(
+                "authorUid" to uid,
+                "authorRole" to authorRole,
+                "subject" to subject,
+                "body" to body,
+                "orderId" to orderId.orEmpty(),
+                "status" to "OPEN",
+                "createdAt" to FieldValue.serverTimestamp(),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+        ).await()
+        true
+    } catch (_: Exception) {
+        false
+    }
+
     private suspend fun updateDocument(restaurantId: String, fields: Map<String, Any>) {
         firestore.collection(COLLECTION).document(restaurantId)
             .update(fields + mapOf("updatedAt" to FieldValue.serverTimestamp()))
@@ -122,6 +152,7 @@ class RestaurantRepositoryImpl(
             monthlySubscriptionEgp = getDouble("monthlySubscriptionEgp") ?: 0.0,
             subscriptionRenewalDate = getString("subscriptionRenewalDate").orEmpty(),
             menu = menuItems(),
+            deliveryOnly = getBoolean("deliveryOnly") ?: false,
             latitude = getDouble("latitude"),
             longitude = getDouble("longitude")
         )
@@ -159,5 +190,6 @@ class RestaurantRepositoryImpl(
 
     private companion object {
         const val COLLECTION = "restaurants"
+        const val COMPLAINTS = "complaints"
     }
 }

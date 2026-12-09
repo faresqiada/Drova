@@ -68,10 +68,23 @@ service cloud.firestore {
             && resource.data.status == 'READY_FOR_PICKUP'
             && resource.data.captainId == null);
 
-      allow create: if isCustomer()
-        && request.resource.data.customerId == request.auth.uid
-        && request.resource.data.status == 'CREATED'
-        && !request.resource.data.keys().hasAny(['pickupProof', 'pickupProofId']);
+      // A customer places a basket order. A restaurant may also raise its own delivery request:
+      // no basket, ready for pickup straight away, and only ever on itself.
+      allow create: if (
+          isCustomer()
+          && request.resource.data.customerId == request.auth.uid
+          && request.resource.data.status == 'CREATED'
+          && !request.resource.data.keys().hasAny(['pickupProof', 'pickupProofId'])
+        )
+        || (
+          isRestaurant()
+          && request.resource.data.restaurantId == request.auth.uid
+          && request.resource.data.status == 'READY_FOR_PICKUP'
+          && request.resource.data.requestType == 'RESTAURANT_DELIVERY'
+          && (!request.resource.data.keys().hasAny(['captainId'])
+              || request.resource.data.captainId == null)
+          && !request.resource.data.keys().hasAny(['pickupProof', 'pickupProofId'])
+        );
 
       // Admin order writes are limited to documented state-machine transitions.
       allow update: if (
@@ -107,6 +120,18 @@ service cloud.firestore {
             || (resource.data.status == 'RESTAURANT_CONFIRMED' && request.resource.data.status == 'PREPARING')
             || (resource.data.status == 'PREPARING' && request.resource.data.status == 'READY_FOR_PICKUP')
           )
+        )
+        || (
+          // A captain takes a ready order that nobody has claimed yet. The claim is the only
+          // thing they may change, and only on their own uid.
+          isCaptain()
+          && resource.data.status == 'READY_FOR_PICKUP'
+          && resource.data.captainId == null
+          && request.resource.data.status == 'CAPTAIN_ASSIGNED'
+          && request.resource.data.captainId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'captainId', 'captainName', 'captainPhone', 'status', 'timeline', 'updatedAt'
+          ])
         )
         || (
           isAssignedCaptain(orderId)

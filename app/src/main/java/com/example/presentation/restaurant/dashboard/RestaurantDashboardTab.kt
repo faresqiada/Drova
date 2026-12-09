@@ -56,7 +56,9 @@ fun RestaurantDashboardTab(
 
     var orderToReject by remember { mutableStateOf<Order?>(null) }
     var showDeliveryZoneDialog by remember { mutableStateOf(false) }
-    var selectedDeliveryZone by remember { mutableStateOf(DrovaDeliveryZones.first()) }
+    var selectedDeliveryCity by remember { mutableStateOf(DrovaDeliveryAreaGroups.first().cityAr) }
+    var selectedDeliveryArea by remember { mutableStateOf(DrovaDeliveryAreaGroups.first().areas.first()) }
+    var deliveryZoneQuery by remember { mutableStateOf("") }
     val deliveryRequestState by restaurantViewModel.deliveryRequestState.collectAsState()
 
     // Dialog for full order details
@@ -396,16 +398,63 @@ fun RestaurantDashboardTab(
             onDismissRequest = { if (deliveryRequestState !is DeliveryRequestState.Loading) showDeliveryZoneDialog = false },
             title = { Text(if (isAr) "اختر منطقة التوصيل" else "Choose delivery zone") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    DrovaDeliveryZones.forEach { zone ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { selectedDeliveryZone = zone },
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(selected = selectedDeliveryZone == zone, onClick = { selectedDeliveryZone = zone })
-                            Text(zone, modifier = Modifier.padding(start = 8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = deliveryZoneQuery,
+                        onValueChange = { deliveryZoneQuery = it },
+                        label = { Text(if (isAr) "دوّر على منطقتك" else "Search your area") },
+                        singleLine = true,
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("delivery_zone_search")
+                    )
+                    val query = deliveryZoneQuery.trim()
+                    LazyColumn(modifier = Modifier.heightIn(max = 340.dp)) {
+                        DrovaDeliveryAreaGroups.forEach { group ->
+                            val areas = group.areas.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
+                            if (areas.isEmpty()) return@forEach
+                            item(key = "city_${group.cityAr}") {
+                                Text(
+                                    text = group.cityAr,
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = DrovaTurquoiseHover
+                                    ),
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                                )
+                            }
+                            items(areas, key = { "${group.cityAr}_$it" }) { area ->
+                                val isSelected = selectedDeliveryCity == group.cityAr && selectedDeliveryArea == area
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            selectedDeliveryCity = group.cityAr
+                                            selectedDeliveryArea = area
+                                        },
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = {
+                                            selectedDeliveryCity = group.cityAr
+                                            selectedDeliveryArea = area
+                                        }
+                                    )
+                                    Text(area, modifier = Modifier.padding(start = 4.dp))
+                                }
+                            }
                         }
                     }
+                    Text(
+                        text = if (isAr) "المختار: ${deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea)}"
+                        else "Selected: $selectedDeliveryCity — $selectedDeliveryArea",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = DrovaTextPrimary
+                        )
+                    )
                 }
             },
             confirmButton = {
@@ -413,7 +462,9 @@ fun RestaurantDashboardTab(
                     enabled = deliveryRequestState !is DeliveryRequestState.Loading,
                     onClick = {
                         showDeliveryZoneDialog = false
-                        restaurantViewModel.submitDeliveryRequest(selectedDeliveryZone)
+                        restaurantViewModel.submitDeliveryRequest(
+                            deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea)
+                        )
                     }
                 ) { Text(if (deliveryRequestState is DeliveryRequestState.Loading) "جارٍ الإرسال…" else "طلب كابتن") }
             },

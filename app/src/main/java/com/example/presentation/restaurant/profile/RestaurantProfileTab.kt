@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
 import com.example.domain.model.Restaurant
 import com.example.domain.model.UserRole
+import com.example.presentation.restaurant.ComplaintState
 import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.ui.theme.*
 
@@ -38,7 +39,9 @@ fun RestaurantProfileTab(
     val currentUser by restaurantViewModel.currentUser.collectAsState()
 
     var showEditProfileDialog by remember { mutableStateOf(false) }
-    var deliveryOnly by remember { mutableStateOf(false) }
+    val deliveryOnly by restaurantViewModel.deliveryOnly.collectAsState()
+    val complaintState by restaurantViewModel.complaintState.collectAsState()
+    var showComplaintDialog by remember { mutableStateOf(false) }
     var showCaptainRequestDialog by remember { mutableStateOf(false) }
     var captainRequestCount by remember { mutableStateOf("1") }
     var captainRequestNotes by remember { mutableStateOf("") }
@@ -229,7 +232,6 @@ fun RestaurantProfileTab(
                     // Tier Included Benefits
                     val benefits = listOf(
                         "أولوية الظهور للعملاء في نطاق 6 أكتوبر والشيخ زايد وحدائق أكتوبر",
-                        "نسبة عمولة مخفضة 12% على جميع الطلبات",
                         "توزيع وتوجيه تلقائي ذكي لأقرب كباتن DROVA",
                         "لوحة تحكم تشغيلية متقدمة وإشعارات حية فورية"
                     )
@@ -291,7 +293,7 @@ fun RestaurantProfileTab(
                         }
                         Switch(
                             checked = deliveryOnly,
-                            onCheckedChange = { deliveryOnly = it },
+                            onCheckedChange = { restaurantViewModel.setDeliveryOnly(it) },
                             colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = DrovaPrimary)
                         )
                     }
@@ -326,7 +328,41 @@ fun RestaurantProfileTab(
             }
         }
 
-        // 4. Language & Settings
+        // 4. Complaints
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = DrovaSurface,
+                border = BorderStroke(1.dp, DrovaBorder)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = if (isAr) "الشكاوى والاقتراحات" else "Complaints & suggestions",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = DrovaTextPrimary
+                    )
+                    Text(
+                        text = if (isAr) "سجّل شكوى في طلب معين أو في المطعم نفسه، والإدارة بترد عليك."
+                        else "Raise a complaint about an order or the restaurant itself; the admin team replies.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = DrovaTextSecondary
+                    )
+                    DrovaOutlinedButton(
+                        text = if (isAr) "تسجيل شكوى" else "Register a complaint",
+                        onClick = {
+                            restaurantViewModel.resetComplaintState()
+                            showComplaintDialog = true
+                        },
+                        leadingIcon = Icons.Default.SupportAgent,
+                        modifier = Modifier.fillMaxWidth(),
+                        testTag = "restaurant_complaint_btn"
+                    )
+                }
+            }
+        }
+
+        // 5. Language & Settings
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -467,6 +503,19 @@ fun RestaurantProfileTab(
         }
     }
 
+    if (showComplaintDialog) {
+        RestaurantComplaintDialog(
+            complaintState = complaintState,
+            onSubmit = { subject, body, orderId ->
+                restaurantViewModel.submitComplaint(subject, body, orderId)
+            },
+            onDismiss = {
+                showComplaintDialog = false
+                restaurantViewModel.resetComplaintState()
+            }
+        )
+    }
+
     if (showCaptainRequestDialog) {
         AlertDialog(
             onDismissRequest = { showCaptainRequestDialog = false },
@@ -586,5 +635,83 @@ private fun EditStoreProfileDialog(
             }
         },
         containerColor = DrovaSurface
+    )
+}
+
+@Composable
+private fun RestaurantComplaintDialog(
+    complaintState: ComplaintState,
+    onSubmit: (subject: String, body: String, orderId: String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
+    var subject by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    var orderId by remember { mutableStateOf("") }
+    val sending = complaintState is ComplaintState.Sending
+    val sent = complaintState is ComplaintState.Sent
+
+    AlertDialog(
+        onDismissRequest = { if (!sending) onDismiss() },
+        title = { Text(if (isAr) "تسجيل شكوى" else "Register a complaint", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (sent) {
+                    Text(
+                        text = if (isAr) "تم تسجيل الشكوى. الإدارة هترد عليك." else "Complaint registered. The admin team will reply.",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = DrovaSuccessText
+                        )
+                    )
+                } else {
+                    OutlinedTextField(
+                        value = subject,
+                        onValueChange = { subject = it },
+                        label = { Text(if (isAr) "موضوع الشكوى" else "Subject") },
+                        singleLine = true,
+                        enabled = !sending,
+                        modifier = Modifier.fillMaxWidth().testTag("complaint_subject")
+                    )
+                    OutlinedTextField(
+                        value = body,
+                        onValueChange = { body = it },
+                        label = { Text(if (isAr) "تفاصيل الشكوى" else "Details") },
+                        minLines = 3,
+                        enabled = !sending,
+                        modifier = Modifier.fillMaxWidth().testTag("complaint_body")
+                    )
+                    OutlinedTextField(
+                        value = orderId,
+                        onValueChange = { orderId = it },
+                        label = { Text(if (isAr) "رقم الطلب (اختياري)" else "Order number (optional)") },
+                        singleLine = true,
+                        enabled = !sending,
+                        modifier = Modifier.fillMaxWidth().testTag("complaint_order")
+                    )
+                    if (complaintState is ComplaintState.Error) {
+                        Text(
+                            text = complaintState.message,
+                            style = MaterialTheme.typography.bodySmall.copy(color = DrovaErrorText)
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (sent) {
+                TextButton(onClick = onDismiss) { Text(if (isAr) "تمام" else "Done") }
+            } else {
+                TextButton(
+                    enabled = !sending,
+                    onClick = { onSubmit(subject, body, orderId) }
+                ) { Text(if (sending) (if (isAr) "جارٍ الإرسال…" else "Sending…") else (if (isAr) "إرسال الشكوى" else "Send")) }
+            }
+        },
+        dismissButton = {
+            if (!sent) {
+                TextButton(enabled = !sending, onClick = onDismiss) { Text(if (isAr) "إلغاء" else "Cancel") }
+            }
+        }
     )
 }

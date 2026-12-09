@@ -1,6 +1,13 @@
 package com.example.presentation.restaurant.menu
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,12 +23,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import kotlinx.coroutines.delay
 import com.example.core.designsystem.*
 import com.example.domain.model.MenuItem
 import com.example.presentation.restaurant.RestaurantViewModel
@@ -36,6 +48,7 @@ fun RestaurantMenuTab(
     val categories by restaurantViewModel.menuCategories.collectAsState()
     val selectedCategory by restaurantViewModel.selectedMenuCategory.collectAsState()
     val filteredMenuItems by restaurantViewModel.filteredMenuItems.collectAsState()
+    val allMenuItems by restaurantViewModel.allMenuItems.collectAsState()
     val searchQuery by restaurantViewModel.menuSearchQuery.collectAsState()
     val isAddEditOpen by restaurantViewModel.isAddEditProductOpen.collectAsState()
     val editingProduct by restaurantViewModel.editingProduct.collectAsState()
@@ -232,6 +245,7 @@ fun RestaurantMenuTab(
                     }
                 }
             } else {
+                val isWholeMenu = searchQuery.isBlank() && selectedCategory == "الكل"
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
@@ -239,14 +253,42 @@ fun RestaurantMenuTab(
                     contentPadding = PaddingValues(top = 14.dp, bottom = 80.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(filteredMenuItems, key = { it.id }) { item ->
-                        RestaurantMenuItemCard(
-                            item = item,
-                            onToggleAvailability = { isAvailable ->
-                                restaurantViewModel.toggleMenuItemAvailability(item.id, isAvailable)
-                            },
-                            onEdit = { restaurantViewModel.openEditProductDialog(item) }
-                        )
+                    if (isWholeMenu) {
+                        item(key = "menu_offers_strip") {
+                            MenuOffersStrip(items = allMenuItems, isAr = isAr)
+                        }
+                    }
+                    if (isWholeMenu) {
+                        // The whole menu is grouped by its printed sections, so it reads like the
+                        // menu the restaurant already knows instead of one flat list.
+                        filteredMenuItems.groupBy { it.category }.forEach { (category, sectionItems) ->
+                            item(key = "menu_section_$category") {
+                                MenuSectionHeader(
+                                    category = category,
+                                    count = sectionItems.size,
+                                    isAr = isAr
+                                )
+                            }
+                            items(sectionItems, key = { it.id }) { item ->
+                                RestaurantMenuItemCard(
+                                    item = item,
+                                    onToggleAvailability = { isAvailable ->
+                                        restaurantViewModel.toggleMenuItemAvailability(item.id, isAvailable)
+                                    },
+                                    onEdit = { restaurantViewModel.openEditProductDialog(item) }
+                                )
+                            }
+                        }
+                    } else {
+                        items(filteredMenuItems, key = { it.id }) { item ->
+                            RestaurantMenuItemCard(
+                                item = item,
+                                onToggleAvailability = { isAvailable ->
+                                    restaurantViewModel.toggleMenuItemAvailability(item.id, isAvailable)
+                                },
+                                onEdit = { restaurantViewModel.openEditProductDialog(item) }
+                            )
+                        }
                     }
                 }
             }
@@ -273,7 +315,7 @@ private fun RestaurantMenuItemCard(
         border = BorderStroke(1.dp, if (item.isAvailable) DrovaBorder else DrovaError.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
-            val photoRes = drovaDishPhoto(item.id)
+            val photoRes = drovaMenuCategoryPhoto(item.category, item.id)
             if (!item.imageUri.isNullOrBlank()) {
                 AsyncImage(
                     model = item.imageUri,
@@ -423,6 +465,185 @@ private fun RestaurantMenuItemCard(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun MenuSectionHeader(category: String, count: Int, isAr: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(width = 4.dp, height = 18.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(DrovaTurquoise)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = category,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.Black,
+                    color = DrovaTextPrimary
+                )
+            )
+        }
+        Text(
+            text = if (isAr) "${drovaCount(count)} صنف" else "$count items",
+            style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
+        )
+    }
+}
+
+/**
+ * The offers strip: real menu items that move on their own, with a slow zoom on the photo and a
+ * scrim under the name and price, so the menu opens on something alive instead of a still list.
+ */
+@Composable
+private fun MenuOffersStrip(items: List<MenuItem>, isAr: Boolean) {
+    val offers = remember(items) {
+        val preferred = listOf(
+            "COMBOS",
+            "CNMN BOX TO GO 4 PCS",
+            "CHEESE CAKE",
+            "ICED DRINKS",
+            "HOT SPECIALTY DRINKS"
+        )
+        val picked = preferred.mapNotNull { category -> items.firstOrNull { it.category == category } }
+        (picked + items.take(4)).distinctBy { it.id }.take(5)
+    }
+    if (offers.isEmpty()) return
+
+    val pagerState = rememberPagerState(pageCount = { offers.size })
+    LaunchedEffect(offers.size) {
+        while (offers.size > 1) {
+            delay(3_500L)
+            pagerState.animateScrollToPage((pagerState.currentPage + 1) % offers.size)
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = if (isAr) "عروض وأصناف النهارده" else "Today's offers",
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.Black,
+                    color = DrovaTextPrimary
+                )
+            )
+            Text(
+                text = if (isAr) "بتتقلب لوحدها" else "Auto-playing",
+                style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
+            )
+        }
+        HorizontalPager(
+            state = pagerState,
+            pageSpacing = 10.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(170.dp)
+                .testTag("menu_offers_strip")
+        ) { page ->
+            val item = offers[page]
+            // One finite zoom per card, restarted when the card settles: motion that always ends,
+            // so the screen still reaches an idle state between cards.
+            val zoom = remember(page) { Animatable(1.02f) }
+            LaunchedEffect(page) {
+                zoom.snapTo(1.02f)
+                zoom.animateTo(
+                    targetValue = 1.14f,
+                    animationSpec = tween(durationMillis = 4_200, easing = LinearEasing)
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(18.dp))
+            ) {
+                Image(
+                    painter = painterResource(drovaMenuCategoryPhoto(item.category, item.id)),
+                    contentDescription = item.nameAr,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            scaleX = zoom.value
+                            scaleY = zoom.value
+                        }
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f)),
+                                startY = 90f
+                            )
+                        )
+                )
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = item.nameAr,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Black,
+                            color = Color.White
+                        )
+                    )
+                    Text(
+                        text = item.category,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = Color.White.copy(alpha = 0.85f)
+                        )
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = DrovaTurquoise,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                ) {
+                    Text(
+                        text = drovaPrice(item.price),
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.Black,
+                            color = Color.White
+                        ),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            offers.indices.forEach { index ->
+                val active = pagerState.currentPage == index
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 3.dp)
+                        .size(width = if (active) 18.dp else 6.dp, height = 6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(if (active) DrovaTurquoise else DrovaBorder)
+                )
             }
         }
     }
