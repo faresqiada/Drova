@@ -47,6 +47,8 @@ import com.example.core.designsystem.drovaPrice
 import com.example.domain.model.Restaurant
 import androidx.compose.foundation.border
 import com.example.core.designsystem.DrovaApprovedMark
+import com.example.core.designsystem.drovaEntrance
+import com.example.core.designsystem.drovaShimmer
 import com.example.ui.theme.DrovaBorder
 import com.example.ui.theme.DrovaMint
 import com.example.ui.theme.DrovaPrimary
@@ -85,6 +87,7 @@ fun DrovaBrowseHeader(
             .clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp))
             .background(DrovaPrimary)
             .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 14.dp)
+            .drovaEntrance(index = 0, riseDp = 6f)
             .testTag("drova_browse_header")
     ) {
         Row(
@@ -240,7 +243,7 @@ fun DrovaCategoryRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(9.dp)
     ) {
-        tiles.forEach { tile ->
+        tiles.forEachIndexed { tileIndex, tile ->
             val label = if (isArabic) tile.labelAr else tile.labelEn
             val isSelected = selectedLabel == tile.labelAr
             Column(
@@ -250,6 +253,7 @@ fun DrovaCategoryRow(
                     .background(tile.wash)
                     .clickable { onSelect(tile.labelAr) }
                     .padding(start = 5.dp, end = 5.dp, top = 7.dp, bottom = 8.dp)
+                    .drovaEntrance(index = tileIndex + 1, riseDp = 6f)
                     .testTag("drova_category_${tile.labelAr}"),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -285,6 +289,8 @@ fun DrovaGoldPromo(title: String, subtitle: String, modifier: Modifier = Modifie
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(DrovaGold)
+            .drovaShimmer()
+            .drovaEntrance(index = 1, riseDp = 8f)
             .padding(horizontal = 14.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -329,7 +335,8 @@ internal val DrovaCardLine = Color(0xFFE7F0D8)
 fun DrovaStoreCard(
     restaurant: Restaurant,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    index: Int = 0
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     Column(
@@ -339,6 +346,7 @@ fun DrovaStoreCard(
             .border(1.5.dp, DrovaCardLine, RoundedCornerShape(14.dp))
             .clickable { onClick() }
             .padding(bottom = 8.dp)
+            .drovaEntrance(index = index, riseDp = 10f)
             .testTag("store_card_${restaurant.id}")
     ) {
         Box(

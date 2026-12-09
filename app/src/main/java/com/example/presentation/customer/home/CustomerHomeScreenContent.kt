@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -235,7 +236,10 @@ fun CustomerHomeScreenContent(
                 )
             }
         } else {
-            items(restaurants.chunked(2), key = { row -> row.joinToString("|") { it.id } }) { row ->
+            itemsIndexed(
+                restaurants.chunked(2),
+                key = { _, row -> row.joinToString("|") { it.id } }
+            ) { rowIndex, row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -244,6 +248,7 @@ fun CustomerHomeScreenContent(
                         DrovaStoreCard(
                             restaurant = restaurant,
                             modifier = Modifier.weight(1f),
+                            index = rowIndex,
                             onClick = { viewModel.navigateToRestaurant(restaurant.id) }
                         )
                     }
