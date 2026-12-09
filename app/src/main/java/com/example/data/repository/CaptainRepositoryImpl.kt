@@ -109,11 +109,34 @@ class CaptainRepositoryImpl(
     private val _notifications = MutableStateFlow<List<CaptainNotification>>(emptyList())
     override val notifications: StateFlow<List<CaptainNotification>> = _notifications.asStateFlow()
 
+    /** Statuses that mean this captain is still carrying the order. */
+    private val CAPTAIN_ACTIVE_STATUSES = setOf(
+        OrderStatus.CAPTAIN_ASSIGNED,
+        OrderStatus.PICKED_UP,
+        OrderStatus.ON_THE_WAY
+    )
+
     private val _availableTasks = MutableStateFlow<List<DeliveryTask>>(emptyList())
     override val availableTasks: StateFlow<List<DeliveryTask>> = _availableTasks.asStateFlow()
 
     init {
         refreshAvailableTasks()
+        // A trip already assigned to this captain is restored from the live order list: an accept
+        // made before the app was closed, or an assignment made by dispatch, used to leave
+        // "My Trip" empty because the active task only ever lived in memory.
+        CoroutineScope(Dispatchers.Unconfined).launch {
+            orderRepository.allOrders.collect { orders ->
+                val uid = auth.currentUser?.uid ?: return@collect
+                if (_activeTask.value != null) return@collect
+                val mine = orders.firstOrNull { order ->
+                    order.captainId == uid && order.status in CAPTAIN_ACTIVE_STATUSES
+                }
+                if (mine != null) {
+                    _activeTask.value = mine.toDeliveryTask()
+                    refreshAvailableTasks()
+                }
+            }
+        }
         CoroutineScope(Dispatchers.Unconfined).launch {
             combine(orderRepository.allOrders, _isOnline, _rejectedOrderIds) { orders, isOnline, rejectedIds ->
                 if (!isOnline) {
