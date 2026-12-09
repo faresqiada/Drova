@@ -78,6 +78,30 @@ fun drovaPrice(amount: Double, currency: String = "ج.م"): String =
 fun drovaCount(value: Number): String =
     drovaDigits(String.format(Locale.US, "%.0f", value.toDouble()))
 
+/**
+ * A delivery window in the wording the approved screens use: "من ٢٥ إلى ٣٥ دقيقة".
+ * Arabic RTL flips a bare "25-35" range around its dash, so the two words carry the direction
+ * and the numbers never swap places.
+ */
+fun drovaDeliveryRange(minMinutes: Int, maxMinutes: Int): String =
+    "من ${drovaCount(minMinutes)} إلى ${drovaCount(maxMinutes)} دقيقة"
+
+/** The window around a single promise: 30 minutes becomes "من ٢٥ إلى ٣٥ دقيقة". */
+fun drovaDeliveryWindow(minutes: Int): String {
+    val base = if (minutes in 1..MAX_PLAUSIBLE_DELIVERY_MINUTES) minutes else DEFAULT_DELIVERY_MINUTES
+    return drovaDeliveryRange(maxOf(MIN_DELIVERY_WINDOW_MINUTES, base - 5), base + 5)
+}
+
+/** The English mirror of [drovaDeliveryWindow]: "25 to 35 min". */
+fun drovaDeliveryWindowEn(minutes: Int): String {
+    val base = if (minutes in 1..MAX_PLAUSIBLE_DELIVERY_MINUTES) minutes else DEFAULT_DELIVERY_MINUTES
+    return "${maxOf(MIN_DELIVERY_WINDOW_MINUTES, base - 5)} to ${base + 5} min"
+}
+
+private const val DEFAULT_DELIVERY_MINUTES = 30
+private const val MIN_DELIVERY_WINDOW_MINUTES = 5
+private const val MAX_PLAUSIBLE_DELIVERY_MINUTES = 600
+
 /** 98 becomes "٩٨٪". */
 /**
  * Arabic mode for strings the app did not build itself (notification text, server copy):

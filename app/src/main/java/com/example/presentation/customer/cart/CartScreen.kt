@@ -157,9 +157,9 @@ fun CartScreen(
                                     )
                                     Text(
                                         text = if (isAr) {
-                                            "${drovaCount(cartRestaurant!!.deliveryTimeMin)} دقيقة توصيل تقريباً"
+                                            "${drovaDeliveryWindow(cartRestaurant!!.deliveryTimeMin)} توصيل تقريباً"
                                         } else {
-                                            "${cartRestaurant!!.deliveryTimeMin} mins delivery"
+                                            "${drovaDeliveryWindowEn(cartRestaurant!!.deliveryTimeMin)} delivery"
                                         },
                                         style = MaterialTheme.typography.bodySmall.copy(
                                             fontSize = 12.sp,

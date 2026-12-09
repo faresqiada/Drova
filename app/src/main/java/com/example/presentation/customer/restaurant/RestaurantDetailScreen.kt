@@ -360,7 +360,7 @@ private fun RestaurantHeaderSection(
                     StatPill(
                         icon = Icons.Default.Timer,
                         label = if (isAr) "وقت التوصيل" else "Time",
-                        value = "${drovaCount(restaurant.deliveryTimeMin)} ${if (isAr) "دقيقة" else "min"}"
+                        value = if (isAr) drovaDeliveryWindow(restaurant.deliveryTimeMin) else drovaDeliveryWindowEn(restaurant.deliveryTimeMin)
                     )
 
                     StatPill(

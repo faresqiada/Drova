@@ -639,7 +639,7 @@ private fun FeaturedRestaurantCard(
                     )
                     Spacer(modifier = Modifier.width(3.dp))
                     Text(
-                        text = "${drovaCount(restaurant.deliveryTimeMin)} دقيقة",
+                        text = drovaDeliveryWindow(restaurant.deliveryTimeMin),
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = DrovaTextSecondary,
                             fontSize = 11.sp
@@ -790,7 +790,7 @@ private fun RestaurantListItem(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (isAr) "${drovaCount(restaurant.deliveryTimeMin)} دقيقة" else "${drovaCount(restaurant.deliveryTimeMin)} mins",
+                        text = if (isAr) drovaDeliveryWindow(restaurant.deliveryTimeMin) else drovaDeliveryWindowEn(restaurant.deliveryTimeMin),
                         style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
                     )
                 }

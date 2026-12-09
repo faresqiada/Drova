@@ -603,9 +603,9 @@ private fun HeroOrderStatusCard(order: Order) {
             Surface(shape = RoundedCornerShape(100.dp), color = DrovaFlowColor.Track) {
                 Text(
                     text = if (isAr) {
-                        "وقت الوصول ${drovaCount(order.estimatedArrivalMin)} دقيقة"
+                        "وقت الوصول ${drovaDeliveryWindow(order.estimatedArrivalMin)}"
                     } else {
-                        "ETA ${drovaCount(order.estimatedArrivalMin)} mins"
+                        "ETA ${drovaDeliveryWindowEn(order.estimatedArrivalMin)}"
                     },
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,

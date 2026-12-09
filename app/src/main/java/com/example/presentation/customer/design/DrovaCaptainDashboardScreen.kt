@@ -41,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.core.designsystem.drovaDeliveryWindow
 import com.example.ui.drova.DrovaColors
 import com.example.ui.drova.DrovaSpace
 import com.example.ui.drova.DrovaText
@@ -159,7 +160,7 @@ fun DrovaCaptainDashboardScreen(
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("الرحلة الحالية", style = DrovaText.h6.copy(fontSize = 16.sp), modifier = Modifier.weight(1f))
-                            FlowPill("١٥ دقيقة")
+                            FlowPill(drovaDeliveryWindow(15))
                         }
                         Spacer(Modifier.height(DrovaSpace.md))
                         Row(verticalAlignment = Alignment.Top) {

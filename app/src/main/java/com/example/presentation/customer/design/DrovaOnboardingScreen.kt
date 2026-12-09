@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.core.designsystem.drovaDeliveryWindow
 import com.example.ui.drova.DrovaColors
 import com.example.ui.drova.DrovaPhoto
 import com.example.ui.drova.DrovaRadius
@@ -38,7 +39,7 @@ fun DrovaOnboardingScreen(
 ) {
     val pages = listOf(
         OnboardingPage("بقالة طازة\nعلى بابك", "اختار من آلاف الأصناف الطازة ووصلها في نفس اليوم.", R.drawable.photo_veg),
-        OnboardingPage("توصيل سريع\nفي ٢٠ دقيقة", "كباتننا بيوصلوا الطلب سخن وطازة لحد باب البيت.", R.drawable.photo_dish1),
+        OnboardingPage("توصيل سريع\n${drovaDeliveryWindow(20)}", "كباتننا بيوصلوا الطلب سخن وطازة لحد باب البيت.", R.drawable.photo_dish1),
         OnboardingPage("وفّر أكتر\nمع كل طلب", "عروض وخصومات كل يوم على الأصناف اللي بتحبها.", R.drawable.photo_apples)
     )
     val data = pages[page.coerceIn(0, pages.lastIndex)]
