@@ -42,34 +42,6 @@ fun RestaurantFinanceTab(
     val weeklySalesEgp = grossSalesSumEgp
     val completedSettlementsSumEgp = settlements.sumOf { it.netPayoutEgp }
 
-    var showPayoutSuccessDialog by remember { mutableStateOf(false) }
-
-    if (showPayoutSuccessDialog) {
-        AlertDialog(
-            onDismissRequest = { showPayoutSuccessDialog = false },
-            title = {
-                Text(
-                    text = if (isAr) "طلب التحويل الفوري" else "Instant Payout Request",
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = if (isAr) "تم استلام طلب التحويل الفوري بنجاح. سيتم إيداع مبلغ التسوية المستحق في حسابكم البنكي المعتمد خلال ساعتين عمل."
-                    else "Instant payout request received. Funds will be deposited within 2 business hours."
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = { showPayoutSuccessDialog = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise)
-                ) {
-                    Text(if (isAr) "حسناً" else "OK")
-                }
-            },
-            containerColor = DrovaSurface
-        )
-    }
 
     LazyColumn(
         modifier = modifier
@@ -135,7 +107,7 @@ fun RestaurantFinanceTab(
                                 )
                             )
                             Text(
-                                text = if (isAr) "الأحد القادم، الساعة العاشرة صباحاً" else "Next Sunday, 10:00 AM",
+                                text = if (isAr) "لسه مفيش تحويل مجدول" else "No transfer scheduled yet",
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold
@@ -143,17 +115,23 @@ fun RestaurantFinanceTab(
                             )
                         }
 
+                        // No payout backend exists yet, so the action stays closed instead of
+                        // promising a transfer that would never arrive.
                         Button(
-                            onClick = { showPayoutSuccessDialog = true },
+                            onClick = {},
+                            enabled = false,
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = DrovaTurquoise,
+                                disabledContainerColor = Color.White.copy(alpha = 0.16f),
+                                disabledContentColor = Color.White.copy(alpha = 0.55f)
+                            ),
                             modifier = Modifier.testTag("btn_request_instant_payout")
                         ) {
                             Text(
-                                text = if (isAr) "طلب تحويل فوري" else "Instant Payout",
+                                text = if (isAr) "التحويل لسه مش متاح" else "Payout not open yet",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    fontWeight = FontWeight.Bold
                                 )
                             )
                         }
@@ -210,7 +188,11 @@ fun RestaurantFinanceTab(
                     FinanceMetricBox(
                         title = if (isAr) "تسويات مكتملة" else "Completed Settlements",
                         value = "${drovaPrice0(completedSettlementsSumEgp)}",
-                        subtitle = if (isAr) "تم تحويلها بنجاح" else "Transferred to bank",
+                        subtitle = if (settlements.isEmpty()) {
+                            if (isAr) "مفيش تسويات لسه" else "No settlements yet"
+                        } else {
+                            if (isAr) "تم تحويلها بنجاح" else "Transferred to bank"
+                        },
                         icon = Icons.Default.CheckCircle,
                         color = DrovaSuccess,
                         modifier = Modifier.weight(1f)
@@ -272,10 +254,11 @@ fun RestaurantFinanceTab(
                     HorizontalDivider(color = DrovaBorder, thickness = 0.5.dp)
                     Spacer(modifier = Modifier.height(10.dp))
 
+                    // No bank account is stored on the restaurant yet; nothing is invented here.
                     FinancialRowItem(
                         label = if (isAr) "الحساب البنكي المعتمد للتحويل" else "Designated Bank Account",
-                        value = if (isAr) "البنك الأهلي المصري (**** 4829)" else "NBE Bank (**** 4829)",
-                        valueColor = DrovaTextPrimary
+                        value = if (isAr) "لسه مفيش حساب مسجل" else "No account on file yet",
+                        valueColor = DrovaTextSecondary
                     )
                 }
             }
@@ -292,8 +275,27 @@ fun RestaurantFinanceTab(
                     )
                 )
 
-                settlements.forEach { settlement ->
-                    SettlementHistoryCard(settlement = settlement)
+                if (settlements.isEmpty()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().testTag("settlements_empty_state"),
+                        shape = RoundedCornerShape(14.dp),
+                        color = DrovaSurface,
+                        border = BorderStroke(1.dp, DrovaBorder)
+                    ) {
+                        Text(
+                            text = if (isAr) {
+                                "مفيش تسويات مكتملة لسه. أول ما يتم تحويل مستحقاتك هتظهر هنا بالتفاصيل."
+                            } else {
+                                "No completed settlements yet. Each payout will appear here once it is transferred."
+                            },
+                            style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary),
+                            modifier = Modifier.padding(14.dp)
+                        )
+                    }
+                } else {
+                    settlements.forEach { settlement ->
+                        SettlementHistoryCard(settlement = settlement)
+                    }
                 }
             }
         }

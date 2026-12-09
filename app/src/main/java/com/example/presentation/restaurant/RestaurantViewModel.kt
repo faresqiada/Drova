@@ -551,20 +551,9 @@ class RestaurantViewModel(
     // ==========================================
     // In-App Alerts System
     // ==========================================
-    private val _activeAlert = MutableStateFlow<RestaurantAlert?>(
-        if (BuildConfig.DEBUG) {
-            RestaurantAlert(
-                titleAr = "طلب جديد وارد " + "\u2066(DRV-9012)\u2069",
-                titleEn = "New Order Incoming! (#DRV-9012)",
-                // No amount here: the dashboard fills it from the order itself, so a
-                // placeholder can never show a total the order card disagrees with.
-                messageAr = "طلب جديد وارد بانتظار التأكيد",
-                messageEn = "New order awaiting your confirmation",
-                type = AlertType.NEW_ORDER,
-                orderId = "ord_105"
-            )
-        } else null
-    )
+    // No seeded alert: a debug build must not announce an order that does not exist.
+    private val _activeAlert = MutableStateFlow<RestaurantAlert?>(null)
+
     val activeAlert: StateFlow<RestaurantAlert?> = _activeAlert.asStateFlow()
 
     fun triggerAlert(alert: RestaurantAlert) {
@@ -778,36 +767,9 @@ class RestaurantViewModel(
         orders.sumOf { it.netRestaurantPayoutEgp }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
-    val settlementHistory: List<SettlementRecord> = if (BuildConfig.DEBUG) listOf(
-        SettlementRecord(
-            id = "set_1",
-            referenceNumber = "PAY-2026-0815",
-            periodAr = "الأسبوع 32 (1 أغسطس - 7 أغسطس)",
-            dateFormatted = "10 أغسطس 2026",
-            ordersCount = 84,
-            grossSalesEgp = 32450.0,
-            commissionEgp = 3894.0,
-            netPayoutEgp = 28556.0
-        ),
-        SettlementRecord(
-            id = "set_2",
-            referenceNumber = "PAY-2026-0808",
-            periodAr = "الأسبوع 31 (25 يوليو - 31 يوليو)",
-            dateFormatted = "3 أغسطس 2026",
-            ordersCount = 92,
-            grossSalesEgp = 36800.0,
-            commissionEgp = 4416.0,
-            netPayoutEgp = 32384.0
-        ),
-        SettlementRecord(
-            id = "set_3",
-            referenceNumber = "PAY-2026-0801",
-            periodAr = "الأسبوع 30 (18 يوليو - 24 يوليو)",
-            dateFormatted = "27 يوليو 2026",
-            ordersCount = 76,
-            grossSalesEgp = 29500.0,
-            commissionEgp = 3540.0,
-            netPayoutEgp = 25960.0
-        )
-    ) else emptyList()
+    /**
+     * Completed settlements the platform has actually paid out. There is no settlement backend yet,
+     * so the list is empty and the screen says so instead of showing invented transfers.
+     */
+    val settlementHistory: List<SettlementRecord> = emptyList()
 }
