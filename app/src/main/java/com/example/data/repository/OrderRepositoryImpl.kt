@@ -1,5 +1,7 @@
 package com.example.data.repository
 
+import com.example.core.notifications.DrovaEvent
+import com.example.core.notifications.DrovaNotifier
 import com.example.core.result.DrovaError
 import com.example.core.result.DrovaResult
 import com.example.data.order.OrderQueryPlan
@@ -57,6 +59,9 @@ class OrderRepositoryImpl(
     private val registrations = mutableListOf<ListenerRegistration>()
     private val sources = mutableMapOf<Int, List<Order>>()
     private var observingKey: String? = null
+    private var lastSeenStatus: Map<String, OrderStatus> = emptyMap()
+    private var lastSeenIds: Set<String> = emptySet()
+    private var snapshotSeen = false
 
     @Synchronized
     private fun ensureObserving() {
@@ -68,6 +73,9 @@ class OrderRepositoryImpl(
         registrations.clear()
         sources.clear()
         _orders.value = emptyList()
+        lastSeenStatus = emptyMap()
+        lastSeenIds = emptySet()
+        snapshotSeen = false
         observingKey = key
         OrderQueryPlan.forRole(role, uid).forEachIndexed { index, filters ->
             var query: Query = firestore.collection(COLLECTION)
@@ -75,7 +83,74 @@ class OrderRepositoryImpl(
             registrations += query.addSnapshotListener { snapshot, error ->
                 if (error != null) return@addSnapshotListener
                 sources[index] = snapshot?.documents.orEmpty().mapNotNull { it.toOrder() }
-                _orders.value = sources.toSortedMap().values.flatten().distinctBy { it.id }
+                publishOrders()
+            }
+        }
+    }
+
+    @Synchronized
+    private fun publishOrders() {
+        val next = sources.toSortedMap().values.flatten().distinctBy { it.id }
+        val previousStatus = lastSeenStatus
+        val knownIds = lastSeenIds
+        _orders.value = next
+        lastSeenStatus = next.associate { it.id to it.status }
+        lastSeenIds = next.map { it.id }.toSet()
+        announceChanges(previousStatus, knownIds, next)
+    }
+
+    /**
+     * Every step a person cares about rings with the sound that belongs to it: the customer hears
+     * the restaurant confirm, the captain accept, the pickup, the ride over and the delivery; the
+     * restaurant hears a new order arrive. The first snapshot stays silent, so opening the app
+     * never replays yesterday's steps.
+     */
+    private fun announceChanges(
+        previousStatus: Map<String, OrderStatus>,
+        knownIds: Set<String>,
+        orders: List<Order>
+    ) {
+        if (!snapshotSeen) {
+            snapshotSeen = true
+            return
+        }
+        val uid = auth.currentUser?.uid ?: return
+        val role = roleProvider()
+        orders.forEach { order ->
+            val previous = previousStatus[order.id]
+            val changed = previous != null && previous != order.status
+            when (role) {
+                UserRole.CUSTOMER -> if (order.customerId == uid && changed) {
+                    val event = when (order.status) {
+                        OrderStatus.RESTAURANT_CONFIRMED,
+                        OrderStatus.CAPTAIN_ASSIGNED -> DrovaEvent.ORDER_ACCEPTED
+                        OrderStatus.PICKED_UP -> DrovaEvent.PICKED_UP
+                        OrderStatus.ON_THE_WAY -> DrovaEvent.ON_THE_WAY
+                        OrderStatus.DELIVERED -> DrovaEvent.DELIVERED
+                        else -> null
+                    }
+                    if (event != null) {
+                        DrovaNotifier.notifyEvent(
+                            event = event,
+                            titleAr = order.status.titleAr,
+                            bodyAr = "طلب ${order.orderNumber}: ${order.status.descriptionAr}",
+                            titleEn = order.status.titleEn,
+                            bodyEn = "Order ${order.orderNumber}: ${order.status.descriptionEn}",
+                            dedupeKey = order.id + event.channelId
+                        )
+                    }
+                }
+                UserRole.RESTAURANT -> if (order.restaurantId == uid && order.id !in knownIds) {
+                    DrovaNotifier.notifyEvent(
+                        event = DrovaEvent.NEW_ORDER,
+                        titleAr = "طلب جديد ${order.orderNumber}",
+                        bodyAr = "وصل طلب جديد بقيمة ${order.totalEgp} ج.م — راجعه وابدأ التحضير",
+                        titleEn = "New order ${order.orderNumber}",
+                        bodyEn = "A new order worth ${order.totalEgp} EGP is waiting for you",
+                        dedupeKey = order.id + DrovaEvent.NEW_ORDER.channelId
+                    )
+                }
+                else -> Unit
             }
         }
     }

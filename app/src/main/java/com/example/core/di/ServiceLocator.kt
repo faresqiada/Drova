@@ -21,6 +21,8 @@ object ServiceLocator {
 
     fun initialize(context: Context) {
         applicationContext = context.applicationContext
+        // Step sounds and channels are ready before the first order update can arrive.
+        com.example.core.notifications.DrovaNotifier.install(context.applicationContext)
     }
 
     private fun requireApplicationContext(): Context = checkNotNull(applicationContext) {

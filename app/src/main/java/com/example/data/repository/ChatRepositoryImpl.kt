@@ -1,6 +1,8 @@
 package com.example.data.repository
 
 import android.util.Base64
+import com.example.core.notifications.DrovaEvent
+import com.example.core.notifications.DrovaNotifier
 import com.example.domain.model.OrderChatMessage
 import com.example.domain.repository.ChatRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -57,6 +59,7 @@ class ChatRepositoryImpl(
     }
 
     override fun observeMessages(chatId: String): Flow<List<OrderChatMessage>> = callbackFlow {
+        var lastSeenMessageId: String? = null
         val registration = firestore.collection(COLLECTION).document(chatId)
             .collection(MESSAGES)
             .orderBy("createdAt", Query.Direction.ASCENDING)
@@ -65,26 +68,47 @@ class ChatRepositoryImpl(
                     close(error)
                     return@addSnapshotListener
                 }
-                trySend(
-                    snapshot?.documents.orEmpty().mapNotNull { document ->
-                        val sender = document.getString("senderUid").orEmpty()
-                        val kind = document.getString("kind") ?: OrderChatMessage.KIND_TEXT
-                        val text = document.getString("text").orEmpty()
-                        val isVoice = kind == OrderChatMessage.KIND_VOICE
-                        if (sender.isBlank() || (!isVoice && text.isBlank())) {
-                            null
-                        } else {
-                            OrderChatMessage(
-                                id = document.id,
-                                senderUid = sender,
-                                text = text,
-                                createdAtMillis = document.getTimestamp("createdAt")?.toDate()?.time ?: 0L,
-                                kind = kind,
-                                durationMs = document.getLong("durationMs") ?: 0L
-                            )
-                        }
+                val messages = snapshot?.documents.orEmpty().mapNotNull { document ->
+                    val sender = document.getString("senderUid").orEmpty()
+                    val kind = document.getString("kind") ?: OrderChatMessage.KIND_TEXT
+                    val text = document.getString("text").orEmpty()
+                    val isVoice = kind == OrderChatMessage.KIND_VOICE
+                    if (sender.isBlank() || (!isVoice && text.isBlank())) {
+                        null
+                    } else {
+                        OrderChatMessage(
+                            id = document.id,
+                            senderUid = sender,
+                            text = text,
+                            createdAtMillis = document.getTimestamp("createdAt")?.toDate()?.time ?: 0L,
+                            kind = kind,
+                            durationMs = document.getLong("durationMs") ?: 0L
+                        )
                     }
-                )
+                }
+                // A new line from the other side rings on the chat channel, text or voice alike.
+                val newest = messages.lastOrNull()
+                val seen = lastSeenMessageId
+                lastSeenMessageId = newest?.id
+                if (seen != null && newest != null && newest.id != seen && newest.senderUid != currentUid()) {
+                    DrovaNotifier.notifyEvent(
+                        event = DrovaEvent.MESSAGE,
+                        titleAr = if (newest.isVoice) "وصل فويس جديد" else "وصلت رسالة جديدة",
+                        bodyAr = if (newest.isVoice) {
+                            "فويس جديد على الطلب — افتح المحادثة تسمعه"
+                        } else {
+                            newest.text.take(120)
+                        },
+                        titleEn = if (newest.isVoice) "New voice note" else "New message",
+                        bodyEn = if (newest.isVoice) {
+                            "A voice note arrived on the order"
+                        } else {
+                            newest.text.take(120)
+                        },
+                        dedupeKey = chatId + DrovaEvent.MESSAGE.channelId
+                    )
+                }
+                trySend(messages)
             }
         awaitClose { registration.remove() }
     }.distinctUntilChanged()

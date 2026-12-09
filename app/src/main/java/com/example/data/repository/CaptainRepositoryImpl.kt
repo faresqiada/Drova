@@ -1,6 +1,8 @@
 package com.example.data.repository
 
 import com.example.BuildConfig
+import com.example.core.notifications.DrovaEvent
+import com.example.core.notifications.DrovaNotifier
 import com.example.data.remote.dto.*
 import com.example.domain.model.*
 import com.example.domain.repository.CaptainRepository
@@ -314,6 +316,7 @@ class CaptainRepositoryImpl(
             isRead = false
         )
         _notifications.update { listOf(notif) + it }
+        announce(notif, DrovaEvent.ORDER_ACCEPTED)
 
         return true
     }
@@ -365,6 +368,7 @@ class CaptainRepositoryImpl(
             isRead = false
         )
         _notifications.update { listOf(notif) + it }
+        announce(notif, DrovaEvent.ON_THE_WAY_OFFER)
 
         return true
     }
@@ -408,6 +412,7 @@ class CaptainRepositoryImpl(
                     isRead = false
                 )
                 _notifications.update { listOf(notif) + it }
+                announce(notif, DrovaEvent.PICKED_UP)
             }
             OrderStatus.ON_THE_WAY -> {
                 _activeTask.value = current.copy(status = OrderStatus.ON_THE_WAY)
@@ -422,6 +427,7 @@ class CaptainRepositoryImpl(
                     isRead = false
                 )
                 _notifications.update { listOf(notif) + it }
+                announce(notif, DrovaEvent.ON_THE_WAY)
             }
             OrderStatus.DELIVERED -> {
                 val earned = current.estimatedEarningsEgp
@@ -473,6 +479,7 @@ class CaptainRepositoryImpl(
                     isRead = false
                 )
                 _notifications.update { listOf(notifDelivered) + it }
+                announce(notifDelivered, DrovaEvent.DELIVERED)
 
                 _activeTask.value = null
                 stopPublishingLocation()
@@ -492,6 +499,7 @@ class CaptainRepositoryImpl(
                         isRead = false
                     )
                     _notifications.update { listOf(nextNotif) + it }
+                    announce(nextNotif, DrovaEvent.ON_THE_WAY_OFFER)
                 }
             }
             else -> {}
@@ -565,6 +573,7 @@ class CaptainRepositoryImpl(
             isRead = false
         )
         _notifications.update { listOf(notif) + it }
+        announce(notif, DrovaEvent.PICKED_UP)
         return confirmation
     }
 
@@ -645,8 +654,21 @@ class CaptainRepositoryImpl(
             isRead = false
         )
         _notifications.update { listOf(notif) + it }
+        announce(notif, DrovaEvent.EARNINGS)
 
         return true
+    }
+
+    /** Every step the captain sees in the app also rings with the sound that belongs to it. */
+    private fun announce(notification: CaptainNotification, event: DrovaEvent) {
+        DrovaNotifier.notifyEvent(
+            event = event,
+            titleAr = notification.titleAr,
+            bodyAr = notification.messageAr,
+            titleEn = notification.titleEn,
+            bodyEn = notification.messageEn,
+            dedupeKey = event.channelId
+        )
     }
 
     override suspend fun markNotificationAsRead(id: String) {
