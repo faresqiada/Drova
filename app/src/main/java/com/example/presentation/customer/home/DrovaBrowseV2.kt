@@ -414,16 +414,16 @@ fun DrovaStoreCard(
             maxLines = 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier
-                .padding(start = 8.dp, end = 8.dp, top = 10.dp)
-                .heightIn(min = 34.dp)
+                .padding(start = 8.dp, end = 8.dp, top = 9.dp)
+                .heightIn(min = 21.dp)
         )
 
         Row(
-            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp),
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "★ " + drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
+                text = if (restaurant.rating > 0f) "★ " + drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)) else if (isAr) "جديد" else "New",
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
                     fontSize = 9.5.sp,
                     color = DrovaTurquoiseHover
