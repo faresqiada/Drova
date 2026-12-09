@@ -40,6 +40,24 @@ class AuthViewModel(
     private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
+    /**
+     * Cold start: if Android still holds a signed-in Firebase user, the app reopens on that
+     * account's screen instead of asking for the login again. The session then lasts until the
+     * person signs out themselves.
+     */
+    fun restoreSession(onResolved: (UserRole?) -> Unit) {
+        viewModelScope.launch {
+            val result = authRepository.restoreSession()
+            if (result is AuthResult.Success) {
+                authRepository.setSelectedRole(result.user.role)
+                _uiState.value = AuthUiState.Success(result.user)
+                onResolved(result.user.role)
+            } else {
+                onResolved(null)
+            }
+        }
+    }
+
     fun selectRole(role: UserRole) {
         authRepository.setSelectedRole(role)
         _uiState.value = AuthUiState.Idle

@@ -47,6 +47,13 @@ interface AuthRepository {
         messageAr = "تسجيل الدخول برقم الهاتف غير متاح.",
         messageEn = "Phone sign-in is unavailable."
     )
+    /**
+     * Rebuilds the in-memory session from the Firebase user Android already keeps on disk, so a
+     * restart or a swipe from the recents list does not sign the account out. Null when nobody is
+     * signed in; any other outcome means the stored session could not be trusted.
+     */
+    suspend fun restoreSession(): AuthResult? = null
+
     suspend fun hasAdminClaim(): Boolean
     suspend fun registerCustomer(fullName: String, phone: String, city: String, district: String): AuthResult
     suspend fun registerRestaurant(businessName: String, managerName: String, phone: String, commercialRegister: String, address: String): AuthResult

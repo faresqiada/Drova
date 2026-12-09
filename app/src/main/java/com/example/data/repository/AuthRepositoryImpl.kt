@@ -36,6 +36,13 @@ class AuthRepositoryImpl(
         sessionManager.setSelectedRole(role)
     }
 
+    override suspend fun restoreSession(): AuthResult? {
+        val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return null
+        // Firebase keeps the user on disk; the app's own session lives only in memory, so it is
+        // rebuilt here from the verified Firestore profile on every cold start.
+        return completeVerifiedFirebaseUser(firebaseUser)
+    }
+
     override suspend fun hasAdminClaim(): Boolean = try {
         val firebaseUser = FirebaseAuth.getInstance().currentUser ?: return false
         firebaseUser.getIdToken(false).await()?.claims?.get("admin") == true

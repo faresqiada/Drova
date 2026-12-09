@@ -58,8 +58,15 @@ fun DrovaNavHost(
         composable(Screen.Splash.route) {
             SplashScreen(
                 onSplashFinished = {
-                    navController.navigate(Screen.Welcome.route) {
-                        popUpTo(Screen.Splash.route) { inclusive = true }
+                    authViewModel.restoreSession { role ->
+                        val destination = if (role != null) {
+                            RoleDestination.routeFor(role)
+                        } else {
+                            Screen.Welcome.route
+                        }
+                        navController.navigate(destination) {
+                            popUpTo(Screen.Splash.route) { inclusive = true }
+                        }
                     }
                 }
             )
