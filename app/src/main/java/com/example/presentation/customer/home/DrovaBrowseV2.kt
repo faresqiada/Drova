@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +35,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.example.core.designsystem.AppLanguage
+import com.example.core.designsystem.DrovaLanguageManager
+import com.example.core.designsystem.drovaCount
+import com.example.core.designsystem.drovaDeliveryWindow
+import com.example.core.designsystem.drovaDeliveryWindowEn
+import com.example.core.designsystem.drovaDishPhoto
+import com.example.core.designsystem.drovaDigits
+import com.example.core.designsystem.drovaPrice
+import com.example.domain.model.Restaurant
 import androidx.compose.foundation.border
 import com.example.core.designsystem.DrovaApprovedMark
 import com.example.ui.theme.DrovaBorder
@@ -307,3 +320,146 @@ val drovaHomeCategoryTiles = listOf(
 
 /** A hairline the cards in the grid use, the same one the mockup draws. */
 internal val DrovaCardLine = Color(0xFFE7F0D8)
+
+/**
+ * One store in the two-up grid of the approved design: the picture with its saving badge and the
+ * round add button, the name, the rating and the delivery window, then the money line.
+ */
+@Composable
+fun DrovaStoreCard(
+    restaurant: Restaurant,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White)
+            .border(1.5.dp, DrovaCardLine, RoundedCornerShape(14.dp))
+            .clickable { onClick() }
+            .padding(bottom = 8.dp)
+            .testTag("store_card_${restaurant.id}")
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(92.dp)
+        ) {
+            if (!restaurant.imageUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = restaurant.imageUrl,
+                    contentDescription = restaurant.nameAr,
+                    placeholder = painterResource(drovaDishPhoto(restaurant.id)),
+                    fallback = painterResource(drovaDishPhoto(restaurant.id)),
+                    error = painterResource(drovaDishPhoto(restaurant.id)),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Image(
+                    painter = painterResource(drovaDishPhoto(restaurant.id)),
+                    contentDescription = restaurant.nameAr,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFFFDEBC8))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = if (isAr) "وفّر ${drovaCount(restaurant.deliveryFeeEgp)} ج" else "Save ${restaurant.deliveryFeeEgp.toInt()} EGP",
+                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF8A5B06)
+                    )
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .offset(y = 14.dp)
+                    .padding(start = 8.dp)
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(DrovaPrimary)
+                    .border(2.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "+",
+                    style = androidx.compose.material3.MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                )
+            }
+        }
+
+        Text(
+            text = if (isAr) restaurant.nameAr else restaurant.nameEn,
+            style = androidx.compose.material3.MaterialTheme.typography.bodySmall.copy(
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = DrovaTextPrimary,
+                lineHeight = 16.sp
+            ),
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier
+                .padding(start = 8.dp, end = 8.dp, top = 10.dp)
+                .heightIn(min = 34.dp)
+        )
+
+        Row(
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "★ " + drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
+                style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 9.5.sp,
+                    color = DrovaTurquoiseHover
+                )
+            )
+            Text(
+                text = " · " + if (isAr) drovaDeliveryWindow(restaurant.deliveryTimeMin) else drovaDeliveryWindowEn(restaurant.deliveryTimeMin),
+                style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 9.5.sp,
+                    color = DrovaTextPrimary.copy(alpha = 0.6f)
+                ),
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+        }
+
+        Row(
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = drovaPrice(restaurant.minOrderEgp),
+                style = androidx.compose.material3.MaterialTheme.typography.titleSmall.copy(
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Black,
+                    color = DrovaPrimary
+                )
+            )
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+                text = if (isAr) "الحد الأدنى" else "min",
+                style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 9.5.sp,
+                    color = DrovaTextPrimary.copy(alpha = 0.5f)
+                )
+            )
+        }
+    }
+}

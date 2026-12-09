@@ -95,7 +95,7 @@ fun ProductDetailModal(
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(170.dp)
+                    .height(300.dp)
                     .clip(RoundedCornerShape(16.dp))
             )
 
@@ -113,7 +113,7 @@ fun ProductDetailModal(
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Black,
                             color = DrovaDeep,
-                            fontSize = 17.sp
+                            fontSize = 19.sp
                         )
                     )
                     if (item.nameEn.isNotBlank()) {
@@ -132,7 +132,7 @@ fun ProductDetailModal(
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Black,
                         color = DrovaPrimary,
-                        fontSize = 17.sp
+                        fontSize = 22.sp
                     )
                 )
             }
@@ -145,8 +145,8 @@ fun ProductDetailModal(
                     text = item.descriptionAr,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         color = DrovaTextSecondary,
-                        fontSize = 13.sp,
-                        lineHeight = 20.sp
+                        fontSize = 12.5.sp,
+                        lineHeight = 22.sp
                     )
                 )
             }

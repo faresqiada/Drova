@@ -53,27 +53,23 @@ fun CustomerHomeScreenContent(
     val latestActiveOrder = activeOrders.firstOrNull()
     val searchFocus = remember { FocusRequester() }
 
+    Column(modifier = modifier.fillMaxSize()) {
+        // The v2 header runs edge to edge; the list underneath keeps its 16dp gutters.
+        DrovaBrowseHeader(
+            addressLabel = addressLabel,
+            deliveryPromise = drovaDeliveryWindow(20),
+            isArabic = isAr,
+            onSearchClick = { searchFocus.requestFocus() }
+        )
+        DrovaOfferStrip(text = if (isAr) "اطلب أكتر، ووفّر أكتر!" else "Order more, save more!")
+
     LazyColumn(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .testTag("customer_home_content"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 140.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // The approved v2 header: DROVA green, the mark, the promise and the address.
-        item {
-            DrovaBrowseHeader(
-                addressLabel = addressLabel,
-                deliveryPromise = drovaDeliveryWindow(20),
-                isArabic = isAr,
-                onSearchClick = { searchFocus.requestFocus() }
-            )
-        }
-
-        item {
-            DrovaOfferStrip(text = if (isAr) "اطلب أكتر، ووفّر أكتر!" else "Order more, save more!")
-        }
-
         // Search Input
         item {
             OutlinedTextField(
@@ -239,13 +235,25 @@ fun CustomerHomeScreenContent(
                 )
             }
         } else {
-            items(restaurants, key = { it.id }) { restaurant ->
-                RestaurantListItem(
-                    restaurant = restaurant,
-                    onClick = { viewModel.navigateToRestaurant(restaurant.id) }
-                )
+            items(restaurants.chunked(2), key = { row -> row.joinToString("|") { it.id } }) { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    row.forEach { restaurant ->
+                        DrovaStoreCard(
+                            restaurant = restaurant,
+                            modifier = Modifier.weight(1f),
+                            onClick = { viewModel.navigateToRestaurant(restaurant.id) }
+                        )
+                    }
+                    if (row.size == 1) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
             }
         }
+    }
     }
 }
 
