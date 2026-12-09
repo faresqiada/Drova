@@ -2,6 +2,7 @@ package com.example.presentation.customer.orders
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -186,10 +187,27 @@ fun OrderTrackingScreen(
             if (order.status.stepIndex >= OrderStatus.CAPTAIN_ASSIGNED.stepIndex && !order.status.isTerminal) {
                 item {
                     CaptainInfoCard(
-                        captainName = order.captainName ?: "محمود عادل (كابتن DROVA)",
-                        captainPhone = order.captainPhone ?: "+201198765432",
-                        vehicleType = order.captainVehicleType ?: "سكوتر هوندا أبيض",
+                        captainName = order.captainName.orEmpty().ifBlank { if (isAr) "كابتن DROVA" else "DROVA captain" },
+                        captainPhone = order.captainPhone.orEmpty(),
+                        vehicleType = order.captainVehicleType.orEmpty(),
                         rating = order.captainRating
+                    )
+                }
+            }
+
+            // 3b. Rating the restaurant and the captain, once the order is delivered
+            if (order.status == OrderStatus.DELIVERED || order.status == OrderStatus.COMPLETED) {
+                item {
+                    OrderRatingCard(
+                        order = order,
+                        onSubmit = { restaurantStars, captainStars, note ->
+                            viewModel.submitOrderRating(
+                                orderId = order.id,
+                                restaurantStars = restaurantStars,
+                                captainStars = captainStars,
+                                note = note
+                            )
+                        }
                     )
                 }
             }
@@ -704,83 +722,134 @@ private fun NineStageOrderStepper(currentStatus: OrderStatus) {
 private fun CaptainInfoCard(
     captainName: String,
     captainPhone: String,
-    vehicleType: String = "سكوتر هوندا أبيض",
+    vehicleType: String = "",
     rating: Double = 4.9
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dialNumber = captainPhone.filter { it.isDigit() || it == '+' }
+    val whatsappNumber = captainPhone.filter { it.isDigit() }
 
     DrovaFlowCard {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("captain_info_card")
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(54.dp)
-                    .clip(CircleShape)
-                    .background(DrovaFlowColor.Track),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.avatar_captain),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .size(54.dp)
                         .clip(CircleShape)
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = captainName,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        color = DrovaFlowColor.Ink
-                    ),
-                    maxLines = 1
-                )
-                Text(
-                    text = if (isAr) {
-                        "كابتن دروفا ★ ${drovaDigits(String.format(java.util.Locale.US, "%.1f", rating))}"
-                    } else {
-                        "Drova captain ★ ${String.format(java.util.Locale.US, "%.1f", rating)}"
-                    },
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 12.sp,
-                        color = DrovaFlowColor.Muted
+                        .background(DrovaFlowColor.Track),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.avatar_captain),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
                     )
-                )
-                Text(
-                    text = vehicleType,
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 11.sp,
-                        color = DrovaFlowColor.Muted
-                    ),
-                    maxLines = 1
-                )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = captainName,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = DrovaFlowColor.Ink
+                        ),
+                        maxLines = 1
+                    )
+                    Text(
+                        text = if (isAr) {
+                            "كابتن دروفا \u2605 ${drovaDigits(String.format(java.util.Locale.US, "%.1f", rating))}"
+                        } else {
+                            "Drova captain \u2605 ${String.format(java.util.Locale.US, "%.1f", rating)}"
+                        },
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 12.sp,
+                            color = DrovaFlowColor.Muted
+                        )
+                    )
+                    if (vehicleType.isNotBlank()) {
+                        Text(
+                            text = vehicleType,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 11.sp,
+                                color = DrovaFlowColor.Muted
+                            ),
+                            maxLines = 1
+                        )
+                    }
+                    if (captainPhone.isNotBlank()) {
+                        Text(
+                            text = drovaDigits(captainPhone),
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = DrovaFlowColor.Ink
+                            ),
+                            modifier = Modifier.testTag("captain_phone_text")
+                        )
+                    }
+                }
             }
-            Spacer(Modifier.width(10.dp))
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .background(DrovaFlowColor.Primary, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Phone,
-                    contentDescription = if (isAr) "اتصال بالكابتن" else "Call the captain",
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp)
-                )
+
+            if (captainPhone.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(
+                                        android.content.Intent.ACTION_DIAL,
+                                        android.net.Uri.parse("tel:$dialNumber")
+                                    )
+                                )
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("captain_call_button"),
+                        contentPadding = PaddingValues(vertical = 6.dp)
+                    ) {
+                        Icon(Icons.Default.Phone, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isAr) "اتصال" else "Call")
+                    }
+                    Button(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(
+                                        android.content.Intent.ACTION_VIEW,
+                                        android.net.Uri.parse("https://wa.me/$whatsappNumber")
+                                    )
+                                )
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("captain_whatsapp_button"),
+                        colors = ButtonDefaults.buttonColors(containerColor = DrovaSuccess),
+                        contentPadding = PaddingValues(vertical = 6.dp)
+                    ) {
+                        Icon(Icons.Default.Chat, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isAr) "واتساب" else "WhatsApp")
+                    }
+                }
             }
         }
     }
 }
+
 
 /** A pin: round head with a pointed foot, drawn in one colour. */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.sketchPin(
@@ -847,6 +916,125 @@ private fun DrovaSketchMap(modifier: Modifier = Modifier) {
             )
             sketchPin(restaurant, DrovaFlowColor.Ink)
             sketchPin(customer, DrovaFlowColor.Primary)
+        }
+    }
+}
+
+@Composable
+private fun OrderRatingCard(
+    order: Order,
+    onSubmit: (restaurantStars: Int, captainStars: Int, note: String) -> Unit
+) {
+    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
+    var restaurantStars by remember(order.id) { mutableIntStateOf(order.restaurantStars ?: 0) }
+    var captainStars by remember(order.id) { mutableIntStateOf(order.captainStars ?: 0) }
+    var note by remember(order.id) { mutableStateOf(order.ratingNote.orEmpty()) }
+    var saved by remember(order.id) { mutableStateOf(order.restaurantStars != null) }
+    val alreadyRated = order.restaurantStars != null && order.captainStars != null
+
+    DrovaFlowCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("order_rating_card")
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = if (isAr) "قيّم المطعم والكابتن" else "Rate the restaurant and the captain",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = DrovaFlowColor.Ink
+                )
+            )
+
+            if (saved || alreadyRated) {
+                Text(
+                    text = if (isAr) "شكرًا لتقييمك — اتسجل على الطلب." else "Thanks, your rating is saved on this order.",
+                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaFlowColor.Muted),
+                    modifier = Modifier.testTag("order_rating_saved")
+                )
+                Text(
+                    text = if (isAr) {
+                        "المطعم ${drovaCount(order.restaurantStars ?: restaurantStars)}/${drovaCount(5)} · الكابتن ${drovaCount(order.captainStars ?: captainStars)}/${drovaCount(5)}"
+                    } else {
+                        "Restaurant ${order.restaurantStars ?: restaurantStars}/5 · Captain ${order.captainStars ?: captainStars}/5"
+                    },
+                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaFlowColor.Muted)
+                )
+                if (!order.ratingNote.isNullOrBlank()) {
+                    Text(
+                        text = order.ratingNote.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall.copy(color = DrovaFlowColor.Muted)
+                    )
+                }
+                return@Column
+            }
+
+            RatingRow(
+                label = if (isAr) "المطعم" else "Restaurant",
+                stars = restaurantStars,
+                testTagPrefix = "restaurant_star",
+                onSelect = { restaurantStars = it }
+            )
+            RatingRow(
+                label = if (isAr) "الكابتن" else "Captain",
+                stars = captainStars,
+                testTagPrefix = "captain_star",
+                onSelect = { captainStars = it }
+            )
+
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = it },
+                label = { Text(if (isAr) "ملاحظات (اختياري)" else "Notes (optional)") },
+                minLines = 2,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("order_rating_note")
+            )
+
+            Button(
+                onClick = {
+                    saved = true
+                    onSubmit(restaurantStars, captainStars, note)
+                },
+                enabled = restaurantStars > 0 && captainStars > 0,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("order_rating_submit")
+            ) {
+                Text(if (isAr) "حفظ التقييم" else "Save rating")
+            }
+        }
+    }
+}
+
+@Composable
+private fun RatingRow(
+    label: String,
+    stars: Int,
+    testTagPrefix: String,
+    onSelect: (Int) -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+            color = DrovaFlowColor.Ink,
+            modifier = Modifier.width(70.dp)
+        )
+        (1..5).forEach { value ->
+            Icon(
+                imageVector = Icons.Default.Star,
+                contentDescription = "$value",
+                tint = if (value <= stars) DrovaWarning else Color.LightGray,
+                modifier = Modifier
+                    .padding(horizontal = 3.dp)
+                    .size(26.dp)
+                    .clickable { onSelect(value) }
+                    .testTag("${testTagPrefix}_$value")
+            )
         }
     }
 }

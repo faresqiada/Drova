@@ -52,4 +52,12 @@ interface OrderRepository {
     suspend fun cancelOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean>
     suspend fun rejectOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean>
     suspend fun addTimelineEvent(orderId: String, event: OrderTimelineEvent): DrovaResult<Boolean>
+
+    /** Saves the customer's stars for the restaurant and the captain, plus their note. */
+    suspend fun submitOrderRating(
+        orderId: String,
+        restaurantStars: Int,
+        captainStars: Int,
+        note: String
+    ): Boolean
 }

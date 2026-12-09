@@ -406,6 +406,31 @@ class OrderRepositoryImpl(
     private class InvalidTransitionException(val from: String, val to: String) : Exception("$from -> $to")
     private class NotAssignedException : Exception("Captain mismatch")
 
+    override suspend fun submitOrderRating(
+        orderId: String,
+        restaurantStars: Int,
+        captainStars: Int,
+        note: String
+    ): Boolean {
+        val uid = auth.currentUser?.uid ?: return false
+        if (restaurantStars !in 1..5 || captainStars !in 1..5) return false
+        val order = getOrderById(orderId) ?: return false
+        if (order.customerId.isNotEmpty() && order.customerId != uid) return false
+        return try {
+            firestore.collection(COLLECTION).document(orderId).update(
+                mapOf(
+                    "restaurantStars" to restaurantStars,
+                    "captainStars" to captainStars,
+                    "ratingNote" to note.trim(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     // ---- mapping ----
 
     private fun DocumentSnapshot.toOrder(): Order? {
@@ -450,6 +475,9 @@ class OrderRepositoryImpl(
             dispatchStage = getString("dispatchStage").orEmpty(),
             dispatchUntilMillis = getLong("dispatchUntilMillis") ?: 0L,
             timeline = timeline(),
+            restaurantStars = (getLong("restaurantStars") ?: 0L).toInt().takeIf { it > 0 },
+            captainStars = (getLong("captainStars") ?: 0L).toInt().takeIf { it > 0 },
+            ratingNote = getString("ratingNote"),
             cancellationReason = getString("cancellationReason"),
             rejectionReason = getString("rejectionReason")
         )
@@ -494,6 +522,9 @@ class OrderRepositoryImpl(
         "dispatchStage" to dispatchStage,
         "dispatchUntilMillis" to dispatchUntilMillis,
         "timeline" to timeline.map { it.toMap() },
+        "restaurantStars" to restaurantStars,
+        "captainStars" to captainStars,
+        "ratingNote" to ratingNote,
         "cancellationReason" to cancellationReason,
         "rejectionReason" to rejectionReason
     )

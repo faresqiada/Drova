@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import com.example.domain.model.MenuItem
+import com.example.domain.model.DrovaStoreSections
 import com.example.domain.model.Restaurant
 import com.example.domain.repository.RestaurantRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -38,11 +39,18 @@ class RestaurantRepositoryImpl(
         _restaurants.value.firstOrNull { it.id == id }
 
     /** The categories that actually exist: taken from the restaurants we have. */
-    override fun getCategories(): List<String> =
-        listOf("الكل") + _restaurants.value
+    override fun getCategories(): List<String> {
+        // The five main sections are always shown, even before a store of that kind exists,
+        // then any other category a restaurant carries comes after them.
+        val main = DrovaStoreSections.labels(isArabic = true)
+        val extra = _restaurants.value
             .map { it.categoryAr.ifBlank { it.categoryEn } }
             .filter { it.isNotBlank() }
             .distinct()
+            .filter { category -> !DrovaStoreSections.matches("غيرها", category) }
+            .filter { category -> main.none { it == category } }
+        return main + extra
+    }
 
     override suspend fun toggleRestaurantOpenStatus(restaurantId: String, isOpen: Boolean) {
         updateDocument(restaurantId, mapOf("isOpen" to isOpen))

@@ -87,7 +87,9 @@ class CustomerViewModel(
         _searchQuery
     ) { list, category, query ->
         list.filter { rest ->
-            val matchCategory = category == "الكل" || rest.categoryAr.contains(category) || rest.categoryEn.contains(category, ignoreCase = true)
+            val matchCategory = DrovaStoreSections.matches(category, rest.categoryAr) ||
+                DrovaStoreSections.matches(category, rest.categoryEn) ||
+                (category == DrovaStoreSections.ALL_LABEL)
             val matchQuery = query.isBlank() ||
                 rest.nameAr.contains(query, ignoreCase = true) ||
                 rest.nameEn.contains(query, ignoreCase = true) ||
@@ -462,6 +464,23 @@ class CustomerViewModel(
 
         viewModelScope.launch {
             orderRepository.advanceOrderStatus(orderId, nextStatus)
+        }
+    }
+
+    /**
+     * Saves the customer's stars for the restaurant and the captain on the delivered order.
+     * The callback receives true only when the write landed.
+     */
+    fun submitOrderRating(
+        orderId: String,
+        restaurantStars: Int,
+        captainStars: Int,
+        note: String,
+        onResult: (Boolean) -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            val saved = orderRepository.submitOrderRating(orderId, restaurantStars, captainStars, note)
+            onResult(saved)
         }
     }
 

@@ -171,6 +171,13 @@ class ScreenshotOrderRepository : OrderRepository {
 
     override suspend fun addTimelineEvent(orderId: String, event: OrderTimelineEvent): DrovaResult<Boolean> = notAvailable()
 
+    override suspend fun submitOrderRating(
+        orderId: String,
+        restaurantStars: Int,
+        captainStars: Int,
+        note: String
+    ): Boolean = true
+
     private fun notAvailable(): DrovaResult<Nothing> = DrovaResult.Error(
         error = DrovaError.Domain.ValidationFailed("screenshot", "not available in the preview"),
         messageAr = "غير متاح في العرض",

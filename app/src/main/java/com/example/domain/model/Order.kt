@@ -143,6 +143,10 @@ data class Order(
     
     // Audit & Reasons
     val timeline: List<OrderTimelineEvent> = emptyList(),
+    // What the customer scored on this order, kept on the order itself.
+    val restaurantStars: Int? = null,
+    val captainStars: Int? = null,
+    val ratingNote: String? = null,
     val cancellationReason: String? = null,
     val rejectionReason: String? = null,
     val pickupProof: PickupProof? = null
