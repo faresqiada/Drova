@@ -118,7 +118,7 @@ fun CheckoutScreen(
 
     GemScreen(
         modifier = modifier.testTag("checkout_screen"),
-        topBar = { GemTopBar(title = "الشيك أوت", onBack = { viewModel.navigateBack() }) },
+        topBar = { GemTopBar(title = "إتمام الطلب", onBack = { viewModel.navigateBack() }) },
         bottomBar = {
             Column(
                 modifier = Modifier

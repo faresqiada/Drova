@@ -109,7 +109,7 @@ fun CartScreen(
                         )
                     }
                     GemLimeButton(
-                        text = "الشيك أوت",
+                        text = "إتمام الطلب",
                         icon = Icons.Filled.CheckCircle,
                         enabled = !isBelowMinOrder,
                         modifier = Modifier.testTag("cart_proceed_to_checkout_btn"),
