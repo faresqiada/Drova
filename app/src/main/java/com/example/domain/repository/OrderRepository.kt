@@ -54,6 +54,19 @@ interface OrderRepository {
         captainPhone: String
     ): DrovaResult<Boolean>
     suspend fun cancelOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean>
+
+    /** The restaurant cancels its own order or delivery trip before the food is picked up. */
+    suspend fun cancelRestaurantOrder(orderId: String, reason: String): DrovaResult<Boolean>
+
+    /**
+     * The captain stores the photo of the building on the order and points the order at it. The
+     * order can only move to DELIVERED once that photo is there.
+     */
+    suspend fun attachDeliveryProof(
+        orderId: String,
+        captainId: String,
+        photoBytes: ByteArray
+    ): DrovaResult<String>
     suspend fun rejectOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean>
     suspend fun addTimelineEvent(orderId: String, event: OrderTimelineEvent): DrovaResult<Boolean>
 

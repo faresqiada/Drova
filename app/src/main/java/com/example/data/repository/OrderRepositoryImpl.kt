@@ -359,11 +359,62 @@ class OrderRepositoryImpl(
     override suspend fun cancelOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean> =
         applyTransition(
             orderId,
-            setOf(OrderStatus.CREATED),
+            // The customer can cancel until the food leaves the restaurant with the captain.
+            CANCELLABLE_STATUSES,
             OrderStatus.CANCELLED,
             mapOf("cancellationReason" to reason),
             UserRole.CUSTOMER
         )
+
+    override suspend fun cancelRestaurantOrder(orderId: String, reason: String): DrovaResult<Boolean> =
+        applyTransition(
+            orderId,
+            CANCELLABLE_STATUSES,
+            OrderStatus.CANCELLED,
+            mapOf("cancellationReason" to reason),
+            UserRole.RESTAURANT
+        )
+
+    override suspend fun attachDeliveryProof(
+        orderId: String,
+        captainId: String,
+        photoBytes: ByteArray
+    ): DrovaResult<String> {
+        if (photoBytes.isEmpty() || photoBytes.size > MAX_PHOTO_BYTES) {
+            return error(
+                DrovaError.Domain.ValidationFailed("deliveryPhoto", "size"),
+                "صورة العمارة مش مناسبة. جرّب تصورها تاني.",
+                "The building photo cannot be used. Please take it again."
+            )
+        }
+        val photoId = UUID.randomUUID().toString()
+        val order = firestore.collection(COLLECTION).document(orderId)
+        return try {
+            order.collection(DELIVERY_PHOTOS_COLLECTION).document(photoId)
+                .set(
+                    mapOf(
+                        "contentType" to "image/jpeg",
+                        "bytes" to android.util.Base64.encodeToString(photoBytes, android.util.Base64.NO_WRAP),
+                        "createdAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+            // The order points at the photo, and only then can it be marked delivered.
+            order.update(
+                mapOf(
+                    "deliveryPhotoId" to photoId,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            DrovaResult.Success(photoId)
+        } catch (t: Exception) {
+            error(
+                DrovaError.Network.Unknown(t.message),
+                "تعذر رفع صورة التسليم. جرّب تاني.",
+                "The delivery photo could not be uploaded. Please try again.",
+                t
+            )
+        }
+    }
 
     override suspend fun rejectOrder(orderId: String, reason: String): Boolean =
         (rejectOrderWithResult(orderId, reason) as? DrovaResult.Success)?.data == true
@@ -497,7 +548,10 @@ class OrderRepositoryImpl(
         error(DrovaError.Network.Unknown(t.message), "تعذر تحديث حالة الطلب.", "The order status could not be updated.", t)
     }
 
-    private fun isValidTransition(current: OrderStatus, next: OrderStatus): Boolean = when (current) {
+    private fun isValidTransition(current: OrderStatus, next: OrderStatus): Boolean {
+        // A cancellation is allowed until the food leaves the restaurant with the captain.
+        if (next == OrderStatus.CANCELLED) return current in CANCELLABLE_STATUSES
+        return when (current) {
         OrderStatus.CREATED -> next == OrderStatus.RESTAURANT_CONFIRMED || next == OrderStatus.CANCELLED || next == OrderStatus.REJECTED
         OrderStatus.RESTAURANT_CONFIRMED -> next == OrderStatus.PREPARING
         OrderStatus.PREPARING -> next == OrderStatus.READY_FOR_PICKUP
@@ -507,6 +561,7 @@ class OrderRepositoryImpl(
         OrderStatus.ON_THE_WAY -> next == OrderStatus.DELIVERED
         OrderStatus.DELIVERED -> next == OrderStatus.COMPLETED
         OrderStatus.COMPLETED, OrderStatus.CANCELLED, OrderStatus.REJECTED -> false
+        }
     }
 
     private fun actorFor(status: OrderStatus): UserRole = when (status) {
@@ -615,6 +670,7 @@ class OrderRepositoryImpl(
             specialInstructions = getString("specialInstructions").orEmpty(),
             orderDetails = getString("orderDetails").orEmpty(),
             orderPhotoId = getString("orderPhotoId").orEmpty(),
+            deliveryPhotoId = getString("deliveryPhotoId").orEmpty(),
             requestType = getString("requestType").orEmpty(),
             deliveryZone = getString("deliveryZone"),
             dispatchStage = getString("dispatchStage").orEmpty(),
@@ -664,6 +720,7 @@ class OrderRepositoryImpl(
         "specialInstructions" to specialInstructions,
         "orderDetails" to orderDetails,
         "orderPhotoId" to orderPhotoId,
+        "deliveryPhotoId" to deliveryPhotoId,
         "requestType" to requestType,
         "deliveryZone" to deliveryZone,
         "dispatchStage" to dispatchStage,
@@ -762,5 +819,16 @@ class OrderRepositoryImpl(
     private companion object {
         const val COLLECTION = "orders"
         const val PHOTOS_COLLECTION = "photos"
+        const val DELIVERY_PHOTOS_COLLECTION = "deliveryPhotos"
+        /** 300 KB of JPEG, the same cap the stored base64 photo is allowed by the rules. */
+        const val MAX_PHOTO_BYTES = 300 * 1024
+        /** An order can be cancelled until the food leaves the restaurant with the captain. */
+        val CANCELLABLE_STATUSES = setOf(
+            OrderStatus.CREATED,
+            OrderStatus.RESTAURANT_CONFIRMED,
+            OrderStatus.PREPARING,
+            OrderStatus.READY_FOR_PICKUP,
+            OrderStatus.CAPTAIN_ASSIGNED
+        )
     }
 }

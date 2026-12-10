@@ -51,3 +51,15 @@ sealed interface PickupProofConfirmation {
         val messageEn: String = messageAr
     ) : PickupProofConfirmation
 }
+
+/**
+ * The result of closing a trip. The building photo is part of the delivery, so a delivery without
+ * a usable photo is a failure with the reason the captain can act on.
+ */
+sealed interface DeliveryConfirmation {
+    data object Success : DeliveryConfirmation
+    data class Failure(
+        val messageAr: String,
+        val messageEn: String = messageAr
+    ) : DeliveryConfirmation
+}

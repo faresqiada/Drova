@@ -56,6 +56,52 @@ class CaptainViewModel(
         list.size
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
+    /**
+     * The trips he already collected from the restaurant. They are the only ones in "رحلتي":
+     * an order he merely accepted is still on the way to the restaurant, not in his hand.
+     */
+    val pickedUpTasks: StateFlow<List<DeliveryTask>> =
+        combine(activeTask, queuedTasks) { active, queued ->
+            (listOfNotNull(active) + queued).filter {
+                it.status == OrderStatus.PICKED_UP || it.status == OrderStatus.ON_THE_WAY
+            }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** The trips he accepted and is riding to the restaurant for. They live on the home page. */
+    val assignedTasks: StateFlow<List<DeliveryTask>> =
+        combine(activeTask, queuedTasks) { active, queued ->
+            (listOfNotNull(active) + queued).filter { it.status == OrderStatus.CAPTAIN_ASSIGNED }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _deliveryProofState = MutableStateFlow<DeliveryProofUiState>(DeliveryProofUiState.Idle)
+    val deliveryProofState: StateFlow<DeliveryProofUiState> = _deliveryProofState.asStateFlow()
+
+    /** Closes the trip with the photo of the building the customer's address belongs to. */
+    fun confirmDelivery(orderId: String, imageFile: File) {
+        _deliveryProofState.value = DeliveryProofUiState.Uploading
+        viewModelScope.launch {
+            when (val result = captainRepository.confirmDelivery(orderId, imageFile)) {
+                is DeliveryConfirmation.Success -> {
+                    _deliveryProofState.value = DeliveryProofUiState.Success
+                    _userFeedbackMessage.value = "تم تسليم الطلب وتأكيده بصورة العمارة"
+                }
+                is DeliveryConfirmation.Failure -> {
+                    _deliveryProofState.value = DeliveryProofUiState.Failure(result.messageAr)
+                    _userFeedbackMessage.value = result.messageAr
+                }
+            }
+        }
+    }
+
+    fun clearDeliveryProofState() {
+        _deliveryProofState.value = DeliveryProofUiState.Idle
+    }
+
+    fun setDeliveryProofFailure(messageAr: String) {
+        _deliveryProofState.value = DeliveryProofUiState.Failure(messageAr)
+        _userFeedbackMessage.value = messageAr
+    }
+
     fun selectTab(tab: CaptainMainTab) {
         _selectedTab.value = tab
     }
@@ -211,4 +257,11 @@ sealed interface PickupProofUiState {
     data object Validating : PickupProofUiState
     data object Success : PickupProofUiState
     data class Failure(val messageAr: String) : PickupProofUiState
+}
+
+sealed interface DeliveryProofUiState {
+    data object Idle : DeliveryProofUiState
+    data object Uploading : DeliveryProofUiState
+    data object Success : DeliveryProofUiState
+    data class Failure(val messageAr: String) : DeliveryProofUiState
 }

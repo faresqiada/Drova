@@ -21,6 +21,7 @@ import com.example.domain.model.CaptainEarnings
 import com.example.domain.model.CaptainNotification
 import com.example.domain.model.CaptainShiftData
 import com.example.domain.model.CaptainTransaction
+import com.example.domain.model.DeliveryConfirmation
 import com.example.domain.model.DeliveryTask
 import com.example.domain.repository.AuthRepository
 import com.example.domain.repository.AdminRepository
@@ -166,6 +167,14 @@ class ScreenshotOrderRepository : OrderRepository {
     ): DrovaResult<Boolean> = notAvailable()
 
     override suspend fun cancelOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean> = notAvailable()
+
+    override suspend fun cancelRestaurantOrder(orderId: String, reason: String): DrovaResult<Boolean> = notAvailable()
+
+    override suspend fun attachDeliveryProof(
+        orderId: String,
+        captainId: String,
+        photoBytes: ByteArray
+    ): DrovaResult<String> = notAvailable()
 
     override suspend fun rejectOrderWithResult(orderId: String, reason: String): DrovaResult<Boolean> = notAvailable()
 
@@ -320,6 +329,9 @@ class ScreenshotCaptainRepository : CaptainRepository {
 
     override suspend fun confirmPickup(orderId: String, imageFile: File): PickupProofConfirmation =
         TODO("not used by the screenshot harness")
+
+    override suspend fun confirmDelivery(orderId: String, imageFile: File): DeliveryConfirmation =
+        DeliveryConfirmation.Success
 
     override suspend fun rejectTask(orderId: String) = Unit
 

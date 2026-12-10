@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
 import com.example.domain.model.Order
+import com.example.domain.model.OrderStatus
 import com.example.presentation.customer.CustomerViewModel
 import com.example.ui.theme.*
 
@@ -35,6 +36,7 @@ fun CustomerOrdersScreen(
     val pastOrders by viewModel.pastCustomerOrders.collectAsState()
 
     var selectedOrderTab by remember { mutableStateOf(0) } // 0 = Active, 1 = History
+    var orderToCancel by remember { mutableStateOf<Order?>(null) }
 
     Column(
         modifier = modifier
@@ -92,6 +94,7 @@ fun CustomerOrdersScreen(
                         ActiveOrderCard(
                             order = order,
                             onTrackClick = { viewModel.navigateToOrderTracking(order.id) },
+                            onCancelClick = { orderToCancel = order }
                         )
                     }
                 }
@@ -121,6 +124,44 @@ fun CustomerOrdersScreen(
                 }
             }
         }
+    }
+
+    orderToCancel?.let { order ->
+        AlertDialog(
+            onDismissRequest = { orderToCancel = null },
+            title = {
+                Text(
+                    text = if (isAr) "تأكيد إلغاء الطلب" else "Confirm cancellation",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            },
+            text = {
+                Text(
+                    text = if (isAr) {
+                        "الطلب ${order.orderNumber} هيتلغي خلاص. متأكد؟"
+                    } else {
+                        "Order ${order.orderNumber} will be cancelled. Are you sure?"
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.cancelOrder(order.id)
+                        orderToCancel = null
+                    },
+                    modifier = Modifier.testTag("confirm_cancel_customer_order")
+                ) {
+                    Text(if (isAr) "نعم، إلغاء" else "Yes, cancel", color = DrovaError)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { orderToCancel = null }) {
+                    Text(if (isAr) "تراجع" else "Back")
+                }
+            }
+        )
     }
 }
 
@@ -160,7 +201,8 @@ private fun FilterTabButton(
 private fun ActiveOrderCard(
     order: Order,
     onTrackClick: () -> Unit,
-    onAdvanceStep: () -> Unit = {}
+    onAdvanceStep: () -> Unit = {},
+    onCancelClick: () -> Unit = {}
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
 
@@ -275,6 +317,35 @@ private fun ActiveOrderCard(
                             style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp)
                         )
                     }
+                }
+            }
+
+            // The customer can pull the order back until the food leaves the restaurant.
+            if (order.status in setOf(
+                    OrderStatus.CREATED,
+                    OrderStatus.RESTAURANT_CONFIRMED,
+                    OrderStatus.PREPARING,
+                    OrderStatus.READY_FOR_PICKUP,
+                    OrderStatus.CAPTAIN_ASSIGNED
+                )) {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onCancelClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(38.dp)
+                        .testTag("cancel_order_btn_${order.id}"),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, DrovaError.copy(alpha = 0.5f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DrovaError)
+                ) {
+                    Text(
+                        text = if (isAr) "إلغاء الطلب" else "Cancel order",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = DrovaError
+                        )
+                    )
                 }
             }
         }

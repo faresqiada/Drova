@@ -24,6 +24,12 @@ interface CaptainRepository {
     suspend fun acceptOnTheWayTask(orderId: String): Boolean
     suspend fun updateTaskStatus(orderId: String, newStatus: OrderStatus): Boolean
     suspend fun confirmPickup(orderId: String, imageFile: File): PickupProofConfirmation
+
+    /**
+     * Closes the trip: the photo of the building is stored on the order, then the order is marked
+     * delivered. The photo is required; a trip is never closed without it.
+     */
+    suspend fun confirmDelivery(orderId: String, imageFile: File): DeliveryConfirmation
     suspend fun rejectTask(orderId: String)
     suspend fun requestPayout(
         amountEgp: Double,

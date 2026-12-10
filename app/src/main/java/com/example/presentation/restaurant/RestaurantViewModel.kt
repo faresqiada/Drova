@@ -246,17 +246,12 @@ class RestaurantViewModel(
             _deliveryRequestState.value = DeliveryRequestState.Error("بيانات المطعم أو منطقة التوصيل غير متاحة.")
             return
         }
-        // The captain drives to a person, so the name, the number and the full address are required.
+        // Everything except the zone is optional: a restaurant that only knows "send a captain to
+        // this area" orders in one tap, and the captain gets whatever was written.
         val name = customerName.trim()
         val phone = customerPhone.trim()
         val address = addressDetails.trim()
         val details = orderDetails.trim()
-        if (name.isEmpty() || phone.filter { it.isDigit() }.length < 10 || address.isEmpty() || details.isEmpty()) {
-            _deliveryRequestState.value = DeliveryRequestState.Error(
-                "اكتب اسم العميل ورقم صحيح والعنوان بالتفصيل وتفاصيل الطلب."
-            )
-            return
-        }
         _deliveryRequestState.value = DeliveryRequestState.Loading
         viewModelScope.launch {
             val now = System.currentTimeMillis()
@@ -266,8 +261,8 @@ class RestaurantViewModel(
                 customerId = "",
                 customerName = name,
                 customerPhone = phone,
-                deliveryAddressAr = "$zone — $address",
-                deliveryAddressEn = "$zone — $address",
+                deliveryAddressAr = if (address.isEmpty()) zone else "$zone — $address",
+                deliveryAddressEn = if (address.isEmpty()) zone else "$zone — $address",
                 deliveryCoordinates = null,
                 restaurantId = restaurant.id,
                 restaurantNameAr = restaurant.nameAr,
@@ -324,6 +319,38 @@ class RestaurantViewModel(
                 DrovaResult.Loading -> {
                     _deliveryRequestState.value = DeliveryRequestState.Loading
                 }
+            }
+        }
+    }
+
+    /**
+     * The restaurant cancels the order it raised, or the delivery trip it asked DROVA for, until the
+     * captain picks the food up. After that the food is on its way and the trip runs to the end.
+     */
+    fun cancelOrder(orderId: String, reason: String = "ألغى المطعم الطلب") {
+        viewModelScope.launch {
+            when (val result = orderRepository.cancelRestaurantOrder(orderId, reason)) {
+                is DrovaResult.Success -> triggerAlert(
+                    RestaurantAlert(
+                        titleAr = "تم إلغاء الطلب",
+                        titleEn = "Order cancelled",
+                        messageAr = "الطلب اتلغى ومش هيروح لكابتن.",
+                        messageEn = "The order was cancelled.",
+                        type = AlertType.SUCCESS,
+                        orderId = orderId
+                    )
+                )
+                is DrovaResult.Error -> triggerAlert(
+                    RestaurantAlert(
+                        titleAr = "تعذر إلغاء الطلب",
+                        titleEn = "Could not cancel the order",
+                        messageAr = result.messageAr,
+                        messageEn = result.messageEn,
+                        type = AlertType.WARNING,
+                        orderId = orderId
+                    )
+                )
+                DrovaResult.Loading -> Unit
             }
         }
     }

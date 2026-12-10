@@ -49,6 +49,14 @@ fun OrderTrackingScreen(
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     var showCancelDialog by remember { mutableStateOf(false) }
+    val cancelMessage by viewModel.cancelMessage.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // A cancelled order leaves the live list, so the result is said out loud here.
+    LaunchedEffect(cancelMessage) {
+        val message = cancelMessage ?: return@LaunchedEffect
+        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+        viewModel.clearCancelMessage()
+    }
 
     Scaffold(
         modifier = modifier
@@ -436,8 +444,8 @@ fun OrderTrackingScreen(
                 }
             }
 
-            // 9. Cancel Order Option (if early in lifecycle)
-            if (order.status.stepIndex <= OrderStatus.PREPARING.stepIndex && !order.status.isTerminal) {
+            // 9. Cancel Order Option: the customer can cancel until the food leaves the restaurant.
+            if (order.status in CancellableByCustomer) {
                 item {
                     OutlinedButton(
                         onClick = { showCancelDialog = true },
@@ -972,3 +980,12 @@ private fun RatingRow(
         }
     }
 }
+
+/** The customer can cancel until the food leaves the restaurant with the captain. */
+private val CancellableByCustomer = setOf(
+    OrderStatus.CREATED,
+    OrderStatus.RESTAURANT_CONFIRMED,
+    OrderStatus.PREPARING,
+    OrderStatus.READY_FOR_PICKUP,
+    OrderStatus.CAPTAIN_ASSIGNED
+)

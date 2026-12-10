@@ -112,6 +112,15 @@ service cloud.firestore {
           )
         )
         || (
+          // The customer cancels their own order until the food leaves the restaurant.
+          isOrderCustomer(orderId)
+          && resource.data.status in ['CREATED', 'RESTAURANT_CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'CAPTAIN_ASSIGNED']
+          && request.resource.data.status == 'CANCELLED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'timeline', 'cancellationReason', 'updatedAt'
+          ])
+        )
+        || (
           isOrderCustomer(orderId)
           && request.resource.data.status == resource.data.status
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -130,6 +139,47 @@ service cloud.firestore {
             || (resource.data.status == 'RESTAURANT_CONFIRMED' && request.resource.data.status == 'PREPARING')
             || (resource.data.status == 'PREPARING' && request.resource.data.status == 'READY_FOR_PICKUP')
           )
+        )
+        || (
+          // The restaurant cancels its own order or the delivery trip it raised, until pickup.
+          isOrderRestaurant(orderId)
+          && resource.data.status in ['CREATED', 'RESTAURANT_CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'CAPTAIN_ASSIGNED']
+          && request.resource.data.status == 'CANCELLED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'timeline', 'cancellationReason', 'updatedAt'
+          ])
+        )
+        || (
+          // The assigned captain starts riding to the customer once the food is in his hands.
+          isAssignedCaptain(orderId)
+          && resource.data.status == 'PICKED_UP'
+          && request.resource.data.status == 'ON_THE_WAY'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'timeline', 'updatedAt'
+          ])
+        )
+        || (
+          // The captain photographs the building at the door; the order points at that photo.
+          isAssignedCaptain(orderId)
+          && resource.data.status == 'ON_THE_WAY'
+          && request.resource.data.status == 'ON_THE_WAY'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'deliveryPhotoId', 'updatedAt'
+          ])
+          && request.resource.data.deliveryPhotoId is string
+          && request.resource.data.deliveryPhotoId.size() > 0
+          && existsAfter(/databases/$(database)/documents/orders/$(orderId)/deliveryPhotos/$(request.resource.data.deliveryPhotoId))
+        )
+        || (
+          // A trip is only delivered when the building photo is already on the order.
+          isAssignedCaptain(orderId)
+          && resource.data.status == 'ON_THE_WAY'
+          && request.resource.data.status == 'DELIVERED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'timeline', 'updatedAt'
+          ])
+          && resource.data.deliveryPhotoId is string
+          && resource.data.deliveryPhotoId.size() > 0
         )
         || (
           isAssignedCaptain(orderId)
@@ -177,6 +227,20 @@ service cloud.firestore {
         allow read: if isAdmin() || isOrderCustomer(orderId) || isOrderRestaurant(orderId) || isAssignedCaptain(orderId);
 
         allow create: if isOrderRestaurant(orderId)
+          && request.resource.data.keys().hasOnly(['contentType', 'bytes', 'createdAt'])
+          && request.resource.data.contentType == 'image/jpeg'
+          && request.resource.data.bytes is string
+          && request.resource.data.bytes.size() <= 420000;
+
+        allow update, delete: if isAdmin();
+      }
+
+      // The captain's photo of the building at delivery: one document per photo, written once by
+      // the assigned captain, read by the people on that order.
+      match /deliveryPhotos/{photoId} {
+        allow read: if isAdmin() || isOrderCustomer(orderId) || isOrderRestaurant(orderId) || isAssignedCaptain(orderId);
+
+        allow create: if isAssignedCaptain(orderId)
           && request.resource.data.keys().hasOnly(['contentType', 'bytes', 'createdAt'])
           && request.resource.data.contentType == 'image/jpeg'
           && request.resource.data.bytes is string

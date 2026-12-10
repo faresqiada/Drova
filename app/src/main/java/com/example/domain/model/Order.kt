@@ -136,6 +136,8 @@ data class Order(
     val orderDetails: String = "",
     /** Id of the restaurant's photo of a call-centre order sheet in orders/{id}/photos. */
     val orderPhotoId: String = "",
+    /** Id of the captain's photo of the building at delivery, in orders/{id}/deliveryPhotos. */
+    val deliveryPhotoId: String = "",
     /** Optional discriminator for flows that reuse the canonical order pipeline. */
     val requestType: String = "",
     /** Optional restaurant-selected delivery zone for restaurant-originated requests. */

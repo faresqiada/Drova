@@ -45,6 +45,7 @@ fun RestaurantOrdersTab(
     val selectedOrderDetail by restaurantViewModel.selectedOrderDetail.collectAsState()
 
     var orderToReject by remember { mutableStateOf<Order?>(null) }
+    var orderToCancel by remember { mutableStateOf<Order?>(null) }
 
     // Dialog for full order details
     if (selectedOrderDetail != null) {
@@ -64,6 +65,45 @@ fun RestaurantOrdersTab(
                 orderToReject = null
             },
             onDismiss = { orderToReject = null }
+        )
+    }
+
+    // Cancelling an order, or the delivery trip the restaurant raised.
+    orderToCancel?.let { order ->
+        AlertDialog(
+            onDismissRequest = { orderToCancel = null },
+            title = {
+                Text(
+                    text = if (isAr) "تأكيد إلغاء الطلب" else "Confirm cancellation",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            },
+            text = {
+                Text(
+                    text = if (isAr) {
+                        "الطلب ${order.orderNumber} هيتلغي ومش هيتسلم لكابتن. متأكد؟"
+                    } else {
+                        "Order ${order.orderNumber} will be cancelled and no captain will be sent. Are you sure?"
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        restaurantViewModel.cancelOrder(order.id)
+                        orderToCancel = null
+                    },
+                    modifier = Modifier.testTag("confirm_cancel_restaurant_order")
+                ) {
+                    Text(if (isAr) "نعم، إلغاء" else "Yes, cancel", color = DrovaError)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { orderToCancel = null }) {
+                    Text(if (isAr) "تراجع" else "Back")
+                }
+            }
         )
     }
 
@@ -247,6 +287,7 @@ fun RestaurantOrdersTab(
                         onStartPrep = { restaurantViewModel.startPreparing(order.id) },
                         onMarkReady = { restaurantViewModel.markReadyForPickup(order.id) },
                         onReject = { orderToReject = order },
+                        onCancel = { orderToCancel = order },
                         onClick = { restaurantViewModel.openOrderDetail(order) }
                     )
                 }
@@ -262,6 +303,7 @@ private fun RestaurantQueueOrderCard(
     onStartPrep: () -> Unit,
     onMarkReady: () -> Unit,
     onReject: () -> Unit,
+    onCancel: () -> Unit,
     onClick: () -> Unit
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
@@ -677,9 +719,44 @@ private fun RestaurantQueueOrderCard(
                     }
                 }
             }
+
+            // The restaurant pulls the order or the trip back until the captain has the food.
+            if (order.status in RestaurantCancellableStatuses) {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(40.dp)
+                        .testTag("queue_btn_cancel_${order.id}"),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, DrovaError.copy(alpha = 0.5f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DrovaError)
+                ) {
+                    Text(
+                        text = if (order.isRestaurantDeliveryRequest) {
+                            if (isAr) "إلغاء الرحلة" else "Cancel the trip"
+                        } else {
+                            if (isAr) "إلغاء الطلب" else "Cancel order"
+                        },
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = DrovaError
+                        )
+                    )
+                }
+            }
         }
     }
 }
+
+/** Every status in which the restaurant can still take its order back. */
+private val RestaurantCancellableStatuses = setOf(
+    OrderStatus.RESTAURANT_CONFIRMED,
+    OrderStatus.PREPARING,
+    OrderStatus.READY_FOR_PICKUP,
+    OrderStatus.CAPTAIN_ASSIGNED
+)
 
 /**
  * The restaurant follows the captain's live position on the order it is preparing.

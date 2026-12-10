@@ -3,6 +3,7 @@ package com.example.data.repository
 import com.example.BuildConfig
 import com.example.core.notifications.DrovaEvent
 import com.example.core.notifications.DrovaNotifier
+import com.example.core.result.DrovaResult
 import com.example.data.remote.dto.*
 import com.example.domain.model.*
 import com.example.domain.repository.CaptainRepository
@@ -547,6 +548,42 @@ class CaptainRepositoryImpl(
             else -> {}
         }
         return true
+    }
+
+    /**
+     * Closes the trip with a photo of the building at the customer's door. The order only moves to
+     * DELIVERED once the photo is on it, so nothing is closed on a promise alone.
+     */
+    override suspend fun confirmDelivery(orderId: String, imageFile: File): DeliveryConfirmation {
+        val current = (_activeTask.value?.takeIf { it.orderId == orderId || it.orderNumber == orderId })
+            ?: _queuedTasks.value.firstOrNull { it.orderId == orderId || it.orderNumber == orderId }
+            ?: return DeliveryConfirmation.Failure("الرحلة مش موجودة عندك.")
+        if (current.status != OrderStatus.PICKED_UP && current.status != OrderStatus.ON_THE_WAY) {
+            return DeliveryConfirmation.Failure("لسه ما استلمتش الطلب من المطعم.")
+        }
+        val bytes = try {
+            com.example.data.ocr.OrderPhoto.prepareForUpload(imageFile.readBytes())
+        } catch (_: Exception) {
+            null
+        }
+        imageFile.delete()
+        if (bytes == null) {
+            return DeliveryConfirmation.Failure("الصورة مش واضحة أو كبيرة. جرّب تصورها تاني.")
+        }
+        // The order can only carry the photo once he is on his way to the customer.
+        if (current.status == OrderStatus.PICKED_UP && !updateTaskStatus(orderId, OrderStatus.ON_THE_WAY)) {
+            return DeliveryConfirmation.Failure("تعذر بدء التحرك للعميل. جرّب تاني.")
+        }
+        val proof = orderRepository.attachDeliveryProof(orderId, captainIdProvider(), bytes)
+        if (proof !is DrovaResult.Success) {
+            val message = (proof as? DrovaResult.Error)?.messageAr ?: "تعذر رفع صورة التسليم."
+            return DeliveryConfirmation.Failure(message)
+        }
+        return if (updateTaskStatus(orderId, OrderStatus.DELIVERED)) {
+            DeliveryConfirmation.Success
+        } else {
+            DeliveryConfirmation.Failure("تم رفع الصورة لكن تعذر تأكيد التسليم. جرّب تاني.")
+        }
     }
 
     override suspend fun confirmPickup(orderId: String, imageFile: File): PickupProofConfirmation {

@@ -81,6 +81,10 @@ class CustomerViewModel(
     private val _checkoutMessage = MutableStateFlow<String?>(null)
     val checkoutMessage: StateFlow<String?> = _checkoutMessage.asStateFlow()
 
+    /** What the customer hears back after cancelling an order. */
+    private val _cancelMessage = MutableStateFlow<String?>(null)
+    val cancelMessage: StateFlow<String?> = _cancelMessage.asStateFlow()
+
     fun clearCheckoutMessage() {
         _checkoutMessage.value = null
     }
@@ -485,8 +489,16 @@ class CustomerViewModel(
 
     fun cancelOrder(orderId: String, reason: String = "طلب العميل إلغاء الطلب") {
         viewModelScope.launch {
-            orderRepository.cancelOrder(orderId, reason)
+            when (val result = orderRepository.cancelOrderWithResult(orderId, reason)) {
+                is DrovaResult.Success -> _cancelMessage.value = "تم إلغاء الطلب"
+                is DrovaResult.Error -> _cancelMessage.value = result.messageAr
+                DrovaResult.Loading -> Unit
+            }
         }
+    }
+
+    fun clearCancelMessage() {
+        _cancelMessage.value = null
     }
 
     fun reorder(pastOrder: Order) {

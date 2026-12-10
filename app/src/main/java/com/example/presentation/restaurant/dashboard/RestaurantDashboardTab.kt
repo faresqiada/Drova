@@ -63,6 +63,7 @@ fun RestaurantDashboardTab(
     val selectedOrderDetail by restaurantViewModel.selectedOrderDetail.collectAsState()
 
     var orderToReject by remember { mutableStateOf<Order?>(null) }
+    var orderToCancel by remember { mutableStateOf<Order?>(null) }
     var showDeliveryZoneDialog by remember { mutableStateOf(false) }
     var selectedDeliveryCity by rememberSaveable { mutableStateOf(DrovaDeliveryAreaGroups.first().cityAr) }
     var selectedDeliveryArea by rememberSaveable { mutableStateOf(DrovaDeliveryAreaGroups.first().areas.first()) }
@@ -156,6 +157,45 @@ fun RestaurantDashboardTab(
                 orderToReject = null
             },
             onDismiss = { orderToReject = null }
+        )
+    }
+
+    // Cancelling an order or the delivery trip the restaurant raised.
+    orderToCancel?.let { order ->
+        AlertDialog(
+            onDismissRequest = { orderToCancel = null },
+            title = {
+                Text(
+                    text = if (isAr) "تأكيد إلغاء الطلب" else "Confirm cancellation",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            },
+            text = {
+                Text(
+                    text = if (isAr) {
+                        "الطلب ${order.orderNumber} هيتلغي ومش هيتسلم لكابتن. متأكد؟"
+                    } else {
+                        "Order ${order.orderNumber} will be cancelled and no captain will be sent. Are you sure?"
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        restaurantViewModel.cancelOrder(order.id)
+                        orderToCancel = null
+                    },
+                    modifier = Modifier.testTag("confirm_cancel_restaurant_order")
+                ) {
+                    Text(if (isAr) "نعم، إلغاء" else "Yes, cancel", color = DrovaError)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { orderToCancel = null }) {
+                    Text(if (isAr) "تراجع" else "Back")
+                }
+            }
         )
     }
 
@@ -458,6 +498,7 @@ fun RestaurantDashboardTab(
                         DashboardActivePrepCard(
                             order = order,
                             onMarkReady = { restaurantViewModel.markReadyForPickup(order.id) },
+                            onCancel = { orderToCancel = order },
                             onClick = { restaurantViewModel.openOrderDetail(order) }
                         )
                     }
@@ -471,11 +512,9 @@ fun RestaurantDashboardTab(
     }
 
     if (showDeliveryZoneDialog) {
-        val canSubmit = requestCustomerName.trim().isNotEmpty() &&
-            requestCustomerPhone.filter { it.isDigit() }.length >= 10 &&
-            requestAddressDetails.trim().isNotEmpty() &&
-            requestOrderDetails.trim().isNotEmpty() &&
-            deliveryRequestState !is DeliveryRequestState.Loading
+        // Nothing but the chosen area is required: the photo and every field are optional, so a
+        // restaurant can send a captain with whatever it actually knows.
+        val canSubmit = deliveryRequestState !is DeliveryRequestState.Loading
         AlertDialog(
             onDismissRequest = { if (deliveryRequestState !is DeliveryRequestState.Loading) showDeliveryZoneDialog = false },
             title = { Text(if (isAr) "طلب دليفري للكابتن" else "Request a captain") },
@@ -490,7 +529,7 @@ fun RestaurantDashboardTab(
                                 text = when {
                                     isReadingPhoto -> if (isAr) "بقرأ الصورة…" else "Reading the photo…"
                                     requestPhotoBytes != null -> if (isAr) "تغيير صورة الأوردر" else "Change the order photo"
-                                    else -> if (isAr) "صورة الأوردر — اقرأ البيانات تلقائيًا" else "Order photo — read it automatically"
+                                    else -> if (isAr) "صورة الأوردر (اختياري) — اقرأ البيانات تلقائيًا" else "Order photo (optional) — read it automatically"
                                 },
                                 onClick = { if (!isReadingPhoto) orderPhotoPicker.launch("image/*") },
                                 modifier = Modifier.fillMaxWidth().testTag("delivery_order_photo_btn")
@@ -505,11 +544,23 @@ fun RestaurantDashboardTab(
                             }
                         }
                     }
+                    item(key = "optional_hint") {
+                        Text(
+                            text = if (isAr) {
+                                "كل البيانات دي اختيارية — اختار المنطقة وابعت الطلب على طول لو مش معاك التفاصيل."
+                            } else {
+                                "Everything here is optional — pick the area and send the request if you do not have the details."
+                            },
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                            color = DrovaTextSecondary,
+                            modifier = Modifier.testTag("delivery_optional_hint")
+                        )
+                    }
                     item(key = "customer_name") {
                         OutlinedTextField(
                             value = requestCustomerName,
                             onValueChange = { requestCustomerName = it },
-                            label = { Text(if (isAr) "اسم العميل" else "Customer name") },
+                            label = { Text(if (isAr) "اسم العميل (اختياري)" else "Customer name (optional)") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("delivery_customer_name")
                         )
@@ -518,7 +569,7 @@ fun RestaurantDashboardTab(
                         OutlinedTextField(
                             value = requestCustomerPhone,
                             onValueChange = { requestCustomerPhone = it },
-                            label = { Text(if (isAr) "رقم العميل" else "Customer phone") },
+                            label = { Text(if (isAr) "رقم العميل (اختياري)" else "Customer phone (optional)") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("delivery_customer_phone")
                         )
@@ -527,7 +578,7 @@ fun RestaurantDashboardTab(
                         OutlinedTextField(
                             value = requestOrderDetails,
                             onValueChange = { requestOrderDetails = it },
-                            label = { Text(if (isAr) "تفاصيل الطلب" else "Order details") },
+                            label = { Text(if (isAr) "تفاصيل الطلب (اختياري)" else "Order details (optional)") },
                             minLines = 2,
                             modifier = Modifier.fillMaxWidth().testTag("delivery_order_details")
                         )
@@ -536,7 +587,7 @@ fun RestaurantDashboardTab(
                         OutlinedTextField(
                             value = requestAddressDetails,
                             onValueChange = { requestAddressDetails = it },
-                            label = { Text(if (isAr) "العنوان بالتفصيل (شارع، عمارة، دور)" else "Full address (street, building, floor)") },
+                            label = { Text(if (isAr) "العنوان بالتفصيل (اختياري)" else "Full address (optional)") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("delivery_address_details")
                         )
@@ -1078,6 +1129,7 @@ private fun DashboardOrderActionCard(
 private fun DashboardActivePrepCard(
     order: Order,
     onMarkReady: () -> Unit,
+    onCancel: () -> Unit,
     onClick: () -> Unit
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
@@ -1117,34 +1169,49 @@ private fun DashboardActivePrepCard(
                 )
             }
 
-            if (order.status == OrderStatus.PREPARING) {
-                Button(
-                    onClick = onMarkReady,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise),
-                    modifier = Modifier.height(36.dp)
-                ) {
-                    Text(
-                        text = if (isAr) "جاهز للاستلام" else "Ready",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (order.status == OrderStatus.PREPARING) {
+                    Button(
+                        onClick = onMarkReady,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise),
+                        modifier = Modifier.height(36.dp)
+                    ) {
+                        Text(
+                            text = if (isAr) "جاهز للاستلام" else "Ready",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
                         )
-                    )
+                    }
+                } else {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = DrovaTurquoiseLight
+                    ) {
+                        Text(
+                            text = if (isAr) "بانتظار الكابتن" else "Awaiting Captain",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = DrovaTurquoiseHover,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp
+                            ),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
-            } else {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = DrovaTurquoiseLight
+                // The restaurant can still pull the order back until the captain has the food.
+                TextButton(
+                    onClick = onCancel,
+                    modifier = Modifier.testTag("dashboard_cancel_order_${order.id}")
                 ) {
                     Text(
-                        text = if (isAr) "بانتظار الكابتن" else "Awaiting Captain",
+                        text = if (isAr) "إلغاء" else "Cancel",
                         style = MaterialTheme.typography.labelSmall.copy(
-                            color = DrovaTurquoiseHover,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp
-                        ),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            color = DrovaError
+                        )
                     )
                 }
             }
