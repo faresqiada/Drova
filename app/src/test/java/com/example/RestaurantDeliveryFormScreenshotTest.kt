@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.example.core.designsystem.DrovaRtlProvider
+import com.example.domain.model.PaymentMethod
 import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.presentation.restaurant.dashboard.RestaurantDashboardTab
 import com.example.ui.theme.DrovaTheme
@@ -71,8 +72,27 @@ class RestaurantDeliveryFormScreenshotTest {
 
     @Test
     fun requestSentWithNothingButTheArea() {
-        openForm(createOrderSucceeds = true)
-        composeTestRule.onNodeWithText("طلب كابتن").performClick()
+        // The send is driven straight through the view model: the button sits inside a dialog whose
+        // ripple never lets the screen go idle. Nothing but the area is filled in.
+        val viewModel = viewModel(createOrderSucceeds = true)
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.setContent {
+            DrovaTheme {
+                DrovaRtlProvider {
+                    RestaurantDashboardTab(restaurantViewModel = viewModel)
+                }
+            }
+        }
+        composeTestRule.mainClock.advanceTimeBy(1_000)
+        viewModel.submitDeliveryRequest(
+            zone = "الإسكندرية — سموحة",
+            customerName = "",
+            customerPhone = "",
+            addressDetails = "",
+            orderDetails = "",
+            paymentMethod = PaymentMethod.CASH_ON_DELIVERY,
+            orderPhotoBytes = null
+        )
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeTestRule.mainClock.advanceTimeBy(1_500)
         captureScreenRoboImage("src/test/app-screenshots/delivery-02-sent.png")
