@@ -46,6 +46,7 @@ object CnmnFirstRunSeed {
             "deliveryTimeMin" to restaurant.deliveryTimeMin,
             "minOrderEgp" to restaurant.minOrderEgp,
             "deliveryFeeEgp" to restaurant.deliveryFeeEgp,
+            "zoneFees" to restaurant.zoneFees,
             "isOpen" to restaurant.isOpen,
             "addressAr" to restaurant.addressAr,
             "phone" to restaurant.phone,
