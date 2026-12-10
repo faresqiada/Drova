@@ -147,11 +147,11 @@ fun CaptainTripCard(
                             task, isAr, onNavigateToRestaurant, onCallRestaurant,
                             distanceMeters = distanceToRestaurantMeters
                         )
+                    // He is standing in the restaurant, so the shop needs one line and no more:
+                    // the invoice photo and the customer's name, phone and location are what he
+                    // needs in his hand at this moment.
                     CaptainTripStage.AT_RESTAURANT, CaptainTripStage.ARRIVAL_CONFIRMED -> {
-                        RestaurantHeader(
-                            task, isAr, onNavigateToRestaurant, onCallRestaurant,
-                            distanceMeters = distanceToRestaurantMeters
-                        )
+                        RestaurantLine(task, isAr, distanceToRestaurantMeters)
                         InvoicePhotoSection(task, isAr, invoicePhoto, pickupState, onTakeInvoicePhoto)
                         CustomerDataSection(task, isAr)
                     }
@@ -357,6 +357,40 @@ private fun OfferActions(
         }
 }
 
+/**
+ * The restaurant once he is inside it: one line with its name, so the invoice and the customer's
+ * details are on screen without scrolling at the moment he needs them.
+ */
+@Composable
+private fun RestaurantLine(task: DeliveryTask, isAr: Boolean, distanceMeters: Double?) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Default.Storefront,
+            contentDescription = null,
+            tint = DrovaCharcoal,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = task.restaurantNameAr,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = FontWeight.Bold,
+                color = DrovaTextPrimary
+            ),
+            modifier = Modifier.testTag("captain_restaurant_line_${task.orderId}")
+        )
+        if (distanceMeters != null) {
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = if (isAr) "· ${drovaLocalizeDigits(distanceMeters.toInt().toString())} م"
+                else "· ${distanceMeters.toInt()} m",
+                style = MaterialTheme.typography.labelMedium.copy(color = DrovaTextSecondary),
+                modifier = Modifier.testTag("captain_distance_to_restaurant_${task.orderId}")
+            )
+        }
+    }
+}
+
 @Composable
 private fun RestaurantHeader(
     task: DeliveryTask,
@@ -464,21 +498,43 @@ private fun InvoicePhotoSection(
         )
         val bitmap = rememberPhoto(invoicePhoto)
         if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = if (isAr) "صورة الفاتورة" else "Invoice photo",
-                contentScale = ContentScale.Crop,
+            // The photo itself is the retake button: at this stage the customer's name, phone and
+            // location matter more than a second button, and they have to be on screen with it.
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp)
+                    .height(88.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .testTag("captain_invoice_photo_${task.orderId}")
-            )
-            TextButton(
-                onClick = onTakeInvoicePhoto,
-                modifier = Modifier.testTag("captain_invoice_retake_${task.orderId}")
+                    .clickable(onClick = onTakeInvoicePhoto)
+                    .testTag("captain_invoice_retake_${task.orderId}")
             ) {
-                Text(if (isAr) "صوّرها تاني" else "Take it again")
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = if (isAr) "صورة الفاتورة — اضغط لتصويرها تاني"
+                    else "Invoice photo — tap to take it again",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(88.dp)
+                        .testTag("captain_invoice_photo_${task.orderId}")
+                )
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(6.dp)
+                        .size(26.dp),
+                    shape = CircleShape,
+                    color = DrovaSurface.copy(alpha = 0.9f)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.CameraAlt,
+                            contentDescription = null,
+                            tint = DrovaTurquoiseHover,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                }
             }
         } else {
             Surface(
