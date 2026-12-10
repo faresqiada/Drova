@@ -10,11 +10,9 @@ object DrovaSupportConfig {
     const val descriptionAr = "مؤسس DROVA — منصة توصيل وخدمات رقمية متكاملة"
     const val descriptionEn = "DROVA founder — integrated delivery and digital services platform"
 
-    /** The owner's own line, used for admin contact. */
-    const val phone = "+201002429787"
-    /** DROVA's official support line. */
-    const val officialLine = "+201554419930"
-    const val whatsappUrl = "https://wa.me/201002429787"
+    /** The one approved DROVA support line; every support channel is built from it. */
+    const val supportPhone = "+201002429787"
+    val whatsappUrl = "https://wa.me/" + supportPhone.filter { it.isDigit() }
     const val facebookUrl = "https://www.facebook.com/share/1cfeKsaK3M/"
     const val instagramUrl = "https://www.instagram.com/x.fares2026?igsi=enBnMGsxaG9xbnJo"
     const val tiktokUsername = "faressigmaa"

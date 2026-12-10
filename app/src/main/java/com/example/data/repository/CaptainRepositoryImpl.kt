@@ -88,7 +88,9 @@ class CaptainRepositoryImpl(
         locationPublisher?.stop()
     }
 
-    private val _isOnline = MutableStateFlow(BuildConfig.DEBUG)
+    // A captain decides when to go online: starting connected would send offers to someone who
+    // has not agreed to take work yet. DEBUG used to start online, which made that look normal.
+    private val _isOnline = MutableStateFlow(false)
     override val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
     private val _captainMode = MutableStateFlow(CaptainMode.SHIFT_MODE)

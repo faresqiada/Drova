@@ -57,38 +57,20 @@ data class ContactChannel(
 
 private fun approvedChannels(): List<ContactChannel> = listOf(
     ContactChannel(
-        id = "whatsapp_official",
-        labelAr = "واتساب دروفا الرسمي",
-        labelEn = "DROVA WhatsApp (official)",
-        value = DrovaSupportConfig.officialLine,
-        uri = "https://wa.me/${DrovaSupportConfig.officialLine.filter { it.isDigit() }}",
-        icon = Icons.Default.Chat,
-        action = "view"
-    ),
-    ContactChannel(
-        id = "call_official",
-        labelAr = "اتصال بخط دروفا",
-        labelEn = "Call DROVA line",
-        value = DrovaSupportConfig.officialLine,
-        uri = "tel:${DrovaSupportConfig.officialLine}",
-        icon = Icons.Default.Phone,
-        action = "dial"
-    ),
-    ContactChannel(
-        id = "whatsapp_admin",
-        labelAr = "واتساب الإدارة",
-        labelEn = "Admin WhatsApp",
-        value = DrovaSupportConfig.phone,
+        id = "whatsapp_support",
+        labelAr = "واتساب الدعم",
+        labelEn = "Support WhatsApp",
+        value = DrovaSupportConfig.supportPhone,
         uri = DrovaSupportConfig.whatsappUrl,
         icon = Icons.Default.Chat,
         action = "view"
     ),
     ContactChannel(
-        id = "call_admin",
-        labelAr = "اتصال بالإدارة",
-        labelEn = "Call admin",
-        value = DrovaSupportConfig.phone,
-        uri = "tel:${DrovaSupportConfig.phone}",
+        id = "call_support",
+        labelAr = "اتصال بالدعم",
+        labelEn = "Call support",
+        value = DrovaSupportConfig.supportPhone,
+        uri = "tel:${DrovaSupportConfig.supportPhone}",
         icon = Icons.Default.Phone,
         action = "dial"
     ),
