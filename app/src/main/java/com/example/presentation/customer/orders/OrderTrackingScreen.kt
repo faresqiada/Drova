@@ -235,17 +235,6 @@ fun OrderTrackingScreen(
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, color = DrovaDeep)
                                 )
                             }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = if (isAr) "يرجى تأكيد استلام وجبتك لإغلاق الحساب وتقييم التجربة." else "Please confirm receipt to complete the order.",
-                                style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-                            DrovaPrimaryButton(
-                                text = if (isAr) "تأكيد استلام الطلب وإغلاق الحساب ✓" else "Confirm Receipt & Complete ✓",
-                                onClick = { viewModel.advanceOrderSimulation(order.id) },
-                                testTag = "confirm_delivered_btn"
-                            )
                         }
                     }
                 }
@@ -442,61 +431,6 @@ fun OrderTrackingScreen(
                                     )
                                 }
                             }
-                        }
-                    }
-                }
-            }
-
-            // 8. Real-time Lifecycle Simulation Controller Card (When active)
-            if (!order.status.isTerminal) {
-                item {
-                    DrovaSurface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("lifecycle_simulation_card"),
-                        style = DrovaSurfaceStyle.TONAL,
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(14.dp)
-                    ) {
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.Bolt,
-                                    contentDescription = null,
-                                    tint = DrovaPrimary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = if (isAr) "محاكي دورة حياة الطلب الفورية" else "Live Lifecycle Simulator",
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = DrovaDeep,
-                                        fontSize = 13.sp
-                                    )
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            Text(
-                                text = if (isAr)
-                                    "يمكنك تقديم الطلب للمرحلة التالية لمشاهدة تحديث الحالة الفوري وانتقال الكابتن وتحديث الخريطة."
-                                else
-                                    "Advance the order to the next stage to preview real-time lifecycle transitions.",
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    color = DrovaTextSecondary,
-                                    fontSize = 11.sp
-                                )
-                            )
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            DrovaPrimaryButton(
-                                text = if (isAr) "تقديم الطلب للمرحلة التالية ⚡" else "Advance to Next Stage ⚡",
-                                onClick = { viewModel.advanceOrderSimulation(order.id) },
-                                testTag = "tracking_advance_stage_btn"
-                            )
                         }
                     }
                 }

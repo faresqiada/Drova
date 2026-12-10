@@ -92,7 +92,6 @@ fun CustomerOrdersScreen(
                         ActiveOrderCard(
                             order = order,
                             onTrackClick = { viewModel.navigateToOrderTracking(order.id) },
-                            onAdvanceStep = { viewModel.advanceOrderSimulation(order.id) }
                         )
                     }
                 }
@@ -161,7 +160,7 @@ private fun FilterTabButton(
 private fun ActiveOrderCard(
     order: Order,
     onTrackClick: () -> Unit,
-    onAdvanceStep: () -> Unit
+    onAdvanceStep: () -> Unit = {}
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
 

@@ -448,24 +448,6 @@ class CustomerViewModel(
     // ==========================================
     // Order Lifecycle Simulation (For verification & live testing)
     // ==========================================
-    fun advanceOrderSimulation(orderId: String) {
-        val order = orderRepository.getOrderById(orderId) ?: return
-        val nextStatus = when (order.status) {
-            OrderStatus.CREATED -> OrderStatus.RESTAURANT_CONFIRMED
-            OrderStatus.RESTAURANT_CONFIRMED -> OrderStatus.PREPARING
-            OrderStatus.PREPARING -> OrderStatus.READY_FOR_PICKUP
-            OrderStatus.READY_FOR_PICKUP -> OrderStatus.CAPTAIN_ASSIGNED
-            OrderStatus.CAPTAIN_ASSIGNED -> OrderStatus.PICKED_UP
-            OrderStatus.PICKED_UP -> OrderStatus.ON_THE_WAY
-            OrderStatus.ON_THE_WAY -> OrderStatus.DELIVERED
-            OrderStatus.DELIVERED -> OrderStatus.COMPLETED
-            OrderStatus.COMPLETED, OrderStatus.CANCELLED, OrderStatus.REJECTED -> null
-        } ?: return
-
-        viewModelScope.launch {
-            orderRepository.advanceOrderStatus(orderId, nextStatus)
-        }
-    }
 
     /**
      * Saves the customer's stars for the restaurant and the captain on the delivered order.
