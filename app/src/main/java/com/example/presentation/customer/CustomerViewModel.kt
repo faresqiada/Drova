@@ -162,9 +162,6 @@ class CustomerViewModel(
     private val _isPlacingOrder = MutableStateFlow(false)
     val isPlacingOrder: StateFlow<Boolean> = _isPlacingOrder.asStateFlow()
 
-    // Wallet balance
-    val customerWalletBalanceEgp = MutableStateFlow(540.00)
-
     // ==========================================
     // Orders State
     // ==========================================
@@ -430,11 +427,6 @@ class CustomerViewModel(
             )
 
             val createdOrderId = orderRepository.createNewOrder(newOrder)
-
-            // Deduct wallet balance if paid via wallet
-            if (_selectedPaymentMethod.value == PaymentMethod.WALLET) {
-                customerWalletBalanceEgp.update { (it - total).coerceAtLeast(0.0) }
-            }
 
             clearCart()
             _specialInstructions.value = ""

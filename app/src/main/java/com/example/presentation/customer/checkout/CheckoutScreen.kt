@@ -48,7 +48,6 @@ fun CheckoutScreen(
     val selectedPaymentMethod by viewModel.selectedPaymentMethod.collectAsState()
     val specialInstructions by viewModel.specialInstructions.collectAsState()
     val isPlacingOrder by viewModel.isPlacingOrder.collectAsState()
-    val walletBalance by viewModel.customerWalletBalanceEgp.collectAsState()
 
     var showAddressSheet by remember { mutableStateOf(false) }
     val currency = if (isAr) "ج.م" else "EGP"
@@ -205,32 +204,6 @@ fun CheckoutScreen(
                             badgeColor = DrovaSuccess,
                             onClick = { viewModel.selectPaymentMethod(PaymentMethod.CASH_ON_DELIVERY) },
                             testTag = "pay_method_cash"
-                        )
-                        DrovaFlowDivider(Modifier.padding(horizontal = 14.dp))
-                        PaymentMethodRow(
-                            title = if (isAr) "محفظة DROVA" else "DROVA Wallet",
-                            subtitle = "${if (isAr) "الرصيد المتاح:" else "Balance:"} ${drovaPrice(walletBalance, currency)}",
-                            icon = Icons.Default.AccountBalanceWallet,
-                            isSelected = selectedPaymentMethod == PaymentMethod.WALLET,
-                            badge = if (walletBalance >= total) {
-                                if (isAr) "رصيد كافي" else "Ready"
-                            } else {
-                                if (isAr) "رصيد غير كافي" else "Insufficient"
-                            },
-                            badgeColor = if (walletBalance >= total) DrovaTurquoiseHover else DrovaWarning,
-                            onClick = { viewModel.selectPaymentMethod(PaymentMethod.WALLET) },
-                            testTag = "pay_method_wallet"
-                        )
-                        DrovaFlowDivider(Modifier.padding(horizontal = 14.dp))
-                        PaymentMethodRow(
-                            title = if (isAr) "بطاقة بنكية (فيزا / ماستركارد)" else "Card (Visa / Mastercard)",
-                            subtitle = if (isAr) "···· ٤٢٤٢ — بوابة دفع آمنة" else "···· 4242 — secure gateway",
-                            icon = Icons.Default.CreditCard,
-                            isSelected = selectedPaymentMethod == PaymentMethod.CREDIT_CARD,
-                            badge = if (isAr) "بوابة آمنة" else "Secure",
-                            badgeColor = DrovaPrimary,
-                            onClick = { viewModel.selectPaymentMethod(PaymentMethod.CREDIT_CARD) },
-                            testTag = "pay_method_card"
                         )
                     }
                 }

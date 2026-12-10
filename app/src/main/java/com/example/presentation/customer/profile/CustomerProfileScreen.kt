@@ -37,7 +37,6 @@ fun CustomerProfileScreen(
     modifier: Modifier = Modifier
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-    val walletBalance by viewModel.customerWalletBalanceEgp.collectAsState()
     val savedAddresses by viewModel.savedAddresses.collectAsState()
 
     var showAddAddressDialog by remember { mutableStateOf(false) }
@@ -161,7 +160,7 @@ fun CustomerProfileScreen(
                             color = Color.White.copy(alpha = 0.2f)
                         ) {
                             Text(
-                                text = if (isAr) "نشطة وآمنة" else "Active",
+                                text = if (isAr) "قريبًا" else "Soon",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = DrovaCyanAccent,
@@ -175,12 +174,16 @@ fun CustomerProfileScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = drovaPrice(walletBalance, "ج.م"),
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontWeight = FontWeight.Black,
+                        text = if (isAr) "المحفظة قريبًا" else "Wallet coming soon",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
                             color = Color.White,
-                            fontSize = 26.sp
+                            fontSize = 18.sp
                         )
+                    )
+                    Text(
+                        text = if (isAr) "الدفع حاليًا نقدًا عند الاستلام." else "Payment is cash on delivery for now.",
+                        style = MaterialTheme.typography.bodySmall.copy(color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp)
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
