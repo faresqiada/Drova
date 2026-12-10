@@ -539,14 +539,21 @@ private fun RestaurantQueueOrderCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text(
-                        text = "المجموع الفرعي: ${drovaPrice(order.subtotalEgp)} · التوصيل: ${drovaPrice(order.deliveryFeeEgp)}",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = DrovaTextSecondary,
-                            fontSize = 10.sp
-                        )
+                // Every fee the customer pays gets its own line, so the lines always add up to the
+                // total shown beside them.
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    val feeStyle = MaterialTheme.typography.labelSmall.copy(
+                        color = DrovaTextSecondary,
+                        fontSize = 10.sp
                     )
+                    Text(text = "المجموع الفرعي: ${drovaPrice(order.subtotalEgp)}", style = feeStyle)
+                    Text(text = "التوصيل: ${drovaPrice(order.deliveryFeeEgp)}", style = feeStyle)
+                    if (order.platformFeeEgp > 0.0) {
+                        Text(text = "رسوم المنصة: ${drovaPrice(order.platformFeeEgp)}", style = feeStyle)
+                    }
+                    if (order.discountEgp > 0.0) {
+                        Text(text = "الخصم: −${drovaPrice(order.discountEgp)}", style = feeStyle)
+                    }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(

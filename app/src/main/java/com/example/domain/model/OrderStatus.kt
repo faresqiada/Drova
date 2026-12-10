@@ -30,7 +30,7 @@ enum class OrderStatus(
     // Stage 2: Confirmed by Restaurant
     RESTAURANT_CONFIRMED(
         stepIndex = 2,
-        titleAr = "تم تأكيد المطعم",
+        titleAr = "تم تأكيد الطلب",
         titleEn = "Restaurant Confirmed",
         descriptionAr = "المطعم وافق على الطلب وسيبدأ التحضير",
         descriptionEn = "Restaurant accepted the order",
