@@ -153,7 +153,7 @@ fun CustomerHomeScreen(
                 }
 
                 is CustomerDestination.Checkout -> {
-                    CheckoutScreen(viewModel = customerViewModel)
+                    CheckoutScreen(viewModel = customerViewModel, onSignInAgain = onLogout)
                 }
 
                 is CustomerDestination.OrderTracking -> {

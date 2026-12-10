@@ -111,17 +111,19 @@ class ScreenshotOrderRepository(
     // The restaurant dashboard reads allOrders; without a few sample rows its
     // KPI cards render every counter as an Arabic zero.
     // No orders exist yet, so every order screen shows its empty state.
-    override val allOrders: StateFlow<List<Order>> = MutableStateFlow(emptyList())
+    override val allOrders: StateFlow<List<Order>> = MutableStateFlow(ScreenshotOrders.all)
 
-    override fun getCustomerOrders(customerId: String): List<Order> = emptyList()
+    override fun getCustomerOrders(customerId: String): List<Order> = ScreenshotOrders.forCustomer(customerId)
 
-    override fun getRestaurantOrders(restaurantId: String): List<Order> = emptyList()
+    override fun getRestaurantOrders(restaurantId: String): List<Order> = ScreenshotOrders.forRestaurant(restaurantId)
 
-    override fun getCaptainOrders(captainId: String): List<Order> = emptyList()
+    override fun getCaptainOrders(captainId: String): List<Order> =
+        ScreenshotOrders.all.filter { it.captainId == captainId }
 
-    override fun getAvailableOrdersForCaptains(): List<Order> = emptyList()
+    override fun getAvailableOrdersForCaptains(): List<Order> =
+        ScreenshotOrders.all.filter { it.status == OrderStatus.READY_FOR_PICKUP && it.captainId == null }
 
-    override fun getOrderById(orderId: String): Order? = null
+    override fun getOrderById(orderId: String): Order? = ScreenshotOrders.all.firstOrNull { it.id == orderId }
 
     override suspend fun advanceOrderStatus(orderId: String, newStatus: OrderStatus): Boolean = false
 
@@ -202,6 +204,146 @@ class ScreenshotOrderRepository(
         messageAr = "غير متاح في العرض",
         messageEn = "Not available in the preview"
     )
+}
+
+/**
+ * Real orders for the screenshot harness, so the order screens draw their cards instead of an
+ * empty state. They belong to the CNMN restaurant the other fixtures use and to the customer the
+ * signed-in screens log in as, and they cover one order at each stage a card is drawn for.
+ */
+object ScreenshotOrders {
+    private val restaurant = CnmnFactorySeed.restaurant
+    private val customerId = "customer-1"
+
+    private fun item(id: String, name: String, price: Double, quantity: Int, notes: String = "") =
+        OrderItem(
+            id = id,
+            nameAr = name,
+            nameEn = "",
+            quantity = quantity,
+            unitPriceEgp = price,
+            notes = notes,
+            category = restaurant.categoryAr
+        )
+
+    private fun order(
+        id: String,
+        number: String,
+        status: OrderStatus,
+        items: List<OrderItem>,
+        created: String,
+        captainName: String? = null,
+        captainPhone: String? = null,
+        rating: Int? = null,
+        cancellationReason: String? = null
+    ): Order {
+        val subtotal = items.sumOf { it.totalEgp }
+        val delivery = 15.0
+        val platform = 5.0
+        return Order(
+            id = id,
+            orderNumber = number,
+            customerId = customerId,
+            customerName = "فارس فارس",
+            customerPhone = "+201002429787",
+            deliveryAddressAr = "الحصري، ٦ أكتوبر — عمارة ١٢، الدور ٣",
+            deliveryAddressEn = "El Hosary, 6th of October",
+            restaurantId = restaurant.id,
+            restaurantNameAr = restaurant.nameAr,
+            restaurantNameEn = restaurant.nameEn,
+            restaurantAddressAr = restaurant.addressAr,
+            restaurantPhone = restaurant.phone,
+            captainId = if (captainName != null) "captain-1" else null,
+            captainName = captainName,
+            captainPhone = captainPhone,
+            captainRating = 4.9,
+            items = items,
+            subtotalEgp = subtotal,
+            deliveryFeeEgp = delivery,
+            platformFeeEgp = platform,
+            totalEgp = subtotal + delivery + platform,
+            status = status,
+            paymentMethod = com.example.domain.model.PaymentMethod.CASH_ON_DELIVERY,
+            createdAtFormatted = created,
+            estimatedArrivalMin = 30,
+            restaurantStars = rating,
+            cancellationReason = cancellationReason
+        )
+    }
+
+    val all: List<Order> = listOf(
+        order(
+            id = "ord-4821",
+            number = "4821",
+            status = OrderStatus.CREATED,
+            items = listOf(
+                item("oi-1", "تشيز كيك لوتس", 120.0, 1),
+                item("oi-2", "سينامون كلاسيك رول", 110.0, 2)
+            ),
+            created = "منذ دقيقتين"
+        ),
+        order(
+            id = "ord-4790",
+            number = "4790",
+            status = OrderStatus.RESTAURANT_CONFIRMED,
+            items = listOf(
+                item("oi-3", "كلاسيك بايتس ٢٠ قطعة", 300.0, 1, notes = "بدون سكر زيادة"),
+                item("oi-4", "تشيز كيك كلاسيك", 100.0, 1)
+            ),
+            created = "منذ ٩ دقائق"
+        ),
+        order(
+            id = "ord-4770",
+            number = "4770",
+            status = OrderStatus.PREPARING,
+            items = listOf(
+                item("oi-5", "شوكولاتة رول مكسرات", 135.0, 2),
+                item("oi-6", "سينامون كراميل", 120.0, 1)
+            ),
+            created = "منذ ١٦ دقيقة"
+        ),
+        order(
+            id = "ord-4755",
+            number = "4755",
+            status = OrderStatus.READY_FOR_PICKUP,
+            items = listOf(
+                item("oi-7", "ميني كلاسيك رول ٩ قطع", 500.0, 1),
+                item("oi-8", "تشيز كيك مستكة", 120.0, 1)
+            ),
+            created = "منذ ٢٢ دقيقة"
+        ),
+        order(
+            id = "ord-4702",
+            number = "4702",
+            status = OrderStatus.ON_THE_WAY,
+            items = listOf(item("oi-9", "كراميل مكسرات رول ٤ قطع", 520.0, 1)),
+            created = "منذ ٣٥ دقيقة",
+            captainName = "محمد سيد",
+            captainPhone = "+201000000000"
+        ),
+        order(
+            id = "ord-4610",
+            number = "4610",
+            status = OrderStatus.DELIVERED,
+            items = listOf(item("oi-10", "تشيز كيك كراميل", 120.0, 2)),
+            created = "أمس، ٨:٤٠ م",
+            captainName = "محمود عبد الله",
+            captainPhone = "+201000000001",
+            rating = 5
+        ),
+        order(
+            id = "ord-4588",
+            number = "4588",
+            status = OrderStatus.CANCELLED,
+            items = listOf(item("oi-11", "ميكس بايتس ٢٠ قطعة", 375.0, 1)),
+            created = "أمس، ٧:١٠ م",
+            cancellationReason = "العميل غيّر رأيه"
+        )
+    )
+
+    fun forCustomer(customerId: String): List<Order> = all.filter { it.customerId == customerId }
+
+    fun forRestaurant(restaurantId: String): List<Order> = all.filter { it.restaurantId == restaurantId }
 }
 
 /** Quiet stand-in for the Firebase-backed auth repository. */

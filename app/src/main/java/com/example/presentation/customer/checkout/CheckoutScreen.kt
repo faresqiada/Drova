@@ -76,7 +76,8 @@ import com.example.presentation.customer.CustomerViewModel
 @Composable
 fun CheckoutScreen(
     viewModel: CustomerViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSignInAgain: () -> Unit = {}
 ) {
     val cartItems by viewModel.cartItems.collectAsState()
     val cartRestaurant by viewModel.cartRestaurant.collectAsState()
@@ -92,6 +93,25 @@ fun CheckoutScreen(
     val selectedPaymentMethod by viewModel.selectedPaymentMethod.collectAsState()
     val specialInstructions by viewModel.specialInstructions.collectAsState()
     val isPlacingOrder by viewModel.isPlacingOrder.collectAsState()
+    val orderSubmitFailed by viewModel.orderSubmitFailed.collectAsState()
+    val orderSubmitFailedAt by viewModel.orderSubmitFailedAt.collectAsState()
+
+    // A send that did not land goes to the reconnect screen, which is the retry for that order.
+    if (orderSubmitFailed) {
+        ReconnectScreen(
+            lastSyncLabel = orderSubmitFailedAt.ifBlank { "الآن" },
+            onRetry = { viewModel.placeOrder() },
+            onSignInAgain = {
+                viewModel.dismissOrderSubmitFailure()
+                onSignInAgain()
+            },
+            onBack = {
+                viewModel.dismissOrderSubmitFailure()
+                viewModel.navigateBack()
+            }
+        )
+        return
+    }
 
     var showAddressSheet by remember { mutableStateOf(false) }
     var showAddAddressDialog by remember { mutableStateOf(false) }
