@@ -97,7 +97,9 @@ data class DeliveryTask(
     val dropoffLatitude: Double? = null,
     val dropoffLongitude: Double? = null,
     /** What the order actually is, as written by the restaurant or the call centre. */
-    val orderDetails: String = ""
+    val orderDetails: String = "",
+    /** Storage path of the photo of the order sheet the restaurant sent, when there is one. */
+    val orderPhotoPath: String = ""
 ) {
     /** Notes as a person should read them: the restaurant-delivery marker is stripped. */
     val visibleNotes: String

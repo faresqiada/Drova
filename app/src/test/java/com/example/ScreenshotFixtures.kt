@@ -134,7 +134,7 @@ class ScreenshotOrderRepository : OrderRepository {
 
     override suspend fun createNewOrder(order: Order): String = ""
 
-    override suspend fun createOrder(order: Order): DrovaResult<String> = notAvailable()
+    override suspend fun createOrder(order: Order, orderPhotoBytes: ByteArray?): DrovaResult<String> = notAvailable()
 
     override suspend fun getOrder(orderId: String): DrovaResult<Order?> = notAvailable()
 

@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import kotlinx.coroutines.tasks.await
 import com.example.core.designsystem.*
 import com.example.core.di.ServiceLocator
 import com.example.domain.model.DeliveryTask
@@ -678,6 +680,19 @@ fun CaptainActiveTripTab(
                             style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                         )
 
+                        if (task.orderPhotoPath.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "صورة الأوردر من المطعم",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = DrovaTextPrimary
+                                )
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            OrderSheetPhoto(path = task.orderPhotoPath)
+                        }
+
                         if (task.visibleNotes.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Surface(
@@ -885,6 +900,46 @@ fun CaptainActiveTripTab(
                 }
             },
             containerColor = DrovaSurface
+        )
+    }
+}
+
+/**
+ * The restaurant's photo of the order sheet. The captain has to be able to read what the customer
+ * ordered, so a missing photo says so plainly instead of showing an empty box.
+ */
+@Composable
+private fun OrderSheetPhoto(path: String) {
+    var downloadUrl by remember(path) { mutableStateOf<String?>(null) }
+    var isLoading by remember(path) { mutableStateOf(true) }
+    LaunchedEffect(path) {
+        downloadUrl = runCatching {
+            com.google.firebase.storage.FirebaseStorage.getInstance()
+                .getReference(path)
+                .downloadUrl
+                .await()
+                .toString()
+        }.getOrNull()
+        isLoading = false
+    }
+    when {
+        isLoading -> Text(
+            text = "بتحميل الصورة…",
+            style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
+        )
+        downloadUrl == null -> Text(
+            text = "صورة الأوردر غير متاحة",
+            style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary),
+            modifier = Modifier.testTag("captain_order_photo_unavailable")
+        )
+        else -> AsyncImage(
+            model = downloadUrl,
+            contentDescription = "صورة الأوردر",
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 320.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .testTag("captain_order_photo")
         )
     }
 }

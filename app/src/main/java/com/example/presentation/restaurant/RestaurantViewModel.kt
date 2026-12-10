@@ -238,7 +238,8 @@ class RestaurantViewModel(
         customerPhone: String,
         addressDetails: String,
         orderDetails: String,
-        paymentMethod: PaymentMethod
+        paymentMethod: PaymentMethod,
+        orderPhotoBytes: ByteArray? = null
     ) {
         val restaurant = restaurantData.value
         if (restaurant == null || zone.isBlank()) {
@@ -304,7 +305,7 @@ class RestaurantViewModel(
                     )
                 )
             )
-            when (val result = orderRepository.createOrder(order)) {
+            when (val result = orderRepository.createOrder(order, orderPhotoBytes)) {
                 is DrovaResult.Success -> {
                     _deliveryRequestState.value = DeliveryRequestState.Success(result.data)
                     triggerAlert(

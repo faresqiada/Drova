@@ -80,7 +80,8 @@ data class DeliveryTaskDto(
     @Json(name = "items_summary") val itemsSummary: String = "",
     @Json(name = "items_list") val itemsList: List<OrderItemDto> = emptyList(),
     @Json(name = "special_instructions") val specialInstructions: String = "",
-    @Json(name = "created_at_formatted") val createdAtFormatted: String = "الآن"
+    @Json(name = "created_at_formatted") val createdAtFormatted: String = "الآن",
+    @Json(name = "order_photo_path") val orderPhotoPath: String = ""
 )
 
 @JsonClass(generateAdapter = true)
@@ -244,7 +245,8 @@ fun DeliveryTaskDto.toDomain(): DeliveryTask {
         itemsSummary = itemsSummary,
         itemsList = itemsList.map { it.toDomain() },
         specialInstructions = specialInstructions,
-        createdAtFormatted = createdAtFormatted
+        createdAtFormatted = createdAtFormatted,
+        orderPhotoPath = orderPhotoPath
     )
 }
 
@@ -271,5 +273,6 @@ fun DeliveryTask.toDto(): DeliveryTaskDto = DeliveryTaskDto(
     itemsSummary = itemsSummary,
     itemsList = itemsList.map { it.toDto() },
     specialInstructions = specialInstructions,
-    createdAtFormatted = createdAtFormatted
+    createdAtFormatted = createdAtFormatted,
+    orderPhotoPath = orderPhotoPath
 )

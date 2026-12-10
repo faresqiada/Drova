@@ -35,7 +35,11 @@ interface OrderRepository {
     suspend fun createNewOrder(order: Order): String
 
     // Backend-Ready DrovaResult Operations
-    suspend fun createOrder(order: Order): DrovaResult<String>
+    /**
+     * Creates the order. [orderPhotoBytes] is an optional JPEG of the order sheet: the photo's path
+     * is written on the order as it is created, and the file is uploaded right after.
+     */
+    suspend fun createOrder(order: Order, orderPhotoBytes: ByteArray? = null): DrovaResult<String>
     suspend fun getOrder(orderId: String): DrovaResult<Order?>
     suspend fun fetchCustomerOrders(customerId: String): DrovaResult<List<Order>>
     suspend fun fetchRestaurantOrders(restaurantId: String): DrovaResult<List<Order>>

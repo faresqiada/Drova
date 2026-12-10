@@ -80,6 +80,13 @@ fun RestaurantDashboardTab(
     var requestPhotoBytes by remember { mutableStateOf<ByteArray?>(null) }
     var isReadingPhoto by remember { mutableStateOf(false) }
     var photoReadMessage by remember { mutableStateOf<String?>(null) }
+    // Once the request is created the photo lives on the order, so the form starts clean.
+    LaunchedEffect(deliveryRequestState) {
+        if (deliveryRequestState is DeliveryRequestState.Success) {
+            requestPhotoBytes = null
+            photoReadMessage = null
+        }
+    }
     val orderPhotoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             photoScope.launch {
@@ -93,8 +100,15 @@ fun RestaurantDashboardTab(
                     photoReadMessage = if (isAr) "مش قادر أفتح الصورة." else "Could not open the photo."
                     return@launch
                 }
-                requestPhotoBytes = bytes
-                val recognized = CallCenterOrderOcr.readText(appContext, bytes)
+                // Send the compressed copy, not the original camera file.
+                val prepared = com.example.data.ocr.OrderPhoto.prepareForUpload(bytes)
+                if (prepared == null) {
+                    isReadingPhoto = false
+                    photoReadMessage = if (isAr) "الصورة مش واضحة، جرّب صورة تانية." else "That photo could not be used; try another one."
+                    return@launch
+                }
+                requestPhotoBytes = prepared
+                val recognized = CallCenterOrderOcr.readText(appContext, prepared)
                 isReadingPhoto = false
                 if (recognized == null) {
                     photoReadMessage = if (isAr) {
@@ -632,7 +646,8 @@ fun RestaurantDashboardTab(
                             customerPhone = requestCustomerPhone,
                             addressDetails = requestAddressDetails,
                             orderDetails = requestOrderDetails,
-                            paymentMethod = requestPaymentMethod
+                            paymentMethod = requestPaymentMethod,
+                            orderPhotoBytes = requestPhotoBytes
                         )
                     }
                 ) { Text(if (deliveryRequestState is DeliveryRequestState.Loading) "جارٍ الإرسال…" else "طلب كابتن") }
