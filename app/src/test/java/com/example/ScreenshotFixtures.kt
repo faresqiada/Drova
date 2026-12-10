@@ -103,7 +103,10 @@ class ScreenshotRestaurantRepository(
     ): Boolean = true
 }
 
-class ScreenshotOrderRepository : OrderRepository {
+class ScreenshotOrderRepository(
+    /** Lets a screenshot show the page after the restaurant's request was accepted. */
+    private val createOrderSucceeds: Boolean = false
+) : OrderRepository {
 
     // The restaurant dashboard reads allOrders; without a few sample rows its
     // KPI cards render every counter as an Arabic zero.
@@ -135,7 +138,8 @@ class ScreenshotOrderRepository : OrderRepository {
 
     override suspend fun createNewOrder(order: Order): String = ""
 
-    override suspend fun createOrder(order: Order, orderPhotoBytes: ByteArray?): DrovaResult<String> = notAvailable()
+    override suspend fun createOrder(order: Order, orderPhotoBytes: ByteArray?): DrovaResult<String> =
+        if (createOrderSucceeds) DrovaResult.Success("screenshot-order-1") else notAvailable()
 
     override suspend fun getOrder(orderId: String): DrovaResult<Order?> = notAvailable()
 
