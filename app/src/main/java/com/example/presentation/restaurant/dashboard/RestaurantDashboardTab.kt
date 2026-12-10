@@ -1,9 +1,6 @@
 package com.example.presentation.restaurant.dashboard
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
-import com.example.core.ocr.OrderImageReader
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -71,36 +68,6 @@ fun RestaurantDashboardTab(
     var requestAddressDetails by rememberSaveable { mutableStateOf("") }
     var requestOrderDetails by rememberSaveable { mutableStateOf("") }
     var requestPaymentMethod by rememberSaveable { mutableStateOf(PaymentMethod.CASH_ON_DELIVERY) }
-    var readingOrderImage by remember { mutableStateOf(false) }
-    var orderImageNotice by remember { mutableStateOf<String?>(null) }
-    val ocrContext = LocalContext.current
-    val ocrScope = rememberCoroutineScope()
-    val pickOrderImage = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) {
-            readingOrderImage = true
-            orderImageNotice = null
-            ocrScope.launch {
-                val read = runCatching { OrderImageReader.read(ocrContext, uri) }
-                readingOrderImage = false
-                read.onSuccess { text ->
-                    if (text.isEmpty) {
-                        orderImageNotice = if (isAr) "مقدرتش أقرأ تفاصيل من الصورة، اكتبها بإيدك."
-                        else "I could not read the order off that photo, type it instead."
-                    } else {
-                        if (text.customerName.isNotBlank()) requestCustomerName = text.customerName
-                        if (text.customerPhone.isNotBlank()) requestCustomerPhone = text.customerPhone
-                        if (text.address.isNotBlank()) requestAddressDetails = text.address
-                        if (text.details.isNotBlank()) requestOrderDetails = text.details
-                        orderImageNotice = if (isAr) "قريت الصورة — راجع البيانات قبل ما تبعت."
-                        else "Read the photo. Check the details before sending."
-                    }
-                }.onFailure {
-                    orderImageNotice = if (isAr) "مقدرتش أفتح الصورة، جرّب صورة تانية."
-                    else "I could not open that image, try another one."
-                }
-            }
         }
     }
     val deliveryRequestState by restaurantViewModel.deliveryRequestState.collectAsState()
@@ -525,39 +492,6 @@ fun RestaurantDashboardTab(
                                 text = if (isAr) "فيزا عند الاستلام" else "Card on delivery",
                                 modifier = Modifier.padding(start = 4.dp)
                             )
-                        }
-                    }
-                    item(key = "order_photo") {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            OutlinedButton(
-                                onClick = { pickOrderImage.launch("image/*") },
-                                enabled = !readingOrderImage,
-                                modifier = Modifier.fillMaxWidth().testTag("delivery_order_photo")
-                            ) {
-                                if (readingOrderImage) {
-                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(if (isAr) "بقرأ الصورة…" else "Reading the photo…")
-                                } else {
-                                    Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(if (isAr) "ارفع صورة الأوردر" else "Upload the order photo")
-                                }
-                            }
-                            Text(
-                                text = if (isAr) "التطبيق يقرأ الصورة ويملا البيانات، وانت تراجعها قبل الإرسال."
-                                else "The app reads the photo and fills the fields; you review them before sending.",
-                                style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
-                            )
-                            orderImageNotice?.let { notice ->
-                                Text(
-                                    text = notice,
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        color = DrovaTurquoiseHover,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                )
-                            }
                         }
                     }
                     item(key = "zone_search") {
