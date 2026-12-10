@@ -40,6 +40,7 @@ roborazzi = "1.59.0"
 firebaseBom = "34.17.0"
 maplibre = "13.8.0"
 mlKitTextRecognition = "19.0.1"
+tessTwo = "9.1.0"
 secretsGradlePlugin = "2.0.1"
 googleServices = "4.5.0"
 credentials = "1.5.0"
@@ -48,6 +49,7 @@ googleid = "1.1.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+tess-two = { group = "com.rmtheis", name = "tess-two", version.ref = "tessTwo" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }

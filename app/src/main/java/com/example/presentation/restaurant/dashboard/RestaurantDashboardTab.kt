@@ -1,5 +1,7 @@
 package com.example.presentation.restaurant.dashboard
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
@@ -27,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
+import com.example.data.ocr.CallCenterOrderOcr
+import com.example.domain.model.CallCenterOrderText
 import com.example.domain.model.Order
 import com.example.domain.model.PaymentMethod
 import com.example.domain.model.OrderStatus
@@ -69,6 +73,52 @@ fun RestaurantDashboardTab(
     var requestOrderDetails by rememberSaveable { mutableStateOf("") }
     var requestPaymentMethod by rememberSaveable { mutableStateOf(PaymentMethod.CASH_ON_DELIVERY) }
     val deliveryRequestState by restaurantViewModel.deliveryRequestState.collectAsState()
+    // The photo of a call-centre order sheet: kept so it can travel with the order, and read on the
+    // device with the offline Arabic model.
+    val appContext = LocalContext.current
+    val photoScope = rememberCoroutineScope()
+    var requestPhotoBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var isReadingPhoto by remember { mutableStateOf(false) }
+    var photoReadMessage by remember { mutableStateOf<String?>(null) }
+    val orderPhotoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            photoScope.launch {
+                isReadingPhoto = true
+                photoReadMessage = null
+                val bytes = runCatching {
+                    appContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                }.getOrNull()
+                if (bytes == null) {
+                    isReadingPhoto = false
+                    photoReadMessage = if (isAr) "مش قادر أفتح الصورة." else "Could not open the photo."
+                    return@launch
+                }
+                requestPhotoBytes = bytes
+                val recognized = CallCenterOrderOcr.readText(appContext, bytes)
+                isReadingPhoto = false
+                if (recognized == null) {
+                    photoReadMessage = if (isAr) {
+                        "مش قادر أقرأ الصورة. الصورة محفوظة وهتتبعت للكابتن، بس اكتب البيانات بنفسك."
+                    } else {
+                        "Could not read the photo. It is saved and will go to the captain; type the details yourself."
+                    }
+                } else {
+                    val parsed = CallCenterOrderText.parse(recognized)
+                    if (parsed.customerName.isNotBlank() && requestCustomerName.isBlank()) requestCustomerName = parsed.customerName
+                    if (parsed.customerPhone.isNotBlank()) requestCustomerPhone = parsed.customerPhone
+                    if (parsed.address.isNotBlank()) requestAddressDetails = parsed.address
+                    if (parsed.details.isNotBlank()) requestOrderDetails = parsed.details
+                    photoReadMessage = if (parsed.isEmpty) {
+                        if (isAr) "قريت الصورة بس مالقيتش بيانات واضحة، راجع واكتب اللي ناقص."
+                        else "The photo was read but no clear details were found; check and fill in what is missing."
+                    } else {
+                        if (isAr) "قريت البيانات من الصورة — راجعها قبل ما تبعت."
+                        else "Details read from the photo; check them before sending."
+                    }
+                }
+            }
+        }
+    }
 
     // Dialog for full order details
     if (selectedOrderDetail != null) {
@@ -416,6 +466,27 @@ fun RestaurantDashboardTab(
                     modifier = Modifier.heightIn(max = 460.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    item(key = "order_photo") {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            DrovaOutlinedButton(
+                                text = when {
+                                    isReadingPhoto -> if (isAr) "بقرأ الصورة…" else "Reading the photo…"
+                                    requestPhotoBytes != null -> if (isAr) "تغيير صورة الأوردر" else "Change the order photo"
+                                    else -> if (isAr) "صورة الأوردر — اقرأ البيانات تلقائيًا" else "Order photo — read it automatically"
+                                },
+                                onClick = { if (!isReadingPhoto) orderPhotoPicker.launch("image/*") },
+                                modifier = Modifier.fillMaxWidth().testTag("delivery_order_photo_btn")
+                            )
+                            photoReadMessage?.let { message ->
+                                Text(
+                                    text = message,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                                    color = DrovaTextSecondary,
+                                    modifier = Modifier.testTag("delivery_order_photo_status")
+                                )
+                            }
+                        }
+                    }
                     item(key = "customer_name") {
                         OutlinedTextField(
                             value = requestCustomerName,

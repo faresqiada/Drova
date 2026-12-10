@@ -140,6 +140,9 @@ dependencies {
   implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.core.ktx)
+  // Offline Arabic OCR for the restaurant's order photo. Tesseract runs on the device; the
+  // Arabic model ships in assets/tessdata, so reading a photo needs no network and no paid API.
+  implementation(libs.tess.two)
   // implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
