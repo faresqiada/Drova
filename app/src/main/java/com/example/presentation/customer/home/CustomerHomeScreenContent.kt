@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -254,96 +255,18 @@ fun CustomerHomeScreenContent(
 
 }
 
-/** The approved brand banner: deep green ground, lime brush strokes and the DROVA mark. */
+/** The approved brand banner, drawn from the design board itself. */
 @Composable
 private fun HomeBanner() {
-    Box(
+    Image(
+        painter = painterResource(R.drawable.home_banner),
+        contentDescription = "DROVA",
         modifier = Modifier
             .fillMaxWidth()
-            .height(148.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(Color(0xFF0B3B2B), Color(0xFF012019))
-                )
-            )
-    ) {
-        // Lime brush strokes, the way the approved banner is painted.
-        Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(top = 14.dp)
-                .width(96.dp)
-                .height(10.dp)
-                .clip(RoundedCornerShape(50))
-                .background(GemColor.Lime)
-        )
-        Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(top = 32.dp)
-                .width(54.dp)
-                .height(6.dp)
-                .clip(RoundedCornerShape(50))
-                .background(GemColor.Lime.copy(alpha = 0.75f))
-        )
-        Box(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .padding(bottom = 16.dp)
-                .width(120.dp)
-                .height(8.dp)
-                .clip(RoundedCornerShape(50))
-                .background(GemColor.Lime)
-        )
-        // The owner's own mascot artwork, kept exactly as he supplied it.
-        Image(
-            painter = painterResource(R.drawable.mascot_drova),
-            contentDescription = "DROVA",
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .height(148.dp)
-                .width(132.dp),
-            contentScale = ContentScale.Crop
-        )
-        // Wordmark on the leading (right) side, mascot on the trailing (left) side, as the
-        // approved banner is composed.
-        Row(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 18.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(R.drawable.drova_mark),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(14.dp)),
-                contentScale = ContentScale.Fit
-            )
-            Spacer(Modifier.width(10.dp))
-            Column {
-                Text(
-                    text = "DROVA",
-                    style = GemType.priceLarge.copy(
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 30.sp,
-                        color = GemColor.Text
-                    )
-                )
-                Text(
-                    text = "Order · Enjoy · Delivered",
-                    style = GemType.small.copy(
-                        fontFamily = PoppinsFamily,
-                        color = GemColor.Lime,
-                        fontSize = 11.sp
-                    )
-                )
-            }
-        }
-    }
+            .aspectRatio(1000f / 567f)
+            .clip(RoundedCornerShape(22.dp)),
+        contentScale = ContentScale.Crop
+    )
 }
 
 @Composable
