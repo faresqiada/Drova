@@ -50,7 +50,7 @@ enum class PaymentStatus(
     val titleAr: String,
     val titleEn: String
 ) {
-    PENDING("قيد الانتظار", "Pending"),
+    PENDING("لم يُحصّل", "Not collected"),
     PAID("مدفوع", "Paid"),
     REFUNDED("مسترد للمحفظة", "Refunded"),
     FAILED("فشل الدفع", "Failed")
