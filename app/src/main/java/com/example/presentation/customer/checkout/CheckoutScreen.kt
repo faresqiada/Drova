@@ -88,7 +88,6 @@ fun CheckoutScreen(
     val platformFee = viewModel.platformFeeEgp
 
     val selectedAddress by viewModel.selectedAddress.collectAsState()
-    val hasDeliveryAddress by viewModel.hasDeliveryAddress.collectAsState()
     val checkoutMessage by viewModel.checkoutMessage.collectAsState()
     val savedAddresses by viewModel.savedAddresses.collectAsState()
     val selectedPaymentMethod by viewModel.selectedPaymentMethod.collectAsState()
