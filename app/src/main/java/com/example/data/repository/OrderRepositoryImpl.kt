@@ -7,6 +7,7 @@ import com.example.core.result.DrovaResult
 import com.example.data.order.OrderQueryPlan
 import com.example.data.pickupproof.PickupProofService
 import com.example.domain.model.Order
+import com.example.domain.model.CancellationRequestStatus
 import com.example.domain.model.OrderCoordinates
 import com.example.domain.model.OrderItem
 import com.example.domain.model.OrderRequestType
@@ -375,6 +376,61 @@ class OrderRepositoryImpl(
             UserRole.RESTAURANT
         )
 
+    override suspend fun requestCaptainCancellation(
+        orderId: String,
+        captainId: String,
+        reason: String
+    ): DrovaResult<Boolean> = try {
+        val current = getOrderById(orderId)
+            ?: return error(
+                DrovaError.Domain.OrderNotFound(orderId),
+                "الطلب رقم $orderId غير موجود",
+                "Order $orderId not found"
+            )
+        if (current.captainId != captainId) {
+            return error(
+                DrovaError.Domain.UnauthorizedRole("CAPTAIN", "OTHER"),
+                "الطلب مش معاك عشان تطلب إلغاءه.",
+                "This order is not assigned to you."
+            )
+        }
+        applyTransition(
+            orderId,
+            setOf(current.status),
+            current.status,
+            mapOf(
+                "cancellationRequestedBy" to captainId,
+                "cancellationRequestReason" to reason,
+                "cancellationRequestedAtMillis" to System.currentTimeMillis(),
+                "cancellationRequestStatus" to CancellationRequestStatus.PENDING
+            ),
+            UserRole.CAPTAIN,
+            requireAssignedCaptain = captainId
+        )
+    } catch (t: Exception) {
+        error(
+            DrovaError.Domain.ValidationFailed("cancellationRequest", t.message ?: "unknown"),
+            "تعذر رفع طلب الإلغاء. جرّب تاني.",
+            "The cancellation request could not be sent. Please try again."
+        )
+    }
+
+    override suspend fun releaseOrderToPool(orderId: String, captainId: String): DrovaResult<Boolean> =
+        applyTransition(
+            orderId,
+            setOf(OrderStatus.CAPTAIN_ASSIGNED),
+            OrderStatus.READY_FOR_PICKUP,
+            mapOf(
+                "captainId" to null,
+                "captainName" to null,
+                "captainPhone" to null,
+                "cancellationRequestedBy" to captainId,
+                "cancellationRequestStatus" to CancellationRequestStatus.RELEASED
+            ),
+            UserRole.CAPTAIN,
+            requireAssignedCaptain = captainId
+        )
+
     override suspend fun attachDeliveryProof(
         orderId: String,
         captainId: String,
@@ -496,7 +552,7 @@ class OrderRepositoryImpl(
         orderId: String,
         expectedFrom: Set<OrderStatus>,
         next: OrderStatus,
-        extra: Map<String, Any>,
+        extra: Map<String, Any?>,
         actorRole: UserRole,
         requireAssignedCaptain: String? = null
     ): DrovaResult<Boolean> = try {
@@ -680,7 +736,11 @@ class OrderRepositoryImpl(
             captainStars = (getLong("captainStars") ?: 0L).toInt().takeIf { it > 0 },
             ratingNote = getString("ratingNote"),
             cancellationReason = getString("cancellationReason"),
-            rejectionReason = getString("rejectionReason")
+            rejectionReason = getString("rejectionReason"),
+            cancellationRequestedBy = getString("cancellationRequestedBy").orEmpty(),
+            cancellationRequestReason = getString("cancellationRequestReason").orEmpty(),
+            cancellationRequestedAtMillis = getLong("cancellationRequestedAtMillis") ?: 0L,
+            cancellationRequestStatus = getString("cancellationRequestStatus").orEmpty()
         )
     }
 
@@ -730,7 +790,11 @@ class OrderRepositoryImpl(
         "captainStars" to captainStars,
         "ratingNote" to ratingNote,
         "cancellationReason" to cancellationReason,
-        "rejectionReason" to rejectionReason
+        "rejectionReason" to rejectionReason,
+        "cancellationRequestedBy" to cancellationRequestedBy,
+        "cancellationRequestReason" to cancellationRequestReason,
+        "cancellationRequestedAtMillis" to cancellationRequestedAtMillis,
+        "cancellationRequestStatus" to cancellationRequestStatus
     )
 
     private fun DocumentSnapshot.coordinates(field: String): OrderCoordinates? {

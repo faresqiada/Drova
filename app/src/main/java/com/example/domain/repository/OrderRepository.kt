@@ -59,6 +59,22 @@ interface OrderRepository {
     suspend fun cancelRestaurantOrder(orderId: String, reason: String): DrovaResult<Boolean>
 
     /**
+     * The captain asks to be taken off the order and gives his reason. The order stays with him
+     * until management decides; the request is written on the order so they can see it.
+     */
+    suspend fun requestCaptainCancellation(
+        orderId: String,
+        captainId: String,
+        reason: String
+    ): DrovaResult<Boolean>
+
+    /**
+     * The captain is taken off an order he has not picked up yet: it goes back to the pool so any
+     * other captain can take it, and management can still assign it themselves.
+     */
+    suspend fun releaseOrderToPool(orderId: String, captainId: String): DrovaResult<Boolean>
+
+    /**
      * The captain stores the photo of the building on the order and points the order at it. The
      * order can only move to DELIVERED once that photo is there.
      */

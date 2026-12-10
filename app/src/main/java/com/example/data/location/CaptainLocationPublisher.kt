@@ -23,7 +23,9 @@ import kotlinx.coroutines.launch
  */
 class CaptainLocationPublisher(
     private val context: Context,
-    private val onFix: suspend (orderId: String, latitude: Double, longitude: Double) -> Unit
+    private val onFix: suspend (orderId: String, latitude: Double, longitude: Double) -> Unit,
+    /** Called with every fix on the device too, so the app can measure the trip locally. */
+    private val onLocalFix: (latitude: Double, longitude: Double) -> Unit = { _, _ -> }
 ) {
     private val client: FusedLocationProviderClient? =
         runCatching { LocationServices.getFusedLocationProviderClient(context) }.getOrNull()
@@ -76,11 +78,14 @@ class CaptainLocationPublisher(
 
     private fun publish(location: Location) {
         val currentOrderId = orderId ?: return
+        val latitude = location.latitude
+        val longitude = location.longitude
+        // The local callback runs on every fix, before the publish throttle: the card's twenty-metre
+        // rule must not wait for the fifteen-second upload window.
+        runCatching { onLocalFix(latitude, longitude) }
         val now = System.currentTimeMillis()
         if (now - lastSentAtMillis < INTERVAL_MILLIS) return
         lastSentAtMillis = now
-        val latitude = location.latitude
-        val longitude = location.longitude
         scope.launch {
             runCatching { onFix(currentOrderId, latitude, longitude) }
         }

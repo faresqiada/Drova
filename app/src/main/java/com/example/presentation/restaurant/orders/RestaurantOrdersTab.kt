@@ -600,7 +600,8 @@ private fun RestaurantQueueOrderCard(
                             onClick = onConfirm,
                             modifier = Modifier
                                 .weight(1.5f)
-                                .height(42.dp),
+                                .height(42.dp)
+                                .testTag("queue_btn_confirm_${order.id}"),
                             shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise)
                         ) {
@@ -627,7 +628,8 @@ private fun RestaurantQueueOrderCard(
                         onClick = onStartPrep,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(42.dp),
+                            .height(42.dp)
+                            .testTag("queue_btn_start_prep_${order.id}"),
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise)
                     ) {

@@ -35,6 +35,7 @@ import com.example.domain.model.CallCenterOrderText
 import com.example.domain.model.Order
 import com.example.domain.model.PaymentMethod
 import com.example.domain.model.OrderStatus
+import com.example.domain.model.OctoberDeliveryZones
 import com.example.domain.model.Restaurant
 import com.example.presentation.restaurant.*
 import com.example.presentation.restaurant.orders.RejectOrderDialog
@@ -67,8 +68,7 @@ fun RestaurantDashboardTab(
     var orderToCancel by remember { mutableStateOf<Order?>(null) }
     var showDeliveryZoneDialog by remember { mutableStateOf(false) }
     var showZonePicker by remember { mutableStateOf(false) }
-    var selectedDeliveryCity by rememberSaveable { mutableStateOf(DrovaDeliveryAreaGroups.first().cityAr) }
-    var selectedDeliveryArea by rememberSaveable { mutableStateOf(DrovaDeliveryAreaGroups.first().areas.first()) }
+    var selectedDeliveryZone by rememberSaveable { mutableStateOf(OctoberDeliveryZones.all.first()) }
     var deliveryZoneQuery by rememberSaveable { mutableStateOf("") }
     var requestCustomerName by rememberSaveable { mutableStateOf("") }
     var requestCustomerPhone by rememberSaveable { mutableStateOf("") }
@@ -523,7 +523,8 @@ fun RestaurantDashboardTab(
             address = requestAddressDetails,
             details = requestOrderDetails,
             paymentMethod = requestPaymentMethod,
-            zoneLabel = deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea),
+            zoneLabel = selectedDeliveryZone,
+            zonePrice = restaurant?.zoneFees?.get(selectedDeliveryZone),
             photoBytes = requestPhotoBytes,
             isReadingPhoto = isReadingPhoto,
             photoReadMessage = photoReadMessage,
@@ -540,7 +541,7 @@ fun RestaurantDashboardTab(
             onZoneClick = { showZonePicker = true },
             onSubmit = {
                 restaurantViewModel.submitDeliveryRequest(
-                    zone = deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea),
+                    zone = selectedDeliveryZone,
                     customerName = requestCustomerName,
                     customerPhone = requestCustomerPhone,
                     addressDetails = requestAddressDetails,
@@ -572,41 +573,63 @@ fun RestaurantDashboardTab(
                             modifier = Modifier.fillMaxWidth().testTag("delivery_zone_search")
                         )
                     }
-                    val query = deliveryZoneQuery.trim()
-                    DrovaDeliveryAreaGroups.forEach { group ->
-                        val areas = group.areas.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
-                        if (areas.isEmpty()) return@forEach
-                        item(key = "city_${group.cityAr}") {
-                            Text(
-                                text = group.cityAr,
-                                style = MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = DrovaTurquoiseHover
-                                ),
-                                modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
-                            )
+                    item(key = "zone_title") {
+                        Text(
+                            text = if (isAr) "المنطقة وسعر التوصيل" else "Zone and delivery price",
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = DrovaTextPrimary
+                            ),
+                            modifier = Modifier.testTag("delivery_zone_title")
+                        )
+                    }
+                    // The owner's own 62 zones, in his words, each with the price this shop charges
+                    // for it. A zone the shop has not priced yet is listed with no price beside it.
+                    run {
+                        val zoneQuery = deliveryZoneQuery.trim()
+                        val visibleZones = OctoberDeliveryZones.all.filter {
+                            zoneQuery.isBlank() || it.contains(zoneQuery, ignoreCase = true)
                         }
-                        items(areas, key = { "${group.cityAr}_$it" }) { area ->
-                            val isSelected = selectedDeliveryCity == group.cityAr && selectedDeliveryArea == area
+                        items(visibleZones, key = { "zone_$it" }) { zone ->
+                            val price = restaurant?.zoneFees?.get(zone)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        selectedDeliveryCity = group.cityAr
-                                        selectedDeliveryArea = area
-                                    },
+                                    .clickable { selectedDeliveryZone = zone }
+                                    .testTag("zone_row_$zone"),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(
-                                    selected = isSelected,
-                                    onClick = {
-                                        selectedDeliveryCity = group.cityAr
-                                        selectedDeliveryArea = area
-                                    }
+                                    selected = selectedDeliveryZone == zone,
+                                    onClick = { selectedDeliveryZone = zone }
                                 )
-                                Text(area, modifier = Modifier.padding(start = 4.dp))
+                                Text(
+                                    text = zone,
+                                    style = MaterialTheme.typography.bodyMedium.copy(color = DrovaTextPrimary),
+                                    modifier = Modifier.padding(start = 4.dp).weight(1f)
+                                )
+                                if (price != null) {
+                                    Text(
+                                        text = "${drovaLocalizeDigits(price.toInt().toString())} ج.م",
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            color = DrovaTurquoiseHover
+                                        ),
+                                        modifier = Modifier.testTag("zone_price_$zone")
+                                    )
+                                }
                             }
                         }
+                    }
+                    item(key = "selected_zone") {
+                        Text(
+                            text = if (isAr) "المختار: $selectedDeliveryZone" else "Selected: $selectedDeliveryZone",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = DrovaTextPrimary
+                            ),
+                            modifier = Modifier.testTag("delivery_zone_selected")
+                        )
                     }
                 }
             },

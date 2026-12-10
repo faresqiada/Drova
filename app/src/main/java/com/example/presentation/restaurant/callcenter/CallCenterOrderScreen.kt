@@ -55,6 +55,7 @@ import com.example.core.designsystem.GemLimeButton
 import com.example.core.designsystem.GemSize
 import com.example.core.designsystem.GemType
 import com.example.core.designsystem.drovaCount
+import com.example.core.designsystem.drovaLocalizeDigits
 import com.example.domain.model.PaymentMethod
 
 /**
@@ -75,6 +76,8 @@ fun CallCenterOrderScreen(
     details: String,
     paymentMethod: PaymentMethod,
     zoneLabel: String,
+    /** What this shop charges to deliver to the chosen zone, when it has priced it. */
+    zonePrice: Double? = null,
     photoBytes: ByteArray?,
     isReadingPhoto: Boolean,
     photoReadMessage: String?,
@@ -345,10 +348,15 @@ fun CallCenterOrderScreen(
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        zoneLabel,
+                        if (zonePrice != null) {
+                            zoneLabel + " · " + drovaLocalizeDigits(zonePrice.toInt().toString()) + " ج.م"
+                        } else {
+                            zoneLabel
+                        },
                         style = GemType.small.copy(fontSize = 12.sp),
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("call_center_zone_label")
                     )
                 }
                 Spacer(Modifier.width(10.dp))
