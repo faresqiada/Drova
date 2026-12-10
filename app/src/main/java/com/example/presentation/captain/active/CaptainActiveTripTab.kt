@@ -592,7 +592,9 @@ fun CaptainActiveTripTab(
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextPrimary)
                         )
                         Text(
-                            text = "المسافة المقدرة: ${drovaKm(task.pickupDistanceKm)}",
+                            text = task.pickupDistanceKm
+                                ?.let { "المسافة المقدرة: ${drovaKm(it)}" }
+                                ?: "المسافة غير متاحة",
                             style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                         )
                     }
@@ -670,7 +672,9 @@ fun CaptainActiveTripTab(
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextPrimary)
                         )
                         Text(
-                            text = "مسافة التوصيل: ${drovaKm(task.dropoffDistanceKm)}",
+                            text = task.dropoffDistanceKm
+                                ?.let { "مسافة التوصيل: ${drovaKm(it)}" }
+                                ?: "المسافة غير متاحة",
                             style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                         )
 

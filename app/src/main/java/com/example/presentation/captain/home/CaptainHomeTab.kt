@@ -799,7 +799,9 @@ private fun DeliveryRequestCard(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "🚗 مسافة: ${drovaKm(task.pickupDistanceKm + task.dropoffDistanceKm)}",
+                        text = task.pickupDistanceKm?.let { pickup ->
+                            task.dropoffDistanceKm?.let { dropoff -> "🚗 مسافة: ${drovaKm(pickup + dropoff)}" }
+                        } ?: "🚗 المسافة غير متاحة",
                         style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                     )
                     Text(

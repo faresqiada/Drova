@@ -73,11 +73,13 @@ data class DeliveryTask(
     val restaurantNameEn: String = "",
     val restaurantAddressAr: String,
     val restaurantPhone: String = "+201023456789",
-    val pickupDistanceKm: Double,
+    /** Straight-line km to the restaurant, or null when either end has no coordinates. */
+    val pickupDistanceKm: Double? = null,
     val customerName: String,
     val customerPhone: String = "+201012345678",
     val customerAddressAr: String,
-    val dropoffDistanceKm: Double,
+    /** Straight-line km from the restaurant to the customer, or null when unknown. */
+    val dropoffDistanceKm: Double? = null,
     val estimatedTimeMin: Int = 25,
     val baseEarningsEgp: Double = 35.0,
     val bonusEgp: Double = 7.5,

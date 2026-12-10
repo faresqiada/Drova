@@ -20,9 +20,25 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.io.File
 
+/**
+ * Straight-line distance in km between two points, or null when either side has no coordinates.
+ * The captain screens show "المسافة غير متاحة" instead of a made-up number.
+ */
+fun straightLineKm(from: com.google.firebase.firestore.GeoPoint?, to: com.google.firebase.firestore.GeoPoint?): Double? {
+    if (from == null || to == null) return null
+    val earthRadiusKm = 6371.0
+    val dLat = Math.toRadians(to.latitude - from.latitude)
+    val dLon = Math.toRadians(to.longitude - from.longitude)
+    val lat1 = Math.toRadians(from.latitude)
+    val lat2 = Math.toRadians(to.latitude)
+    val h = Math.pow(Math.sin(dLat / 2), 2.0) +
+        Math.cos(lat1) * Math.cos(lat2) * Math.pow(Math.sin(dLon / 2), 2.0)
+    return 2 * earthRadiusKm * Math.asin(Math.min(1.0, Math.sqrt(h)))
+}
+
 fun Order.toDeliveryTask(
-    pickupDistanceKm: Double = 1.5,
-    dropoffDistanceKm: Double = 2.8
+    pickupDistanceKm: Double? = null,
+    dropoffDistanceKm: Double? = null
 ): DeliveryTask {
     val base = (deliveryFeeEgp * 0.85).coerceAtLeast(25.0)
     val bonus = 7.5
@@ -42,7 +58,7 @@ fun Order.toDeliveryTask(
         customerName = customerName,
         customerPhone = customerPhone,
         customerAddressAr = deliveryAddressAr,
-        dropoffDistanceKm = dropoffDistanceKm,
+        dropoffDistanceKm = dropoffDistanceKm ?: straightLineKm(restaurantCoordinates, deliveryCoordinates),
         estimatedTimeMin = estimatedArrivalMin,
         baseEarningsEgp = base,
         bonusEgp = bonus,
