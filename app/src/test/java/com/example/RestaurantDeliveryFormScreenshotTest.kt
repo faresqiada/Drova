@@ -84,6 +84,9 @@ class RestaurantDeliveryFormScreenshotTest {
             }
         }
         composeTestRule.mainClock.advanceTimeBy(1_000)
+        // Let the restaurant profile flow emit before the request is built from it.
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+        composeTestRule.mainClock.advanceTimeBy(500)
         viewModel.submitDeliveryRequest(
             zone = "الإسكندرية — سموحة",
             customerName = "",
