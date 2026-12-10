@@ -147,6 +147,35 @@ class CaptainRepositoryImpl(
     private val _availableTasks = MutableStateFlow<List<DeliveryTask>>(emptyList())
     override val availableTasks: StateFlow<List<DeliveryTask>> = _availableTasks.asStateFlow()
 
+    /**
+     * Keeps the trip in step with the orders actually assigned to this captain.
+     *
+     * A captain can hold one active trip and more than one order "on the way", and every one of
+     * them is CAPTAIN_ASSIGNED in Firestore, so picking the first match used to hand the trip the
+     * wrong order and drop the rest. The earliest accepted order is the active trip and the others
+     * queue behind it, in the order they were accepted.
+     */
+    private fun syncTasksFromOrders(orders: List<Order>) {
+        val uid = auth.currentUser?.uid ?: return
+        val mine = orders
+            .filter { it.captainId == uid && it.status in CAPTAIN_ACTIVE_STATUSES }
+            .sortedBy { it.createdAtMillis }
+        if (mine.isEmpty()) return
+        val active = _activeTask.value
+        if (active == null) {
+            val restored = mine.first().toDeliveryTask()
+            _activeTask.value = restored
+            startPublishingLocation(restored.orderId)
+            _queuedTasks.value = mine.drop(1).map { it.toDeliveryTask() }
+            refreshAvailableTasks()
+        } else {
+            val queued = mine.filter { it.id != active.orderId }.map { it.toDeliveryTask() }
+            if (queued.map { it.orderId } != _queuedTasks.value.map { it.orderId }) {
+                _queuedTasks.value = queued
+            }
+        }
+    }
+
     private val _queuedTasks = MutableStateFlow<List<DeliveryTask>>(emptyList())
     override val queuedTasks: StateFlow<List<DeliveryTask>> = _queuedTasks.asStateFlow()
 
@@ -157,19 +186,7 @@ class CaptainRepositoryImpl(
         // made before the app was closed, or an assignment made by dispatch, used to leave
         // "My Trip" empty because the active task only ever lived in memory.
         CoroutineScope(Dispatchers.Unconfined).launch {
-            orderRepository.allOrders.collect { orders ->
-                val uid = auth.currentUser?.uid ?: return@collect
-                if (_activeTask.value != null) return@collect
-                val mine = orders.firstOrNull { order ->
-                    order.captainId == uid && order.status in CAPTAIN_ACTIVE_STATUSES
-                }
-                if (mine != null) {
-                    val restored = mine.toDeliveryTask()
-                    _activeTask.value = restored
-                    startPublishingLocation(restored.orderId)
-                    refreshAvailableTasks()
-                }
-            }
+            orderRepository.allOrders.collect { orders -> syncTasksFromOrders(orders) }
         }
         CoroutineScope(Dispatchers.Unconfined).launch {
             // The shift-only window on a restaurant delivery request lapses by itself, so the list

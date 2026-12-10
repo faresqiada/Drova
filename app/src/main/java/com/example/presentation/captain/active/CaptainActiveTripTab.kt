@@ -2,6 +2,7 @@ package com.example.presentation.captain.active
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -551,6 +552,34 @@ fun CaptainActiveTripTab(
                                 Icon(
                                     imageVector = Icons.Default.Phone,
                                     contentDescription = "اتصال بالمطعم",
+                                    tint = DrovaTurquoiseHover,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            // Open the restaurant's own location on the map, right where he picks up.
+                            IconButton(
+                                onClick = {
+                                    val coords = task.restaurantCoordinates
+                                    val uri = if (coords != null) {
+                                        Uri.parse(
+                                            "geo:${coords.latitude},${coords.longitude}" +
+                                                "?q=${coords.latitude},${coords.longitude}" +
+                                                "(${Uri.encode(task.restaurantNameAr)})"
+                                        )
+                                    } else {
+                                        Uri.parse("geo:0,0?q=${Uri.encode(task.restaurantAddressAr)}")
+                                    }
+                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                                },
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(DrovaTurquoiseLight)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.LocationOn,
+                                    contentDescription = "موقع المطعم على الخريطة",
                                     tint = DrovaTurquoiseHover,
                                     modifier = Modifier.size(20.dp)
                                 )
