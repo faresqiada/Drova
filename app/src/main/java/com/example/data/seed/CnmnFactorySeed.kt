@@ -16,7 +16,7 @@ object CnmnFactorySeed {
         deliveryTimeMin = 30,
         minOrderEgp = 0.0,
         deliveryFeeEgp = 0.0,
-        addressAr = "West Point Mall, Vodafone Square, 6th of October City (2), Giza Governorate 3225011, Egypt",
+        addressAr = "ويست بوينت مول، ميدان فودافون، ١ أكتوبر، الجيزة",
         phone = "01287966669",
         descriptionAr = "",
         openingHours = "",

@@ -421,6 +421,14 @@ private fun CustomerMainTopBar(
     }
 }
 
+/** The bottom bar: orders counts active orders, the cart counts units in the cart. Nothing else carries a badge. */
+internal fun customerNavItems(activeOrdersCount: Int, cartItemCount: Int) = listOf(
+    GemNavItem("الرئيسية", Icons.Filled.Home),
+    GemNavItem("طلباتي", Icons.Filled.ReceiptLong, activeOrdersCount),
+    GemNavItem("السلة", Icons.Filled.ShoppingCart, cartItemCount),
+    GemNavItem("حسابي", Icons.Outlined.Person)
+)
+
 @Composable
 private fun CustomerBottomNavigationBar(
     currentTab: CustomerTab,
@@ -429,12 +437,7 @@ private fun CustomerBottomNavigationBar(
     onTabSelected: (CustomerTab) -> Unit,
     onCartSelected: () -> Unit
 ) {
-    val items = listOf(
-        GemNavItem("الرئيسية", Icons.Filled.Home),
-        GemNavItem("طلباتي", Icons.Filled.ReceiptLong, activeOrdersCount),
-        GemNavItem("السلة", Icons.Filled.ShoppingCart, cartItemCount),
-        GemNavItem("حسابي", Icons.Outlined.Person)
-    )
+    val items = customerNavItems(activeOrdersCount, cartItemCount)
     val selected = when (currentTab) {
         CustomerTab.HOME -> 0
         CustomerTab.ORDERS -> 1

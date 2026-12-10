@@ -16,6 +16,7 @@ import com.example.domain.model.OrderStatus
 import com.example.domain.model.PaymentMethod
 import com.example.presentation.customer.checkout.ReconnectScreen
 import com.example.presentation.customer.orders.stepperProgress
+import com.example.presentation.customer.customerNavItems
 import com.example.presentation.restaurant.callcenter.CallCenterOrderScreen
 import com.example.ui.theme.DrovaTheme
 import org.junit.Assert.assertEquals
@@ -145,6 +146,24 @@ class DrovaReviewFixTest {
             DrovaTheme { DrovaRtlProvider { ReconnectScreen(lastSyncLabel = "x", onRetry = {}, onSignInAgain = {}, onBack = {}) } }
         }
         composeTestRule.onNodeWithText("\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u062a\u0642\u0641\u0644 \u0642\u0628\u0644 \u0645\u0627 \u0627\u0644\u0637\u0644\u0628 \u064a\u062a\u0633\u062c\u0644\u060c \u0645\u062a\u0642\u0644\u0642\u0634").assertIsDisplayed()
+    }
+
+    @Test
+    fun theBottomBarBadgesAreActiveOrdersOnOrdersAndCartUnitsOnTheCart() {
+        val items = customerNavItems(activeOrdersCount = 5, cartItemCount = 6)
+        assertEquals(0, items.first { it.label == "\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629" }.badge)
+        assertEquals(5, items.first { it.label == "\u0637\u0644\u0628\u0627\u062a\u064a" }.badge)
+        assertEquals(6, items.first { it.label == "\u0627\u0644\u0633\u0644\u0629" }.badge)
+        assertEquals(0, items.first { it.label == "\u062d\u0633\u0627\u0628\u064a" }.badge)
+        val empty = customerNavItems(0, 0)
+        assertTrue(empty.all { it.badge == 0 })
+    }
+
+    @Test
+    fun theCartAddressIsArabic() {
+        val address = com.example.data.seed.CnmnFactorySeed.restaurant.addressAr
+        assertTrue(address.any { it in '\u0600'..'\u06FF' })
+        assertFalse(address.any { it in 'A'..'Z' || it in 'a'..'z' })
     }
 
     // ---- one name for the 5 EGP fee ----
