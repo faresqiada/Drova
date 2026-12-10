@@ -118,7 +118,7 @@ fun ReconnectScreen(
             }
             Spacer(Modifier.height(26.dp))
             Text(
-                "التطبيق اتقفل قبل ما الطلب يتسجل متقلقش",
+                "التطبيق اتقفل قبل ما الطلب يتسجل، متقلقش",
                 style = GemType.screenTitle.copy(fontSize = 22.sp),
                 textAlign = TextAlign.Center
             )
@@ -163,7 +163,7 @@ fun ReconnectScreen(
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                "بياناتك محفوظة — مش هتضيع",
+                "بياناتك محفوظة، مش هتضيع",
                 style = GemType.small.copy(fontSize = 11.sp),
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center

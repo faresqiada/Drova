@@ -160,7 +160,7 @@ fun OrderTrackingScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             GemIconCircle(
                                 icon = Icons.Filled.Phone,
-                                contentDescription = "اتصل بالكاتن",
+                                contentDescription = "اتصل بالكابتن",
                                 size = 44.dp,
                                 background = GemColor.Teal,
                                 onClick = {
@@ -175,7 +175,7 @@ fun OrderTrackingScreen(
                             )
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("اتصل بالكاتن", style = GemType.cardTitle)
+                                Text("اتصل بالكابتن", style = GemType.cardTitle)
                                 Spacer(Modifier.height(2.dp))
                                 Text(
                                     text = (order.captainName ?: "") + " · " +
@@ -296,7 +296,7 @@ private fun StatusCard(order: Order) {
         order.status.stepIndex <= 6 -> 2
         else -> 3
     }
-    val labels = listOf("تم التأكيد", "في المطبخ", "مع الكاتن", "وصل")
+    val labels = listOf("تم التأكيد", "في المطبخ", "مع الكابتن", "وصل")
     GemCard(padding = PaddingValues(horizontal = 14.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -431,7 +431,7 @@ private fun RatingCard(order: Order, viewModel: CustomerViewModel) {
         Spacer(Modifier.height(10.dp))
         StarRow("المطعم", restaurantStars) { restaurantStars = it }
         Spacer(Modifier.height(6.dp))
-        StarRow("الكاتن", captainStars) { captainStars = it }
+        StarRow("الكابتن", captainStars) { captainStars = it }
         if (submitted) {
             Spacer(Modifier.height(8.dp))
             Text("شكراً، تم حفظ تقييمك", style = GemType.small.copy(color = GemColor.Lime))
