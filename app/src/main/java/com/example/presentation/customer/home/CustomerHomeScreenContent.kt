@@ -22,23 +22,30 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.LocalPharmacy
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ShoppingBasket
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -85,6 +92,7 @@ fun CustomerHomeScreenContent(
 ) {
     val restaurants by viewModel.filteredRestaurants.collectAsState()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
+    var showCategorySheet by remember { mutableStateOf(false) }
     val searchQuery by viewModel.searchQuery.collectAsState()
     val categories = viewModel.categories
     val searchFocus = remember { FocusRequester() }
@@ -111,7 +119,7 @@ fun CustomerHomeScreenContent(
                         .size(48.dp)
                         .clip(CircleShape)
                         .background(GemColor.Lime)
-                        .clickable { searchFocus.requestFocus() },
+                        .clickable { showCategorySheet = true },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -176,16 +184,10 @@ fun CustomerHomeScreenContent(
         }
 
         item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(categories) { category ->
-                    CategoryTile(
-                        label = category,
-                        icon = categoryIcon(category),
-                        selected = category == selectedCategory,
-                        onClick = { viewModel.selectCategory(category) }
-                    )
-                }
-            }
+            // The design's four tiles are product assurances, not this restaurant's categories,
+            // so they are drawn fixed exactly as the design draws them. Picking a category lives
+            // behind the lime filter button beside the search.
+            HomeFeatureTiles()
         }
 
         item {
@@ -213,6 +215,43 @@ fun CustomerHomeScreenContent(
             }
         }
     }
+    if (showCategorySheet) {
+        AlertDialog(
+            onDismissRequest = { showCategorySheet = false },
+            title = { Text("اختار القسم", style = GemType.cardTitle) },
+            text = {
+                Column {
+                    categories.forEach { category ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    viewModel.selectCategory(category)
+                                    showCategorySheet = false
+                                }
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                if (category == selectedCategory) "●" else "○",
+                                style = GemType.bodyStrong.copy(
+                                    color = if (category == selectedCategory) GemColor.Lime else GemColor.Muted
+                                )
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(category, style = GemType.body)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showCategorySheet = false }) {
+                    Text("إغلاق", color = GemColor.Lime)
+                }
+            }
+        )
+    }
+
 }
 
 /** The approved brand banner: deep green ground, lime brush strokes and the DROVA mark. */
@@ -452,4 +491,48 @@ private fun categoryIcon(label: String): ImageVector = when (label) {
     "كافيهات" -> Icons.Filled.LocalCafe
     "صيدليات" -> Icons.Filled.LocalPharmacy
     else -> Icons.Filled.ShoppingCart
+}
+
+/** The four assurance tiles the approved home screen draws, fixed and not tied to any menu. */
+@Composable
+private fun HomeFeatureTiles() {
+    val tiles = listOf(
+        Triple("مطاعم ومقاهي", Icons.Filled.Restaurant, "features_tile_restaurants"),
+        Triple("توصيل سريع", Icons.Filled.Bolt, "features_tile_fast"),
+        Triple("أقسام أخرى", Icons.Filled.ShoppingBasket, "features_tile_sections"),
+        Triple("آمن وموثوق", Icons.Filled.VerifiedUser, "features_tile_trust")
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        tiles.forEach { (label, icon, tag) ->
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(96.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(GemColor.Card)
+                    .border(1.dp, GemColor.BorderSoft, RoundedCornerShape(18.dp))
+                    .testTag(tag)
+                    .padding(vertical = 12.dp, horizontal = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = GemColor.Text,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = label,
+                    style = GemType.smallStrong.copy(color = GemColor.Text, fontSize = 12.sp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 2
+                )
+            }
+        }
+    }
 }
