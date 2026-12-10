@@ -101,6 +101,13 @@ data class DeliveryTask(
     /** Id of the photo of the order sheet the restaurant sent, in orders/{id}/photos. */
     val orderPhotoId: String = ""
 ) {
+    /**
+     * The captain's earning for this trip. Every screen that shows the money for an order reads
+     * this one number, so an offer and the same trip after acceptance cannot disagree.
+     */
+    val captainEarningsEgp: Double
+        get() = baseEarningsEgp + bonusEgp
+
     /** Notes as a person should read them: the restaurant-delivery marker is stripped. */
     val visibleNotes: String
         get() = specialInstructions

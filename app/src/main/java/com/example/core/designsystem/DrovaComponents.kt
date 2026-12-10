@@ -376,7 +376,9 @@ fun DrovaCard(
 @Composable
 fun DrovaStatusBadge(
     status: OrderStatus,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The captain reads his own screen, so the status speaks from his side, not the customer's. */
+    forCaptain: Boolean = false
 ) {
     val (bgColor, textColor, borderColor) = when (status) {
         OrderStatus.CREATED -> Triple(Color(0xFFF1F5F9), DrovaCharcoal, DrovaBorder)
@@ -396,7 +398,11 @@ fun DrovaStatusBadge(
         border = BorderStroke(1.dp, borderColor.copy(alpha = 0.4f))
     ) {
         Text(
-            text = status.titleAr,
+            text = if (forCaptain && status == OrderStatus.ON_THE_WAY) {
+                "في الطريق للعميل"
+            } else {
+                status.titleAr
+            },
             style = MaterialTheme.typography.labelSmall.copy(
                 fontWeight = FontWeight.Bold,
                 color = textColor,

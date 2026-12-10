@@ -326,7 +326,7 @@ fun CaptainProfileTab(
                         }
 
                         Text(
-                            text = "+${drovaPrice(task.estimatedEarningsEgp)}",
+                            text = "+${drovaPrice(task.captainEarningsEgp)}",
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Black,
                                 color = DrovaSuccessText
@@ -500,7 +500,7 @@ fun CaptainProfileTab(
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
                         )
                         Text(
-                            text = "+${drovaPrice(task.estimatedEarningsEgp)}",
+                            text = "+${drovaPrice(task.captainEarningsEgp)}",
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontWeight = FontWeight.Black,
                                 color = DrovaSuccessText

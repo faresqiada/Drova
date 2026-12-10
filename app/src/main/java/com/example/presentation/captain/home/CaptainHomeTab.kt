@@ -499,7 +499,7 @@ fun CaptainHomeTab(
                             color = DrovaTextPrimary
                         )
                         Text(
-                            text = "${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr} · +${drovaPrice(inYourWayTask.estimatedEarningsEgp)}",
+                            text = "${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr} · +${drovaPrice(inYourWayTask.captainEarningsEgp)}",
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                             color = DrovaTextPrimary,
                             maxLines = 2
@@ -723,7 +723,7 @@ fun CaptainHomeTab(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${inYourWayTask.restaurantNameAr} → ${inYourWayTask.customerAddressAr}")
                     Text(drovaDigits(inYourWayTask.itemsSummary))
-                    Text("+${drovaPrice(inYourWayTask.estimatedEarningsEgp)} · ${drovaCount(inYourWayTask.estimatedTimeMin)} دقيقة")
+                    Text("+${drovaPrice(inYourWayTask.captainEarningsEgp)} · ${drovaCount(inYourWayTask.estimatedTimeMin)} دقيقة")
                     if (detailOffer != null) {
                         val detour = ((detailOffer.detourDistanceKm * 10).roundToInt() / 10.0).toString()
                         Text(
@@ -835,7 +835,7 @@ private fun AssignedTripCard(
                     )
                 )
                 Text(
-                    text = "+${drovaPrice(task.estimatedEarningsEgp)} · " +
+                    text = "+${drovaPrice(task.captainEarningsEgp)} · " +
                         (if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY)
                             (if (isAr) "تحصيل ${drovaPrice(task.orderTotalEgp)} كاش" else "collect ${drovaPrice(task.orderTotalEgp)} cash")
                         else (if (isAr) "مدفوع إلكترونيًا" else "paid online")),
@@ -969,7 +969,7 @@ private fun DeliveryRequestCard(
 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "+${drovaPrice(task.estimatedEarningsEgp)}",
+                        text = "+${drovaPrice(task.captainEarningsEgp)}",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Black,
                             color = DrovaTurquoiseHover,

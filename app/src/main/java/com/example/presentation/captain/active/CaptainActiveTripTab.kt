@@ -298,7 +298,7 @@ private fun TripBox(
                         color = DrovaTextPrimary
                     )
                 )
-                DrovaStatusBadge(status = task.status)
+                DrovaStatusBadge(status = task.status, forCaptain = true)
             }
 
             // The customer: name, then the number he actually dials.
