@@ -58,7 +58,7 @@ class CustomerViewModel(
     // ==========================================
     private val noRealAddress = SavedAddress(
         id = "__no_real_address__",
-        labelAr = "لم تتم إضافة عنوان",
+        labelAr = "لم يتم إضافة عنوان",
         labelEn = "No address added",
         districtAr = "",
         detailedAddressAr = "",

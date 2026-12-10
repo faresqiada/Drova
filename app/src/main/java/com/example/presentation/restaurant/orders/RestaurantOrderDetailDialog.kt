@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.HeadsetMic
+import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Schedule
@@ -130,12 +131,12 @@ fun RestaurantOrderDetailDialog(
                     contentAlignment = Alignment.Center
                 ) {
                     Text("تفاصيل الطلب", style = GemType.screenTitle)
-                    Box(Modifier.align(Alignment.CenterStart)) {
+                    Box(Modifier.align(Alignment.CenterEnd)) {
                         if (order.status.isActive) GemTopChip("مباشر", GemColor.Lime)
                     }
                     Box(
                         Modifier
-                            .align(Alignment.CenterEnd)
+                            .align(Alignment.CenterStart)
                             .size(36.dp)
                             .testTag("close_order_detail_dialog"),
                         contentAlignment = Alignment.Center
@@ -209,19 +210,6 @@ fun RestaurantOrderDetailDialog(
                                     .padding(vertical = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = drovaPrice0(item.totalEgp),
-                                    style = GemType.body.copy(color = GemColor.Muted, fontSize = 13.sp)
-                                )
-                                Spacer(Modifier.weight(1f))
-                                Text(
-                                    text = item.nameAr,
-                                    style = GemType.bodyStrong.copy(fontSize = 14.sp),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(3f, fill = false)
-                                )
-                                Spacer(Modifier.width(10.dp))
                                 Box(
                                     Modifier
                                         .clip(RoundedCornerShape(50))
@@ -234,6 +222,19 @@ fun RestaurantOrderDetailDialog(
                                         style = GemType.smallStrong.copy(color = GemColor.Lime, fontSize = 12.sp)
                                     )
                                 }
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = item.nameAr,
+                                    style = GemType.bodyStrong.copy(fontSize = 14.sp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = drovaPrice0(item.totalEgp),
+                                    style = GemType.body.copy(color = GemColor.Muted, fontSize = 13.sp)
+                                )
                             }
                             if (item.notes.isNotBlank()) {
                                 Text(
@@ -283,15 +284,15 @@ fun RestaurantOrderDetailDialog(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         PaymentPill(
-                            label = otherMethod(order.paymentMethod).titleAr,
+                            label = shortPaymentLabel(order.paymentMethod),
                             icon = Icons.Filled.Payments,
-                            selected = false,
+                            selected = true,
                             modifier = Modifier.weight(1f)
                         )
                         PaymentPill(
-                            label = order.paymentMethod.titleAr,
-                            icon = Icons.Filled.Payments,
-                            selected = true,
+                            label = shortPaymentLabel(otherMethod(order.paymentMethod)),
+                            icon = Icons.Filled.CreditCard,
+                            selected = false,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -589,6 +590,15 @@ private fun DottedDivider() {
             .height(1.dp)
             .background(GemColor.BorderSoft)
     )
+}
+
+/** The short name the design prints on the pill, so nothing is cut mid-word. */
+private fun shortPaymentLabel(method: PaymentMethod): String = when (method) {
+    PaymentMethod.CASH_ON_DELIVERY -> "كاش"
+    PaymentMethod.CREDIT_CARD -> "فيزا"
+    PaymentMethod.WALLET -> "المحفظة"
+    PaymentMethod.INSTAPAY -> "إنستاباي"
+    PaymentMethod.VODAFONE_CASH -> "فودافون كاش"
 }
 
 private fun otherMethod(method: PaymentMethod): PaymentMethod =

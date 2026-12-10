@@ -227,17 +227,18 @@ private fun HeroHeader(restaurant: Restaurant, onBack: () -> Unit) {
                     Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent))
                 )
         )
-        RoundHeaderButton(
-            icon = Icons.Filled.FavoriteBorder,
-            description = "المفضلة",
-            modifier = Modifier.align(Alignment.TopStart).padding(12.dp)
-        ) { }
+        // Back on the leading (right) edge, favourite on the trailing (left) edge.
         RoundHeaderButton(
             icon = Icons.Filled.ChevronRight,
             description = "رجوع",
-            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+            modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
             onClick = onBack
         )
+        RoundHeaderButton(
+            icon = Icons.Filled.FavoriteBorder,
+            description = "المفضلة",
+            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
+        ) { }
     }
 }
 
@@ -358,7 +359,7 @@ private fun MenuRow(item: MenuItem, modifier: Modifier = Modifier, onAdd: () -> 
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(3.dp))
-                Text(drovaPrice0(item.price), style = GemType.price.copy(fontSize = 14.sp))
+                Text(drovaPrice0(item.price), style = GemType.price.copy(fontSize = 17.sp))
                 if (!item.isAvailable) {
                     Text("خلصان دلوقتي", style = GemType.small.copy(color = GemColor.Danger, fontSize = 11.sp))
                 }

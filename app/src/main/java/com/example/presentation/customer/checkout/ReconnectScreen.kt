@@ -71,7 +71,7 @@ fun ReconnectScreen(
             Text("إعادة الربط", style = GemType.screenTitle)
             Box(
                 Modifier
-                    .align(Alignment.CenterEnd)
+                    .align(Alignment.CenterStart)
                     .size(36.dp)
                     .clickable(onClick = onBack)
                     .testTag("reconnect_back_btn"),

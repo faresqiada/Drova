@@ -115,7 +115,7 @@ fun CallCenterOrderScreen(
             Text("أوردر الكول سنتر", style = GemType.screenTitle)
             Box(
                 Modifier
-                    .align(Alignment.CenterEnd)
+                    .align(Alignment.CenterStart)
                     .size(36.dp)
                     .clickable(onClick = onBack)
                     .testTag("call_center_back_btn"),

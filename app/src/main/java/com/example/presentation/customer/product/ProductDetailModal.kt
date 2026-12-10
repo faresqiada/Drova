@@ -94,20 +94,21 @@ fun ProductDetailModal(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
-                RoundAction(
-                    icon = Icons.Filled.FavoriteBorder,
-                    description = "المفضلة",
-                    modifier = Modifier.align(Alignment.TopStart).padding(12.dp)
-                ) { }
+                // Close on the leading (right) edge, favourite on the trailing (left) edge.
                 RoundAction(
                     icon = Icons.Filled.ChevronRight,
                     description = "إغلاق",
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
+                        .align(Alignment.TopStart)
                         .padding(12.dp)
                         .testTag("close_product_modal_btn"),
                     onClick = onDismiss
                 )
+                RoundAction(
+                    icon = Icons.Filled.FavoriteBorder,
+                    description = "المفضلة",
+                    modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
+                ) { }
             }
 
             GemCard(

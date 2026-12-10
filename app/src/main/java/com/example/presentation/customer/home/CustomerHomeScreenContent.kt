@@ -411,8 +411,13 @@ private fun RestaurantCard(restaurant: Restaurant, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "${drovaCount(restaurant.deliveryTimeMin)} دقيقة · توصيل " +
-                        drovaPrice0(restaurant.deliveryFeeEgp),
+                    // A zero here means the restaurant has not set its zone prices, not free
+                    // delivery, so it is said in words instead of printing a zero.
+                    text = "${drovaCount(restaurant.deliveryTimeMin)} دقيقة · " + if (restaurant.deliveryFeeEgp > 0) {
+                        "توصيل " + drovaPrice0(restaurant.deliveryFeeEgp)
+                    } else {
+                        "التوصيل بيتحدد حسب المنطقة"
+                    },
                     style = GemType.small.copy(fontSize = 12.sp),
                     maxLines = 1
                 )
