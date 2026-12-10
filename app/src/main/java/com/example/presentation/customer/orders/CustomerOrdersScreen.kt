@@ -241,15 +241,18 @@ private fun ActiveOrderCard(
         modifier = Modifier.testTag("active_order_card_" + order.id),
         padding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
     ) {
+        // The status pill sits right beside the name, as the design draws it.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = order.restaurantNameAr,
                 style = GemType.cardTitle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f, fill = false)
             )
+            Spacer(Modifier.width(8.dp))
             GemStatusPill(text = order.status.badgeLabelAr, lime = true)
+            Spacer(Modifier.weight(1f))
         }
         Spacer(Modifier.height(6.dp))
         Text(
@@ -275,6 +278,7 @@ private fun ActiveOrderCard(
         Spacer(Modifier.height(12.dp))
         GemOutlineButton(
             text = "تتبع الطلب",
+            icon = Icons.Filled.Visibility,
             contentColor = GemColor.Lime,
             borderColor = GemColor.Lime,
             modifier = Modifier.testTag("track_order_btn_" + order.id),
@@ -309,9 +313,11 @@ private fun PastOrderCard(
                 style = GemType.cardTitle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f, fill = false)
             )
+            Spacer(Modifier.width(8.dp))
             GemStatusPill(text = order.status.badgeLabelAr, lime = false)
+            Spacer(Modifier.weight(1f))
         }
         Spacer(Modifier.height(6.dp))
         Text(
