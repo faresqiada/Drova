@@ -44,6 +44,9 @@ class CaptainViewModel(
     val queuedTasks: StateFlow<List<DeliveryTask>> = captainRepository.queuedTasks
     val activeTask: StateFlow<DeliveryTask?> = captainRepository.activeTask
     val completedTasks: StateFlow<List<DeliveryTask>> = captainRepository.completedTasks
+
+    /** The trip he just closed, so «سلمت الطلب» visibly lands on the home page. */
+    val justDelivered: StateFlow<DeliveryTask?> = captainRepository.justDelivered
     val transactions: StateFlow<List<CaptainTransaction>> = captainRepository.transactions
     val notifications: StateFlow<List<CaptainNotification>> = captainRepository.notifications
     val alternatePayoutPhone: StateFlow<String?> = captainRepository.alternatePayoutPhone
@@ -75,6 +78,54 @@ class CaptainViewModel(
 
     private val _deliveryProofState = MutableStateFlow<DeliveryProofUiState>(DeliveryProofUiState.Idle)
     val deliveryProofState: StateFlow<DeliveryProofUiState> = _deliveryProofState.asStateFlow()
+
+    // The card shows the invoice photo and the delivery proof photo before the captain confirms the
+    // step they belong to, so both are kept per order until that confirmation.
+    private val _invoicePhotos = MutableStateFlow<Map<String, File>>(emptyMap())
+    val invoicePhotos: StateFlow<Map<String, File>> = _invoicePhotos.asStateFlow()
+
+    private val _deliveryProofPhotos = MutableStateFlow<Map<String, File>>(emptyMap())
+    val deliveryProofPhotos: StateFlow<Map<String, File>> = _deliveryProofPhotos.asStateFlow()
+
+    /** Where the captain is on his trip: the card's field follows this. */
+    val arrivalDistanceMeters: StateFlow<Double?> = captainRepository.arrivalDistanceMeters
+    val arrivalConfirmed: StateFlow<Boolean> = captainRepository.arrivalConfirmed
+    val cancellationRequest: StateFlow<CaptainCancellationRequest?> = captainRepository.cancellationRequest
+
+    /** The photo of the invoice he took at the restaurant, shown on the card before he confirms. */
+    fun setInvoicePhoto(orderId: String, imageFile: File) {
+        _invoicePhotos.update { it + (orderId to imageFile) }
+    }
+
+    /** The photo of the building at the customer's door, shown on the card before he confirms. */
+    fun setDeliveryProofPhoto(orderId: String, imageFile: File) {
+        _deliveryProofPhotos.update { it + (orderId to imageFile) }
+    }
+
+    fun invoicePhotoFor(orderId: String): File? = _invoicePhotos.value[orderId]
+
+    fun deliveryProofPhotoFor(orderId: String): File? = _deliveryProofPhotos.value[orderId]
+
+    /** He pressed «وصلت المطعم»: the field turns into «استلمت الطلب». */
+    fun confirmArrival(orderId: String) {
+        viewModelScope.launch {
+            if (!captainRepository.confirmArrival(orderId)) {
+                _userFeedbackMessage.value = "لازم تكون في حدود ٢٠ متر من المطعم الأول"
+            }
+        }
+    }
+
+    /** He asked to be taken off the order; the reason is kept on it. */
+    fun requestCancellation(orderId: String, reason: String) {
+        viewModelScope.launch {
+            val success = captainRepository.requestCancellation(orderId, reason)
+            _userFeedbackMessage.value = if (success) {
+                "تم رفع طلب الإلغاء"
+            } else {
+                "تعذر رفع طلب الإلغاء. جرّب تاني."
+            }
+        }
+    }
 
     /** Closes the trip with the photo of the building the customer's address belongs to. */
     fun confirmDelivery(orderId: String, imageFile: File) {
@@ -129,8 +180,11 @@ class CaptainViewModel(
         viewModelScope.launch {
             val success = captainRepository.acceptTask(orderId)
             if (success) {
-                _userFeedbackMessage.value = "تم قبول الطلب بنجاح! انتقل للرحلة الجارية"
-                _selectedTab.value = CaptainMainTab.ACTIVE_TRIP
+                // He stays where the card is: the trip he just took turns into the restaurant
+                // location, its phone and «التوجه للمطعم». Sending him to «رحلتي», which only
+                // holds food already in his hand, used to land him on an empty page right after
+                // he accepted.
+                _userFeedbackMessage.value = "تم قبول الطلب — توجه للمطعم واستلم الأوردر"
                 onSuccess?.invoke()
             } else {
                 _userFeedbackMessage.value = "تعذر قبول الطلب (تأكد من حالة الاتصال وعدم وجود طلب نشط)"

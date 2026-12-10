@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
+import com.example.domain.model.CaptainTripFlow
+import com.example.domain.model.CaptainTripStage
 import com.example.domain.model.CaptainMode
 import com.example.domain.model.DeliveryTask
 import com.example.domain.model.OrderStatus
@@ -37,6 +39,7 @@ import com.example.presentation.captain.CaptainMainTab
 import com.example.presentation.captain.CaptainOrderOfferPolicy
 import com.example.presentation.captain.CaptainViewModel
 import com.example.presentation.captain.PickupProofUiState
+import com.example.presentation.captain.trip.CaptainTripCard
 import com.example.ui.theme.*
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -46,7 +49,9 @@ import kotlin.math.roundToInt
 @Composable
 fun CaptainHomeTab(
     captainViewModel: CaptainViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Kept for the screens that embed the captain's home; the trip card itself draws no map. */
+    @Suppress("UNUSED_PARAMETER") mapEnabled: Boolean = true
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     val currentUser by captainViewModel.currentUser.collectAsState()
@@ -65,6 +70,12 @@ fun CaptainHomeTab(
     val assignedTasks by captainViewModel.assignedTasks.collectAsState()
     val pickedUpTasks by captainViewModel.pickedUpTasks.collectAsState()
     val pickupProofState by captainViewModel.pickupProofState.collectAsState()
+    val arrivalDistanceMeters by captainViewModel.arrivalDistanceMeters.collectAsState()
+    val arrivalConfirmed by captainViewModel.arrivalConfirmed.collectAsState()
+    val cancellationRequest by captainViewModel.cancellationRequest.collectAsState()
+    val justDelivered by captainViewModel.justDelivered.collectAsState()
+    val invoicePhotos by captainViewModel.invoicePhotos.collectAsState()
+    val deliveryProofPhotos by captainViewModel.deliveryProofPhotos.collectAsState()
     val context = LocalContext.current
     var pendingCaptureFile by remember { mutableStateOf<File?>(null) }
     var pendingOrderId by remember { mutableStateOf<String?>(null) }
@@ -85,7 +96,8 @@ fun CaptainHomeTab(
         val orderId = pendingOrderId
         pendingOrderId = null
         if (captured && file != null && orderId != null && file.exists()) {
-            captainViewModel.confirmPickupWithProof(orderId, file)
+            // The photo is shown on the card first; «استلمت الطلب» sends it for validation.
+            captainViewModel.setInvoicePhoto(orderId, file)
         } else {
             file?.delete()
         }
@@ -134,6 +146,21 @@ fun CaptainHomeTab(
             Uri.parse("geo:0,0?q=${Uri.encode(task.customerAddressAr)}")
         }
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+    }
+
+    fun openRestaurantMap(task: DeliveryTask) {
+        val lat = task.restaurantLatitude
+        val lng = task.restaurantLongitude
+        val uri = if (lat != null && lng != null) {
+            Uri.parse("geo:$lat,$lng?q=$lat,$lng(${Uri.encode(task.restaurantAddressAr)})")
+        } else {
+            Uri.parse("geo:0,0?q=${Uri.encode(task.restaurantAddressAr)}")
+        }
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+    }
+
+    fun dial(number: String) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number"))) }
     }
 
     // A trip in his hand means the home page shows his route, not the open requests.
@@ -397,14 +424,45 @@ fun CaptainHomeTab(
                 )
             }
             items(assignedTasks, key = { "assigned_${it.orderId}" }) { task ->
-                AssignedTripCard(
+                val isCurrent = activeTask?.orderId == task.orderId
+                CaptainTripCard(
                     task = task,
+                    stage = if (isCurrent) {
+                        CaptainTripFlow.stageFor(
+                            status = task.status,
+                            distanceToRestaurantMeters = arrivalDistanceMeters,
+                            arrivalConfirmed = arrivalConfirmed
+                        )
+                    } else {
+                        CaptainTripStage.HEADING_TO_RESTAURANT
+                    },
                     isAr = isAr,
-                    isCurrent = activeTask?.orderId == task.orderId,
-                    pickupState = if (activeTask?.orderId == task.orderId) pickupProofState else PickupProofUiState.Idle,
-                    onCall = { callNumber = task.customerPhone },
-                    onMap = { openMap(task) },
-                    onConfirmPickup = { openPickupCamera(task.orderId) }
+                    invoicePhoto = invoicePhotos[task.orderId],
+                    deliveryProofPhoto = deliveryProofPhotos[task.orderId],
+                    pickupState = if (isCurrent) pickupProofState else PickupProofUiState.Idle,
+                    cancellationRequest = if (isCurrent) cancellationRequest else null,
+                    distanceToRestaurantMeters = if (isCurrent) arrivalDistanceMeters else null,
+                    onAccept = {},
+                    onDecline = {},
+                    onNavigateToRestaurant = { openRestaurantMap(task) },
+                    onCallRestaurant = { dial(task.restaurantPhone) },
+                    onCallCustomer = { dial(task.customerPhone) },
+                    onOpenCustomerLocation = { openMap(task) },
+                    onArrive = { captainViewModel.confirmArrival(task.orderId) },
+                    onTakeInvoicePhoto = { openPickupCamera(task.orderId) },
+                    onPickup = {
+                        val photo = captainViewModel.invoicePhotoFor(task.orderId)
+                        if (photo == null) {
+                            openPickupCamera(task.orderId)
+                        } else {
+                            captainViewModel.confirmPickupWithProof(task.orderId, photo)
+                        }
+                    },
+                    onTakeDeliveryPhoto = {},
+                    onDeliver = {},
+                    onRequestCancellation = { reason ->
+                        captainViewModel.requestCancellation(task.orderId, reason)
+                    }
                 )
             }
         }
@@ -465,6 +523,43 @@ fun CaptainHomeTab(
                 }
             }
         }
+        // 3c. The trip he just closed. «سلمت الطلب» lands on this card instead of a blank page.
+        val deliveredTrip = justDelivered
+        if (deliveredTrip != null && assignedTasks.isEmpty() && pickedUpTasks.isEmpty()) {
+            item {
+                Text(
+                    text = if (isAr) "آخر رحلة" else "Last trip",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = DrovaCharcoal
+                    )
+                )
+            }
+            item {
+                CaptainTripCard(
+                    task = deliveredTrip,
+                    stage = CaptainTripStage.DELIVERED,
+                    isAr = isAr,
+                    invoicePhoto = null,
+                    deliveryProofPhoto = deliveryProofPhotos[deliveredTrip.orderId],
+                    pickupState = PickupProofUiState.Idle,
+                    cancellationRequest = null,
+                    onAccept = {},
+                    onDecline = {},
+                    onNavigateToRestaurant = {},
+                    onCallRestaurant = {},
+                    onCallCustomer = {},
+                    onOpenCustomerLocation = {},
+                    onArrive = {},
+                    onTakeInvoicePhoto = {},
+                    onPickup = {},
+                    onTakeDeliveryPhoto = {},
+                    onDeliver = {},
+                    onRequestCancellation = {}
+                )
+            }
+        }
+
         // 4. Non-blocking "Order in your way" notification.
         val offer = inYourWayOffer
         if (activeTask != null && offer != null && ignoredInYourWayOrderId != offer.task.orderId) {
@@ -704,10 +799,26 @@ fun CaptainHomeTab(
             }
         } else {
             items(availableTasks, key = { it.orderId }) { task ->
-                DeliveryRequestCard(
+                CaptainTripCard(
                     task = task,
+                    stage = CaptainTripStage.OFFER,
+                    isAr = isAr,
+                    invoicePhoto = null,
+                    deliveryProofPhoto = null,
+                    pickupState = PickupProofUiState.Idle,
+                    cancellationRequest = null,
                     onAccept = { captainViewModel.acceptTask(task.orderId) },
-                    onReject = { captainViewModel.rejectTask(task.orderId) }
+                    onDecline = { captainViewModel.rejectTask(task.orderId) },
+                    onNavigateToRestaurant = { openRestaurantMap(task) },
+                    onCallRestaurant = { dial(task.restaurantPhone) },
+                    onCallCustomer = { dial(task.customerPhone) },
+                    onOpenCustomerLocation = { openMap(task) },
+                    onArrive = {},
+                    onTakeInvoicePhoto = {},
+                    onPickup = {},
+                    onTakeDeliveryPhoto = {},
+                    onDeliver = {},
+                    onRequestCancellation = {}
                 )
             }
         }
@@ -776,348 +887,5 @@ fun CaptainHomeTab(
             },
             containerColor = DrovaSurface
         )
-    }
-}
-
-/**
- * A trip he accepted and is riding to the restaurant for: the two stops, the money, and the one
- * thing that moves it into "رحلتي" — being at the restaurant and confirming he collected the order.
- */
-@Composable
-private fun AssignedTripCard(
-    task: DeliveryTask,
-    isAr: Boolean,
-    isCurrent: Boolean,
-    pickupState: PickupProofUiState,
-    onCall: () -> Unit,
-    onMap: () -> Unit,
-    onConfirmPickup: () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("captain_assigned_trip_${task.orderId}"),
-        shape = RoundedCornerShape(14.dp),
-        color = DrovaSurface,
-        border = BorderStroke(1.5.dp, DrovaTurquoise)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = task.orderNumber,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Black,
-                        color = DrovaTextPrimary
-                    )
-                )
-                DrovaStatusBadge(status = task.status)
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = if (isAr) "الاستلام: ${drovaLocalizeDigits(task.restaurantAddressAr)}"
-                    else "Pickup: ${drovaLocalizeDigits(task.restaurantAddressAr)}",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = DrovaTextPrimary,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
-                Text(
-                    text = if (isAr) "التسليم: ${task.customerName} — ${drovaLocalizeDigits(task.customerAddressAr)}"
-                    else "Drop-off: ${task.customerName} — ${drovaLocalizeDigits(task.customerAddressAr)}",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = DrovaTextPrimary,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
-                Text(
-                    text = "+${drovaPrice(task.captainEarningsEgp)} · " +
-                        (if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY)
-                            (if (isAr) "تحصيل ${drovaPrice(task.orderTotalEgp)} كاش" else "collect ${drovaPrice(task.orderTotalEgp)} cash")
-                        else (if (isAr) "مدفوع إلكترونيًا" else "paid online")),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = DrovaTurquoiseHover
-                    )
-                )
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = onCall,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("assigned_trip_call_${task.orderId}"),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Icon(Icons.Default.Phone, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (isAr) "العميل" else "Customer")
-                }
-                OutlinedButton(
-                    onClick = onMap,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("assigned_trip_map_${task.orderId}"),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (isAr) "الخريطة" else "Map")
-                }
-            }
-
-            when (pickupState) {
-                is PickupProofUiState.Failure -> Text(
-                    text = pickupState.messageAr,
-                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaError)
-                )
-                PickupProofUiState.Validating -> Text(
-                    text = if (isAr) "بأتحقق من صورة الاستلام…" else "Checking the pickup photo…",
-                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
-                )
-                PickupProofUiState.Success -> Text(
-                    text = if (isAr) "تم تأكيد الاستلام" else "Pickup confirmed",
-                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaSuccessText)
-                )
-                PickupProofUiState.Idle -> Unit
-            }
-
-            if (isCurrent) {
-                DrovaPrimaryButton(
-                    text = if (isAr) "وصلت المطعم — استلمت الطلب" else "At the restaurant — order collected",
-                    onClick = onConfirmPickup,
-                    leadingIcon = Icons.Default.CameraAlt,
-                    testTag = "assigned_trip_confirm_pickup_${task.orderId}"
-                )
-                Text(
-                    text = if (isAr) {
-                        "أكد الاستلام بصورة الوصل، والرحلة تتنقل لرحلتي وتظهر بيانات العميل."
-                    } else {
-                        "Confirm with the receipt photo; the trip moves to My trip with the customer details."
-                    },
-                    style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DeliveryRequestCard(
-    task: DeliveryTask,
-    onAccept: () -> Unit,
-    onReject: () -> Unit
-) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .testTag("delivery_request_card_${task.orderId}"),
-        shape = RoundedCornerShape(14.dp),
-        color = DrovaSurface,
-        border = BorderStroke(1.dp, DrovaBorder)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            // Top Row: Restaurant Name + Total Expected Earning
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = DrovaTurquoiseLight
-                        ) {
-                            Text(
-                                text = task.orderNumber,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = DrovaTurquoiseHover,
-                                    fontSize = 11.sp
-                                ),
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = task.restaurantNameAr,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = DrovaTextPrimary
-                            )
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(3.dp))
-                    Text(
-                        text = drovaDigits(task.itemsSummary),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = DrovaTextSecondary,
-                            fontSize = 12.sp
-                        ),
-                        maxLines = 1
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "+${drovaPrice(task.captainEarningsEgp)}",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Black,
-                            color = DrovaTurquoiseHover,
-                            fontSize = 20.sp
-                        )
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (task.bonusEgp > 0) {
-                            Surface(
-                                shape = RoundedCornerShape(4.dp),
-                                color = DrovaSuccessContainer
-                            ) {
-                                Text(
-                                    text = "${drovaDigits(String.format(java.util.Locale.US, "%.1f", task.bonusEgp))}+",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        color = DrovaSuccessText,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 10.sp
-                                    ),
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = DrovaBorder, thickness = 0.5.dp)
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Route Details (Pickup & Dropoff addresses + Distances + ETA)
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Storefront,
-                        contentDescription = null,
-                        tint = DrovaCharcoal,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "الاستلام: ${drovaLocalizeDigits(task.restaurantAddressAr)}",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = DrovaTextPrimary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.LocationOn,
-                        contentDescription = null,
-                        tint = DrovaTurquoise,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "التسليم: ${task.customerAddressAr} (${task.customerName})",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = DrovaTextPrimary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Metrics row: Pickup Km, Dropoff Km, Total Time, Payment Method
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = task.pickupDistanceKm?.let { pickup ->
-                            task.dropoffDistanceKm?.let { dropoff -> "🚗 مسافة: ${drovaKm(pickup + dropoff)}" }
-                        } ?: "🚗 المسافة غير متاحة",
-                        style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
-                    )
-                    Text(
-                        text = "⏱️ الوقت: ${drovaCount(task.estimatedTimeMin)} دقيقة",
-                        style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
-                    )
-                }
-
-                Text(
-                    text = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) "💵 كاش ${drovaPrice(task.orderTotalEgp)}" else "💳 دفع إلكتروني",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = if (task.paymentMethod == PaymentMethod.CASH_ON_DELIVERY) DrovaWarningText else DrovaSuccessText
-                    )
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Action Buttons: Reject vs Accept
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onReject,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(46.dp)
-                        .testTag("btn_reject_${task.orderId}"),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, DrovaBorder)
-                ) {
-                    Text(
-                        text = if (isAr) "رفض" else "Decline",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            color = DrovaTextSecondary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                }
-
-                Button(
-                    onClick = onAccept,
-                    modifier = Modifier
-                        .weight(2f)
-                        .height(46.dp)
-                        .testTag("btn_accept_${task.orderId}"),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = if (isAr) "قبول الطلب" else "Accept Order",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    )
-                }
-            }
-        }
     }
 }

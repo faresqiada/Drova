@@ -58,7 +58,7 @@ class CustomerViewModel(
     // ==========================================
     private val noRealAddress = SavedAddress(
         id = "__no_real_address__",
-        labelAr = "لم تتم إضافة عنوان",
+        labelAr = "لم يتم إضافة عنوان",
         labelEn = "No address added",
         districtAr = "",
         detailedAddressAr = "",
@@ -182,6 +182,21 @@ class CustomerViewModel(
 
     private val _isPlacingOrder = MutableStateFlow(false)
     val isPlacingOrder: StateFlow<Boolean> = _isPlacingOrder.asStateFlow()
+
+    /**
+     * True when the order was fully built but the write to the server failed. The cart is left
+     * untouched in that case, so the reconnect screen can send the same order again.
+     */
+    private val _orderSubmitFailed = MutableStateFlow(false)
+    val orderSubmitFailed: StateFlow<Boolean> = _orderSubmitFailed.asStateFlow()
+
+    /** When the last failed send happened, shown on the reconnect screen. */
+    private val _orderSubmitFailedAt = MutableStateFlow("")
+    val orderSubmitFailedAt: StateFlow<String> = _orderSubmitFailedAt.asStateFlow()
+
+    fun dismissOrderSubmitFailure() {
+        _orderSubmitFailed.value = false
+    }
 
     // ==========================================
     // Orders State
@@ -409,6 +424,7 @@ class CustomerViewModel(
             return
         }
 
+        _orderSubmitFailed.value = false
         viewModelScope.launch {
             _isPlacingOrder.value = true
             delay(600) // Brief simulation of network order creation
@@ -440,7 +456,11 @@ class CustomerViewModel(
                 deliveryAddressAr = "${address.detailedAddressAr}، ${address.districtAr}",
                 restaurantId = restaurant.id,
                 restaurantNameAr = restaurant.nameAr,
+                restaurantNameEn = restaurant.nameEn,
                 restaurantAddressAr = restaurant.addressAr,
+                // The captain has to be able to ring the restaurant he is riding to, so the
+                // order carries the shop's own number instead of the placeholder.
+                restaurantPhone = restaurant.phone,
                 captainId = null,
                 captainName = null,
                 captainPhone = null,
@@ -456,14 +476,25 @@ class CustomerViewModel(
                 specialInstructions = _specialInstructions.value
             )
 
-            val createdOrderId = orderRepository.createNewOrder(newOrder)
+            // The repository reports a failed write as an empty id (and may also throw).
+            val createdId = runCatching { orderRepository.createNewOrder(newOrder) }.getOrDefault("")
+
+            if (createdId.isBlank()) {
+                // Nothing was written: keep the cart exactly as it is and let the customer retry
+                // from the reconnect screen.
+                _isPlacingOrder.value = false
+                _orderSubmitFailedAt.value = SimpleDateFormat("hh:mm a", Locale("ar")).format(Date())
+                _orderSubmitFailed.value = true
+                return@launch
+            }
 
             clearCart()
             _specialInstructions.value = ""
             _isPlacingOrder.value = false
+            _orderSubmitFailed.value = false
 
             // Navigate immediately to live tracking
-            navigateToOrderTracking(createdOrderId)
+            navigateToOrderTracking(createdId)
         }
     }
 

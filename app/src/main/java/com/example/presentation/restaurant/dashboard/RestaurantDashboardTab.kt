@@ -30,10 +30,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
 import com.example.data.ocr.CallCenterOrderOcr
+import com.example.presentation.restaurant.callcenter.CallCenterOrderScreen
 import com.example.domain.model.CallCenterOrderText
 import com.example.domain.model.Order
 import com.example.domain.model.PaymentMethod
 import com.example.domain.model.OrderStatus
+import com.example.domain.model.OctoberDeliveryZones
 import com.example.domain.model.Restaurant
 import com.example.presentation.restaurant.*
 import com.example.presentation.restaurant.orders.RejectOrderDialog
@@ -65,8 +67,8 @@ fun RestaurantDashboardTab(
     var orderToReject by remember { mutableStateOf<Order?>(null) }
     var orderToCancel by remember { mutableStateOf<Order?>(null) }
     var showDeliveryZoneDialog by remember { mutableStateOf(false) }
-    var selectedDeliveryCity by rememberSaveable { mutableStateOf(DrovaDeliveryAreaGroups.first().cityAr) }
-    var selectedDeliveryArea by rememberSaveable { mutableStateOf(DrovaDeliveryAreaGroups.first().areas.first()) }
+    var showZonePicker by remember { mutableStateOf(false) }
+    var selectedDeliveryZone by rememberSaveable { mutableStateOf(OctoberDeliveryZones.all.first()) }
     var deliveryZoneQuery by rememberSaveable { mutableStateOf("") }
     var requestCustomerName by rememberSaveable { mutableStateOf("") }
     var requestCustomerPhone by rememberSaveable { mutableStateOf("") }
@@ -86,6 +88,8 @@ fun RestaurantDashboardTab(
         if (deliveryRequestState is DeliveryRequestState.Success) {
             requestPhotoBytes = null
             photoReadMessage = null
+            // The order exists now, so the call-centre screen has nothing left to send.
+            showDeliveryZoneDialog = false
         }
     }
     val orderPhotoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -511,127 +515,54 @@ fun RestaurantDashboardTab(
         }
     }
 
+    // The call-centre screen: one order sheet, read on the device, sent to a captain.
     if (showDeliveryZoneDialog) {
-        // Nothing but the chosen area is required: the photo and every field are optional, so a
-        // restaurant can send a captain with whatever it actually knows.
-        val canSubmit = deliveryRequestState !is DeliveryRequestState.Loading
+        CallCenterOrderScreen(
+            customerName = requestCustomerName,
+            customerPhone = requestCustomerPhone,
+            address = requestAddressDetails,
+            details = requestOrderDetails,
+            paymentMethod = requestPaymentMethod,
+            zoneLabel = selectedDeliveryZone,
+            zonePrice = restaurant?.zoneFees?.get(selectedDeliveryZone),
+            photoBytes = requestPhotoBytes,
+            isReadingPhoto = isReadingPhoto,
+            photoReadMessage = photoReadMessage,
+            submitting = deliveryRequestState is DeliveryRequestState.Loading,
+            onBack = {
+                if (deliveryRequestState !is DeliveryRequestState.Loading) showDeliveryZoneDialog = false
+            },
+            onPickPhoto = { if (!isReadingPhoto) orderPhotoPicker.launch("image/*") },
+            onCustomerNameChange = { requestCustomerName = it },
+            onCustomerPhoneChange = { requestCustomerPhone = it },
+            onAddressChange = { requestAddressDetails = it },
+            onDetailsChange = { requestOrderDetails = it },
+            onPaymentChange = { requestPaymentMethod = it },
+            onZoneClick = { showZonePicker = true },
+            onSubmit = {
+                restaurantViewModel.submitDeliveryRequest(
+                    zone = selectedDeliveryZone,
+                    customerName = requestCustomerName,
+                    customerPhone = requestCustomerPhone,
+                    addressDetails = requestAddressDetails,
+                    orderDetails = requestOrderDetails,
+                    paymentMethod = requestPaymentMethod,
+                    orderPhotoBytes = requestPhotoBytes
+                )
+            }
+        )
+    }
+
+    // Choosing the area the captain rides to.
+    if (showZonePicker) {
         AlertDialog(
-            onDismissRequest = { if (deliveryRequestState !is DeliveryRequestState.Loading) showDeliveryZoneDialog = false },
-            title = { Text(if (isAr) "طلب دليفري للكابتن" else "Request a captain") },
+            onDismissRequest = { showZonePicker = false },
+            title = { Text(if (isAr) "منطقة التوصيل" else "Delivery area") },
             text = {
                 LazyColumn(
-                    modifier = Modifier.heightIn(max = 460.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.heightIn(max = 440.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    item(key = "order_photo") {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            DrovaOutlinedButton(
-                                text = when {
-                                    isReadingPhoto -> if (isAr) "بقرأ الصورة…" else "Reading the photo…"
-                                    requestPhotoBytes != null -> if (isAr) "تغيير صورة الأوردر" else "Change the order photo"
-                                    else -> if (isAr) "صورة الأوردر (اختياري) — اقرأ البيانات تلقائيًا" else "Order photo (optional) — read it automatically"
-                                },
-                                onClick = { if (!isReadingPhoto) orderPhotoPicker.launch("image/*") },
-                                modifier = Modifier.fillMaxWidth().testTag("delivery_order_photo_btn")
-                            )
-                            photoReadMessage?.let { message ->
-                                Text(
-                                    text = message,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                                    color = DrovaTextSecondary,
-                                    modifier = Modifier.testTag("delivery_order_photo_status")
-                                )
-                            }
-                        }
-                    }
-                    item(key = "optional_hint") {
-                        Text(
-                            text = if (isAr) {
-                                "كل البيانات دي اختيارية — اختار المنطقة وابعت الطلب على طول لو مش معاك التفاصيل."
-                            } else {
-                                "Everything here is optional — pick the area and send the request if you do not have the details."
-                            },
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                            color = DrovaTextSecondary,
-                            modifier = Modifier.testTag("delivery_optional_hint")
-                        )
-                    }
-                    item(key = "customer_name") {
-                        OutlinedTextField(
-                            value = requestCustomerName,
-                            onValueChange = { requestCustomerName = it },
-                            label = { Text(if (isAr) "اسم العميل (اختياري)" else "Customer name (optional)") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().testTag("delivery_customer_name")
-                        )
-                    }
-                    item(key = "customer_phone") {
-                        OutlinedTextField(
-                            value = requestCustomerPhone,
-                            onValueChange = { requestCustomerPhone = it },
-                            label = { Text(if (isAr) "رقم العميل (اختياري)" else "Customer phone (optional)") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().testTag("delivery_customer_phone")
-                        )
-                    }
-                    item(key = "order_details") {
-                        OutlinedTextField(
-                            value = requestOrderDetails,
-                            onValueChange = { requestOrderDetails = it },
-                            label = { Text(if (isAr) "تفاصيل الطلب (اختياري)" else "Order details (optional)") },
-                            minLines = 2,
-                            modifier = Modifier.fillMaxWidth().testTag("delivery_order_details")
-                        )
-                    }
-                    item(key = "address_details") {
-                        OutlinedTextField(
-                            value = requestAddressDetails,
-                            onValueChange = { requestAddressDetails = it },
-                            label = { Text(if (isAr) "العنوان بالتفصيل (اختياري)" else "Full address (optional)") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().testTag("delivery_address_details")
-                        )
-                    }
-                    item(key = "payment_title") {
-                        Text(
-                            text = if (isAr) "طريقة الدفع" else "Payment method",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, color = DrovaTextPrimary)
-                        )
-                    }
-                    item(key = "payment_cash") {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable {
-                                requestPaymentMethod = PaymentMethod.CASH_ON_DELIVERY
-                            },
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = requestPaymentMethod == PaymentMethod.CASH_ON_DELIVERY,
-                                onClick = { requestPaymentMethod = PaymentMethod.CASH_ON_DELIVERY }
-                            )
-                            Text(
-                                text = if (isAr) "كاش عند الاستلام" else "Cash on delivery",
-                                modifier = Modifier.padding(start = 4.dp)
-                            )
-                        }
-                    }
-                    item(key = "payment_card") {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable {
-                                requestPaymentMethod = PaymentMethod.CREDIT_CARD
-                            },
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = requestPaymentMethod == PaymentMethod.CREDIT_CARD,
-                                onClick = { requestPaymentMethod = PaymentMethod.CREDIT_CARD }
-                            )
-                            Text(
-                                text = if (isAr) "فيزا عند الاستلام" else "Card on delivery",
-                                modifier = Modifier.padding(start = 4.dp)
-                            )
-                        }
-                    }
                     item(key = "zone_search") {
                         OutlinedTextField(
                             value = deliveryZoneQuery,
@@ -642,76 +573,68 @@ fun RestaurantDashboardTab(
                             modifier = Modifier.fillMaxWidth().testTag("delivery_zone_search")
                         )
                     }
-                    val query = deliveryZoneQuery.trim()
-                    DrovaDeliveryAreaGroups.forEach { group ->
-                        val areas = group.areas.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
-                        if (areas.isEmpty()) return@forEach
-                        item(key = "city_${group.cityAr}") {
-                            Text(
-                                text = group.cityAr,
-                                style = MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = DrovaTurquoiseHover
-                                ),
-                                modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
-                            )
+                    item(key = "zone_title") {
+                        Text(
+                            text = if (isAr) "المنطقة وسعر التوصيل" else "Zone and delivery price",
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = DrovaTextPrimary
+                            ),
+                            modifier = Modifier.testTag("delivery_zone_title")
+                        )
+                    }
+                    // The owner's own 62 zones, in his words, each with the price this shop charges
+                    // for it. A zone the shop has not priced yet is listed with no price beside it.
+                    run {
+                        val zoneQuery = deliveryZoneQuery.trim()
+                        val visibleZones = OctoberDeliveryZones.all.filter {
+                            zoneQuery.isBlank() || it.contains(zoneQuery, ignoreCase = true)
                         }
-                        items(areas, key = { "${group.cityAr}_$it" }) { area ->
-                            val isSelected = selectedDeliveryCity == group.cityAr && selectedDeliveryArea == area
+                        items(visibleZones, key = { "zone_$it" }) { zone ->
+                            val price = restaurant?.zoneFees?.get(zone)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        selectedDeliveryCity = group.cityAr
-                                        selectedDeliveryArea = area
-                                    },
+                                    .clickable { selectedDeliveryZone = zone }
+                                    .testTag("zone_row_$zone"),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(
-                                    selected = isSelected,
-                                    onClick = {
-                                        selectedDeliveryCity = group.cityAr
-                                        selectedDeliveryArea = area
-                                    }
+                                    selected = selectedDeliveryZone == zone,
+                                    onClick = { selectedDeliveryZone = zone }
                                 )
-                                Text(area, modifier = Modifier.padding(start = 4.dp))
+                                Text(
+                                    text = zone,
+                                    style = MaterialTheme.typography.bodyMedium.copy(color = DrovaTextPrimary),
+                                    modifier = Modifier.padding(start = 4.dp).weight(1f)
+                                )
+                                if (price != null) {
+                                    Text(
+                                        text = "${drovaLocalizeDigits(price.toInt().toString())} ج.م",
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            color = DrovaTurquoiseHover
+                                        ),
+                                        modifier = Modifier.testTag("zone_price_$zone")
+                                    )
+                                }
                             }
                         }
                     }
                     item(key = "selected_zone") {
                         Text(
-                            text = if (isAr) "المختار: ${deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea)}"
-                            else "Selected: $selectedDeliveryCity — $selectedDeliveryArea",
+                            text = if (isAr) "المختار: $selectedDeliveryZone" else "Selected: $selectedDeliveryZone",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = DrovaTextPrimary
-                            )
+                            ),
+                            modifier = Modifier.testTag("delivery_zone_selected")
                         )
                     }
                 }
             },
             confirmButton = {
-                TextButton(
-                    enabled = canSubmit,
-                    onClick = {
-                        showDeliveryZoneDialog = false
-                        restaurantViewModel.submitDeliveryRequest(
-                            zone = deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea),
-                            customerName = requestCustomerName,
-                            customerPhone = requestCustomerPhone,
-                            addressDetails = requestAddressDetails,
-                            orderDetails = requestOrderDetails,
-                            paymentMethod = requestPaymentMethod,
-                            orderPhotoBytes = requestPhotoBytes
-                        )
-                    }
-                ) { Text(if (deliveryRequestState is DeliveryRequestState.Loading) "جارٍ الإرسال…" else "طلب كابتن") }
-            },
-            dismissButton = {
-                TextButton(
-                    enabled = deliveryRequestState !is DeliveryRequestState.Loading,
-                    onClick = { showDeliveryZoneDialog = false }
-                ) { Text("إلغاء") }
+                TextButton(onClick = { showZonePicker = false }) { Text(if (isAr) "تم" else "Done") }
             }
         )
     }

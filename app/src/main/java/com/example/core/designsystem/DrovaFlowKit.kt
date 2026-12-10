@@ -71,9 +71,12 @@ fun drovaDigits(input: String): String = buildString(input.length) {
     }
 }
 
-/** "125.0" becomes "١٢٥٫٠ ج.م". */
+/**
+ * Money, in whole pounds, one way for the whole app: 125.0 becomes "١٢٥ ج.م".
+ * No screen formats money on its own, so no screen can drift to a decimal or a different digit set.
+ */
 fun drovaPrice(amount: Double, currency: String = "ج.م"): String =
-    drovaDigits(String.format(Locale.US, "%.1f", amount)) + " " + currency
+    drovaDigits(String.format(Locale.US, "%.0f", amount)) + " " + currency
 
 fun drovaCount(value: Number): String =
     drovaDigits(String.format(Locale.US, "%.0f", value.toDouble()))
@@ -129,9 +132,71 @@ fun drovaLocalizeDigits(text: String): String {
 fun drovaPercent(value: Number): String =
     drovaDigits(String.format(Locale.US, "%.0f", value.toDouble())) + "٪"
 
+/** The Arabic plural of "dish" that agrees with the count: ١ صنف, ٢ صنفين, ٣ أصناف. */
+fun drovaItemNoun(count: Int): String = when {
+    count == 1 -> "صنف"
+    count == 2 -> "صنفين"
+    count in 3..10 -> "أصناف"
+    else -> "صنف"
+}
+
+/**
+ * A phone number as the account design writes it: "+20 100 242 9787", Latin digits.
+ * Arabic-Indic digits in an RTL paragraph reorder the groups, so the number is kept
+ * in Latin digits and shown left to right.
+ */
+fun drovaPhone(raw: String): String {
+    val digits = raw.filter { it.isDigit() }
+    if (digits.isEmpty()) return raw
+    val international = digits.startsWith("20") && digits.length > 10
+    var local = if (international) digits.drop(2) else digits
+    if (local.length == 11 && local.startsWith("0")) local = local.drop(1)
+    val grouped = if (local.length == 10) {
+        local.substring(0, 3) + " " + local.substring(3, 6) + " " + local.substring(6)
+    } else {
+        local
+    }
+    return if (international || raw.trim().startsWith("+")) "+20 $grouped" else grouped
+}
+
 /** Whole pounds with a thousands separator: "12,450" becomes "١٢٬٤٥٠ ج.م". */
-fun drovaPrice0(amount: Double, currency: String = "ج.م"): String =
-    drovaDigits(String.format(Locale.US, "%,.0f", amount)) + " " + currency
+fun drovaPrice0(amount: Double, currency: String = "ج.م"): String = drovaPrice(amount, currency)
+
+/**
+ * A rating as the screens print it, or "جديد" when nobody has rated yet.
+ * A missing rating is never drawn as a literal zero.
+ */
+fun drovaRatingLabel(rating: Double): String =
+    if (rating > 0.0) drovaDigits(String.format(Locale.US, "%.1f", rating)) else "جديد"
+
+/** An order number as written on screen: the hash sits left of the digits, in any text direction. */
+fun drovaOrderNumber(orderNumber: String): String = "\u2066#" + drovaLocalizeDigits(orderNumber) + "\u2069"
+
+/** What one cart line costs: the menu price times the quantity, the one rule every screen uses. */
+fun drovaLineTotal(price: Double, quantity: Int): Double = price * quantity
+
+/** True when a rating carries a real number, so the screens know whether to draw it at all. */
+fun hasRating(rating: Double): Boolean = rating > 0.0
+
+/** The one name the 5 EGP platform fee goes by, on every screen that shows it. */
+const val DROVA_PLATFORM_FEE_LABEL = "رسوم المنصة"
+
+/**
+ * What the delivery row says. No address yet, or a restaurant that set no fee, is a sentence:
+ * a number there would claim delivery is free.
+ */
+fun drovaDeliveryValue(hasAddress: Boolean, fee: Double): String = when {
+    !hasAddress -> "يتحدد بعد اختيار العنوان"
+    fee > 0.0 -> drovaPrice(fee)
+    else -> "يتحدد حسب المنطقة"
+}
+
+/**
+ * What the total row calls itself. With no address the number is real but not final, because
+ * delivery is not in it yet, and the label has to say so.
+ */
+fun drovaTotalLabel(hasAddress: Boolean): String =
+    if (hasAddress) "الإجمالي" else "الإجمالي بدون التوصيل"
 
 /** "3.6 كم" - one decimal, Arabic digits. */
 fun drovaKm(value: Double): String =

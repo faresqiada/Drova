@@ -276,7 +276,7 @@ fun OrderDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isAr) "رسوم الخدمة" else "Platform Fee",
+                            text = if (isAr) com.example.core.designsystem.DROVA_PLATFORM_FEE_LABEL else "Platform Fee",
                             style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
                         )
                         Text(

@@ -9,13 +9,13 @@ import androidx.compose.ui.unit.dp
  */
 object DrovaColors {
     // Brand
-    val Primary = Color(0xFF1E9078)       // teal green - buttons, active nav, accents
-    val PrimaryDark = Color(0xFF14695A)
-    val PrimarySoft = Color(0xFFD6F1E8)   // mint pill
-    val Mint = Color(0xFFDBF1E7)          // page top
-    val Cream = Color(0xFFF6EBD8)         // page bottom
+    val Primary = Color(0xFFC8EF0C)       // teal green - buttons, active nav, accents
+    val PrimaryDark = Color(0xFF0B8A6D)
+    val PrimarySoft = Color(0xFF0A2E24)   // mint pill
+    val Mint = Color(0xFF001F17)          // page top
+    val Cream = Color(0xFF001F17)         // page bottom
     val Background = Cream
-    val Ink = Color(0xFF1F2A26)
+    val Ink = Color(0xFFF2F7F4)
     val White = Color(0xFFFFFFFF)
 
     // Legacy names kept so every screen keeps compiling against the new palette
@@ -24,24 +24,24 @@ object DrovaColors {
     val Olive = PrimaryDark
 
     // Surfaces
-    val Surface = Color(0xFFFFFFFF)
-    val SurfaceAlt = Color(0xFFF1F6F2)
+    val Surface = Color(0xFF00281D)
+    val SurfaceAlt = Color(0xFF01291E)
     val LemonSoft = PrimarySoft
-    val PurpleSoft = Color(0xFF3B4A44)
-    val OliveSoft = Color(0xFFE8F3EC)
-    val Divider = Color(0xFFE6EDE8)
-    val TextMuted = Color(0xFF7E8A85)
-    val TextOnDark = Color(0xFFFFFFFF)
-    val TextOnLemon = White
+    val PurpleSoft = Color(0xFF9DB3AA)
+    val OliveSoft = Color(0xFF0E3B2E)
+    val Divider = Color(0xFF134335)
+    val TextMuted = Color(0xFF9DB3AA)
+    val TextOnDark = Color(0xFFF2F7F4)
+    val TextOnLemon = Color(0xFF08240F)
     val Success = Color(0xFF2F9E6E)
     val Danger = Color(0xFFE2574C)
     val Warning = Color(0xFFD79A2B)
     val Star = Color(0xFFF0A93C)
     val ChartLine = Color(0xFFB9F24C)     // neon line on the earnings card
     // Photo grounds
-    val PhotoA = Color(0xFFF4F8F5)
-    val PhotoB = Color(0xFFE9F1EC)
-    val PhotoC = Color(0xFFDCE7E1)
+    val PhotoA = Color(0xFF0A2E24)
+    val PhotoB = Color(0xFF0E3B2E)
+    val PhotoC = Color(0xFF134335)
 }
 
 object DrovaSpace {

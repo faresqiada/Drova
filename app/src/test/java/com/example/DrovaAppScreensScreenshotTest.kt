@@ -302,7 +302,8 @@ class DrovaAppScreensScreenshotTest {
                 onRoleSwitch = {},
                 onLogout = {},
                 onContactAdmin = {},
-                captainViewModel = viewModel
+                captainViewModel = viewModel,
+                mapEnabled = false
             )
         }
     }
@@ -353,7 +354,8 @@ class DrovaAppScreensScreenshotTest {
                 onRoleSwitch = {},
                 onLogout = {},
                 onContactAdmin = {},
-                captainViewModel = viewModel
+                captainViewModel = viewModel,
+                mapEnabled = false
             )
         }
     }

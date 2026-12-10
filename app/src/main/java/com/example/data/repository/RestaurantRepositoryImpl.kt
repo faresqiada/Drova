@@ -150,6 +150,7 @@ class RestaurantRepositoryImpl(
             deliveryTimeMin = (getLong("deliveryTimeMin") ?: 30L).toInt(),
             minOrderEgp = getDouble("minOrderEgp") ?: 0.0,
             deliveryFeeEgp = getDouble("deliveryFeeEgp") ?: 0.0,
+            zoneFees = zoneFees(),
             isOpen = getBoolean("isOpen") ?: true,
             addressAr = getString("addressAr").orEmpty(),
             imageUrl = getString("imageUrl"),
@@ -166,6 +167,15 @@ class RestaurantRepositoryImpl(
             longitude = getDouble("longitude")
         )
     }
+
+    /** The per-zone prices the shop saved, by zone name. An unpriced zone is simply absent. */
+    @Suppress("UNCHECKED_CAST")
+    private fun DocumentSnapshot.zoneFees(): Map<String, Double> =
+        (get("zoneFees") as? Map<*, *>)?.mapNotNull { (k, v) ->
+            val zone = k as? String ?: return@mapNotNull null
+            val fee = (v as? Number)?.toDouble() ?: return@mapNotNull null
+            zone to fee
+        }?.toMap().orEmpty()
 
     @Suppress("UNCHECKED_CAST")
     private fun DocumentSnapshot.menuItems(): List<MenuItem> =

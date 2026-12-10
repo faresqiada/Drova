@@ -26,6 +26,8 @@ data class Restaurant(
     val deliveryTimeMin: Int,
     val minOrderEgp: Double,
     val deliveryFeeEgp: Double,
+    /** What this restaurant charges per zone of 6th of October; a zone it has not priced is null. */
+    val zoneFees: Map<String, Double> = emptyMap(),
     val isOpen: Boolean = true,
     val addressAr: String,
     val imageUrl: String? = null,
