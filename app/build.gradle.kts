@@ -50,10 +50,14 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     // Owner contact details, never committed. Empty when .env and the environment have no value.
-    buildConfigField("String", "DROVA_SUPPORT_PHONE", "\"${ownerSetting("DROVA_SUPPORT_PHONE")}\"")
-    buildConfigField("String", "DROVA_FACEBOOK_URL", "\"${ownerSetting("DROVA_FACEBOOK_URL")}\"")
-    buildConfigField("String", "DROVA_INSTAGRAM_URL", "\"${ownerSetting("DROVA_INSTAGRAM_URL")}\"")
-    buildConfigField("String", "DROVA_TIKTOK_USERNAME", "\"${ownerSetting("DROVA_TIKTOK_USERNAME")}\"")
+    val supportPhone = ownerSetting("DROVA_SUPPORT_PHONE")
+    val facebookUrl = ownerSetting("DROVA_FACEBOOK_URL")
+    val instagramUrl = ownerSetting("DROVA_INSTAGRAM_URL")
+    val tiktokUsername = ownerSetting("DROVA_TIKTOK_USERNAME")
+    buildConfigField("String", "DROVA_SUPPORT_PHONE", "\"$supportPhone\"")
+    buildConfigField("String", "DROVA_FACEBOOK_URL", "\"$facebookUrl\"")
+    buildConfigField("String", "DROVA_INSTAGRAM_URL", "\"$instagramUrl\"")
+    buildConfigField("String", "DROVA_TIKTOK_USERNAME", "\"$tiktokUsername\"")
   }
 
   signingConfigs {
