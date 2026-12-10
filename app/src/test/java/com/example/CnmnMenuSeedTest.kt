@@ -27,7 +27,7 @@ class CnmnMenuSeedTest {
     fun restaurantAddressIsTheBranchTheOwnerWorksFrom() {
         val restaurant = CnmnFactorySeed.restaurant
         assertEquals(
-            "ويست بوينت مول، ميدان فودافون، ١ أكتوبر، الجيزة",
+            "ويست بوينت مول، ميدان فودافون، ٦ أكتوبر، الجيزة",
             restaurant.addressAr
         )
         assertEquals(29.9539, restaurant.latitude ?: 0.0, 1e-4)

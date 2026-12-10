@@ -16,7 +16,7 @@ object CnmnFactorySeed {
         deliveryTimeMin = 30,
         minOrderEgp = 0.0,
         deliveryFeeEgp = 0.0,
-        addressAr = "ويست بوينت مول، ميدان فودافون، ١ أكتوبر، الجيزة",
+        addressAr = "ويست بوينت مول، ميدان فودافون، ٦ أكتوبر، الجيزة",
         phone = "01287966669",
         descriptionAr = "",
         openingHours = "",
