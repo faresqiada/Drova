@@ -68,8 +68,6 @@ fun RestaurantDashboardTab(
     var requestAddressDetails by rememberSaveable { mutableStateOf("") }
     var requestOrderDetails by rememberSaveable { mutableStateOf("") }
     var requestPaymentMethod by rememberSaveable { mutableStateOf(PaymentMethod.CASH_ON_DELIVERY) }
-        }
-    }
     val deliveryRequestState by restaurantViewModel.deliveryRequestState.collectAsState()
 
     // Dialog for full order details
