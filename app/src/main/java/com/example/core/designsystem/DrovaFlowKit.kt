@@ -71,9 +71,12 @@ fun drovaDigits(input: String): String = buildString(input.length) {
     }
 }
 
-/** "125.0" becomes "١٢٥٫٠ ج.م". */
+/**
+ * Money, in whole pounds, one way for the whole app: 125.0 becomes "١٢٥ ج.م".
+ * No screen formats money on its own, so no screen can drift to a decimal or a different digit set.
+ */
 fun drovaPrice(amount: Double, currency: String = "ج.م"): String =
-    drovaDigits(String.format(Locale.US, "%.1f", amount)) + " " + currency
+    drovaDigits(String.format(Locale.US, "%.0f", amount)) + " " + currency
 
 fun drovaCount(value: Number): String =
     drovaDigits(String.format(Locale.US, "%.0f", value.toDouble()))
@@ -157,8 +160,17 @@ fun drovaPhone(raw: String): String {
 }
 
 /** Whole pounds with a thousands separator: "12,450" becomes "١٢٬٤٥٠ ج.م". */
-fun drovaPrice0(amount: Double, currency: String = "ج.م"): String =
-    drovaDigits(String.format(Locale.US, "%,.0f", amount)) + " " + currency
+fun drovaPrice0(amount: Double, currency: String = "ج.م"): String = drovaPrice(amount, currency)
+
+/**
+ * A rating as the screens print it, or "جديد" when nobody has rated yet.
+ * A missing rating is never drawn as a literal zero.
+ */
+fun drovaRatingLabel(rating: Double): String =
+    if (rating > 0.0) drovaDigits(String.format(Locale.US, "%.1f", rating)) else "جديد"
+
+/** True when a rating carries a real number, so the screens know whether to draw it at all. */
+fun hasRating(rating: Double): Boolean = rating > 0.0
 
 /** "3.6 كم" - one decimal, Arabic digits. */
 fun drovaKm(value: Double): String =

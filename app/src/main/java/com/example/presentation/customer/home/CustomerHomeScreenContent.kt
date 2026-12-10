@@ -73,6 +73,8 @@ import com.example.core.designsystem.GemType
 import com.example.core.designsystem.drovaCount
 import com.example.core.designsystem.drovaDigits
 import com.example.core.designsystem.drovaDishPhoto
+import com.example.core.designsystem.hasRating
+import com.example.core.designsystem.drovaRatingLabel
 import com.example.core.designsystem.drovaPrice0
 import com.example.domain.model.Restaurant
 import com.example.domain.model.DrovaStoreSections
@@ -387,17 +389,25 @@ private fun RestaurantCard(restaurant: Restaurant, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = GemColor.Lime,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(Modifier.width(3.dp))
-                    Text(
-                        text = drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
-                        style = GemType.smallStrong.copy(color = GemColor.Lime, fontSize = 12.sp)
-                    )
+                    // No rating yet is a word, never a zero and never a bare star.
+                    if (hasRating(restaurant.rating.toDouble())) {
+                        Icon(
+                            imageVector = Icons.Filled.Star,
+                            contentDescription = null,
+                            tint = GemColor.Lime,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(Modifier.width(3.dp))
+                        Text(
+                            text = drovaRatingLabel(restaurant.rating.toDouble()),
+                            style = GemType.smallStrong.copy(color = GemColor.Lime, fontSize = 12.sp)
+                        )
+                    } else {
+                        Text(
+                            text = drovaRatingLabel(0.0),
+                            style = GemType.smallStrong.copy(color = GemColor.Muted, fontSize = 12.sp)
+                        )
+                    }
                     if (!restaurant.isOpen) {
                         Spacer(Modifier.width(8.dp))
                         Text("مقفول", style = GemType.smallStrong.copy(color = GemColor.Danger, fontSize = 11.sp))

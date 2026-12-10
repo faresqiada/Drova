@@ -150,7 +150,7 @@ fun ReconnectScreen(
 
         Column(Modifier.padding(horizontal = GemSize.screenPad, vertical = 12.dp)) {
             GemLimeButton(
-                text = "رفع الطلب ووكّل",
+                text = "رفع الطلب وكمّل",
                 icon = Icons.Filled.Refresh,
                 cornerRadius = 18.dp,
                 iconAtEnd = true,

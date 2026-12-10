@@ -281,9 +281,12 @@ fun CallCenterOrderScreen(
                     editing = "name"
                     editValue = customerName
                 }
-                DetailRow("الموبايل", customerPhone) {
-                    editing = "phone"
-                    editValue = customerPhone
+                // No number on the order means no number on the screen: never a placeholder that looks real.
+                if (customerPhone.isNotBlank()) {
+                    DetailRow("الموبايل", customerPhone) {
+                        editing = "phone"
+                        editValue = customerPhone
+                    }
                 }
                 DetailRow("العنوان", address) {
                     editing = "address"

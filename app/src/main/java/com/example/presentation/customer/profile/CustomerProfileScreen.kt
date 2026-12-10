@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Language
@@ -321,7 +322,13 @@ private fun SettingsRow(
             Spacer(Modifier.width(6.dp))
         }
         if (onClick != null) {
-            Text("<", style = GemType.body.copy(color = GemColor.Muted, fontSize = 15.sp))
+            // RTL: the row opens forward, and forward is to the left.
+            Icon(
+                imageVector = Icons.Filled.ChevronLeft,
+                contentDescription = null,
+                tint = GemColor.Muted,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }

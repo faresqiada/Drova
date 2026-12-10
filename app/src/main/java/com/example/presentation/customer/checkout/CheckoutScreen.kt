@@ -83,6 +83,7 @@ fun CheckoutScreen(
     val cartRestaurant by viewModel.cartRestaurant.collectAsState()
     val subtotal by viewModel.cartSubtotalEgp.collectAsState()
     val deliveryFee by viewModel.cartDeliveryFeeEgp.collectAsState()
+    val hasDeliveryAddress by viewModel.hasDeliveryAddress.collectAsState()
     val total by viewModel.cartTotalEgp.collectAsState()
     val platformFee = viewModel.platformFeeEgp
 
@@ -345,8 +346,16 @@ fun CheckoutScreen(
                     Text("ملخص الطلب", style = GemType.cardTitle)
                     Spacer(Modifier.height(6.dp))
                     GemKeyValueRow("المجموع", drovaPrice(subtotal))
-                    GemKeyValueRow("التوصيل", drovaPrice(deliveryFee))
-                    GemKeyValueRow("رسوم الخدمة", drovaPrice(platformFee))
+                    GemKeyValueRow(
+                        "التوصيل",
+                        // No address yet means no delivery number at all: a zero would claim delivery is free.
+                        when {
+                            !hasDeliveryAddress -> "يتحدد بعد اختيار العنوان"
+                            deliveryFee > 0.0 -> drovaPrice(deliveryFee)
+                            else -> "يتحدد حسب المنطقة"
+                        }
+                    )
+                    GemKeyValueRow("رسوم المنصة", drovaPrice(platformFee))
                     Spacer(Modifier.height(6.dp))
                     GemDivider()
                     Spacer(Modifier.height(6.dp))

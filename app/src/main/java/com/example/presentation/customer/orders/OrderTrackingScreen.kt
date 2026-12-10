@@ -1,6 +1,7 @@
 package com.example.presentation.customer.orders
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,12 +43,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.designsystem.GemCard
 import com.example.core.designsystem.GemColor
 import com.example.core.designsystem.GemDivider
@@ -60,6 +64,8 @@ import com.example.core.designsystem.GemType
 import com.example.core.designsystem.drovaCount
 import com.example.core.designsystem.drovaItemNoun
 import com.example.core.designsystem.drovaLocalizeDigits
+import com.example.core.designsystem.drovaRatingLabel
+import com.example.core.designsystem.hasRating
 import com.example.core.designsystem.drovaPrice0
 import com.example.domain.model.Order
 import com.example.domain.model.OrderStatus
@@ -179,10 +185,9 @@ fun OrderTrackingScreen(
                                 Text("اتصل بالكابتن", style = GemType.cardTitle)
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    text = (order.captainName ?: "") + " · " +
-                                        drovaLocalizeDigits(
-                                            String.format(java.util.Locale.US, "%.1f", order.captainRating)
-                                        ) + " نجمة",
+                                    text = (order.captainName ?: "") + if (hasRating(order.captainRating)) {
+                                        " · " + drovaRatingLabel(order.captainRating) + " نجمة"
+                                    } else "",
                                     style = GemType.small.copy(fontSize = 12.sp),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -293,13 +298,8 @@ fun OrderTrackingScreen(
 /** The promise card: what is happening now, when it arrives, and the four steps. */
 @Composable
 private fun StatusCard(order: Order) {
-    val phase = when {
-        order.status.isFailure -> -1
-        order.status.stepIndex <= 2 -> 0
-        order.status.stepIndex <= 4 -> 1
-        order.status.stepIndex <= 6 -> 2
-        else -> 3
-    }
+    // How many of the four drawn steps are behind the order, and which one it is on now.
+    val (doneCount, currentIndex) = stepperProgress(order.status)
     val labels = listOf("تم التأكيد", "في المطبخ", "مع الكابتن", "وصل")
     GemCard(padding = PaddingValues(horizontal = 14.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -332,7 +332,8 @@ private fun StatusCard(order: Order) {
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             labels.forEachIndexed { index, label ->
-                val done = phase >= index
+                val done = index < doneCount
+                val current = index == currentIndex && !done
                 Column(
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -347,14 +348,24 @@ private fun StatusCard(order: Order) {
                                 .height(2.dp)
                                 .background(
                                     if (index == 0) androidx.compose.ui.graphics.Color.Transparent
-                                    else if (phase >= index) GemColor.Lime else GemColor.Border
+                                    else if (index <= doneCount) GemColor.Lime else GemColor.Border
                                 )
                         )
                         Box(
-                            Modifier
-                                .size(if (phase == index) 14.dp else 10.dp)
+                            modifier = Modifier
+                                .size(if (current) 16.dp else 10.dp)
                                 .clip(CircleShape)
-                                .background(if (done) GemColor.Lime else GemColor.Border)
+                                .background(
+                                    when {
+                                        done -> GemColor.Lime
+                                        current -> GemColor.Card
+                                        else -> GemColor.Border
+                                    }
+                                )
+                                .then(
+                                    if (current) Modifier.border(2.dp, GemColor.Lime, CircleShape)
+                                    else Modifier
+                                )
                         )
                         Box(
                             Modifier
@@ -362,7 +373,7 @@ private fun StatusCard(order: Order) {
                                 .height(2.dp)
                                 .background(
                                     if (index == labels.lastIndex) androidx.compose.ui.graphics.Color.Transparent
-                                    else if (phase > index) GemColor.Lime else GemColor.Border
+                                    else if (index < doneCount) GemColor.Lime else GemColor.Border
                                 )
                         )
                     }
@@ -371,7 +382,11 @@ private fun StatusCard(order: Order) {
                         text = label,
                         style = GemType.small.copy(
                             fontSize = 11.sp,
-                            color = if (done) GemColor.Text else GemColor.Muted
+                            color = when {
+                                done -> GemColor.Text
+                                current -> GemColor.Lime
+                                else -> GemColor.Muted
+                            }
                         ),
                         textAlign = TextAlign.Center
                     )
@@ -400,27 +415,54 @@ private fun NoticeCard(title: String, body: String, color: androidx.compose.ui.g
     }
 }
 
-/** The drawn stand-in for the map, so the harness shows a map instead of an empty box. */
+/**
+ * The map card wherever the MapLibre view cannot draw (the screenshot harness): real
+ * OpenStreetMap raster tiles of the delivery area, darkened to the app palette, with the
+ * route and its two ends drawn over them. Tiles © OpenStreetMap contributors, ODbL.
+ */
 @Composable
 private fun SketchMap(modifier: Modifier = Modifier) {
-    Canvas(modifier.background(GemColor.MapGround)) {
-        val w = size.width
-        val h = size.height
-        val street = GemColor.Route.copy(alpha = 0.16f)
-        for (i in 1..6) {
-            drawLine(street, Offset(0f, h * i / 7f), Offset(w, h * i / 7f), strokeWidth = 2f)
-            drawLine(street, Offset(w * i / 7f, 0f), Offset(w * i / 7f, h), strokeWidth = 2f)
+    Box(modifier) {
+        Image(
+            painter = painterResource(id = R.drawable.tracking_map_osm),
+            contentDescription = "خريطة مسار التوصيل",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val path = Path().apply {
+                moveTo(w * 0.12f, h * 0.72f)
+                lineTo(w * 0.34f, h * 0.60f)
+                lineTo(w * 0.52f, h * 0.66f)
+                lineTo(w * 0.78f, h * 0.42f)
+            }
+            drawPath(path, GemColor.Route, style = Stroke(width = 7f, cap = StrokeCap.Round))
+            drawCircle(GemColor.Lime, radius = 11f, center = Offset(w * 0.12f, h * 0.72f))
+            drawCircle(GemColor.Lime, radius = 6f, center = Offset(w * 0.78f, h * 0.42f))
         }
-        val path = Path().apply {
-            moveTo(w * 0.12f, h * 0.72f)
-            lineTo(w * 0.34f, h * 0.60f)
-            lineTo(w * 0.52f, h * 0.66f)
-            lineTo(w * 0.78f, h * 0.42f)
-        }
-        drawPath(path, GemColor.Route, style = Stroke(width = 7f, cap = StrokeCap.Round))
-        drawCircle(GemColor.Lime, radius = 11f, center = Offset(w * 0.12f, h * 0.72f))
-        drawCircle(GemColor.Lime, radius = 6f, center = Offset(w * 0.78f, h * 0.42f))
+        Text(
+            text = "© OpenStreetMap",
+            style = GemType.small.copy(fontSize = 8.sp, color = GemColor.Muted.copy(alpha = 0.8f)),
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 6.dp, bottom = 4.dp)
+        )
     }
+}
+
+/**
+ * Where the order sits on the four drawn steps: how many are done, and which one it is on.
+ * Every order gets its own state, so the bar never claims a step the order has not reached.
+ */
+private fun stepperProgress(status: OrderStatus): Pair<Int, Int> = when (status) {
+    OrderStatus.CANCELLED, OrderStatus.REJECTED -> 0 to -1
+    OrderStatus.CREATED -> 0 to 0
+    OrderStatus.RESTAURANT_CONFIRMED -> 1 to 1
+    OrderStatus.PREPARING, OrderStatus.READY_FOR_PICKUP -> 1 to 1
+    OrderStatus.CAPTAIN_ASSIGNED, OrderStatus.PICKED_UP, OrderStatus.ON_THE_WAY -> 2 to 2
+    OrderStatus.DELIVERED, OrderStatus.COMPLETED -> 4 to 3
 }
 
 /** After delivery: the two star ratings the order already collected. */

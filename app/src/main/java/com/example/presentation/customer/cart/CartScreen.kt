@@ -75,6 +75,7 @@ fun CartScreen(
     val cartRestaurant by viewModel.cartRestaurant.collectAsState()
     val subtotal by viewModel.cartSubtotalEgp.collectAsState()
     val deliveryFee by viewModel.cartDeliveryFeeEgp.collectAsState()
+    val hasDeliveryAddress by viewModel.hasDeliveryAddress.collectAsState()
     val total by viewModel.cartTotalEgp.collectAsState()
     val platformFee = viewModel.platformFeeEgp
     val specialInstructions by viewModel.specialInstructions.collectAsState()
@@ -204,7 +205,7 @@ fun CartScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = specialInstructions.ifBlank { "أضف ملاحظة للمطبخ" },
+                                text = specialInstructions.ifBlank { "أي ملاحظة للمطعم أو للكابتن" },
                                 style = GemType.bodyStrong.copy(
                                     color = if (specialInstructions.isBlank()) GemColor.Muted else GemColor.Text
                                 ),
@@ -226,8 +227,16 @@ fun CartScreen(
                 item {
                     GemCard(padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
                         GemKeyValueRow("المجموع", drovaPrice(subtotal))
-                        GemKeyValueRow("التوصيل", drovaPrice(deliveryFee))
-                        GemKeyValueRow("رسوم الخدمة", drovaPrice(platformFee))
+                        GemKeyValueRow(
+                            "التوصيل",
+                            // Same rule as checkout: no address yet, so no delivery number.
+                            when {
+                                !hasDeliveryAddress -> "يتحدد بعد اختيار العنوان"
+                                deliveryFee > 0.0 -> drovaPrice(deliveryFee)
+                                else -> "يتحدد حسب المنطقة"
+                            }
+                        )
+                        GemKeyValueRow("رسوم المنصة", drovaPrice(platformFee))
                         Spacer(Modifier.height(6.dp))
                         GemDivider()
                         Spacer(Modifier.height(6.dp))
@@ -325,7 +334,7 @@ private fun OrderNoteDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = GemColor.Card,
-        title = { Text("ملاحظة للمطبخ", style = GemType.cardTitle) },
+        title = { Text("ملاحظة على الطلب", style = GemType.cardTitle) },
         text = {
             OutlinedTextField(
                 value = text,

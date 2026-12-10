@@ -57,6 +57,8 @@ import com.example.core.designsystem.drovaCount
 import com.example.core.designsystem.drovaDigits
 import com.example.core.designsystem.drovaDishPhoto
 import com.example.core.designsystem.drovaMenuCategoryPhoto
+import com.example.core.designsystem.hasRating
+import com.example.core.designsystem.drovaRatingLabel
 import com.example.core.designsystem.drovaPrice0
 import com.example.domain.model.MenuItem
 import com.example.domain.model.Restaurant
@@ -267,12 +269,15 @@ private fun SummaryCard(restaurant: Restaurant, modifier: Modifier = Modifier) {
         Text(restaurant.nameAr, style = GemType.cardTitle.copy(fontSize = 20.sp), maxLines = 1)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            StatChip(
-                icon = Icons.Filled.Star,
-                text = drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
-                tint = GemColor.Lime
-            )
-            Spacer(Modifier.width(10.dp))
+            // A restaurant nobody has rated shows no rating chip at all.
+            if (hasRating(restaurant.rating.toDouble())) {
+                StatChip(
+                    icon = Icons.Filled.Star,
+                    text = drovaRatingLabel(restaurant.rating.toDouble()),
+                    tint = GemColor.Lime
+                )
+                Spacer(Modifier.width(10.dp))
+            }
             StatChip(
                 icon = Icons.Filled.Schedule,
                 text = drovaCount(restaurant.deliveryTimeMin) + " دقيقة",

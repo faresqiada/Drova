@@ -52,6 +52,8 @@ import com.example.core.designsystem.GemLimeButton
 import com.example.core.designsystem.GemSize
 import com.example.core.designsystem.GemStepper
 import com.example.core.designsystem.GemType
+import com.example.core.designsystem.hasRating
+import com.example.core.designsystem.drovaRatingLabel
 import com.example.core.designsystem.drovaCount
 import com.example.core.designsystem.drovaDishPhoto
 import com.example.core.designsystem.drovaPrice0
@@ -158,18 +160,21 @@ fun ProductDetailModal(
                 Text(drovaPrice0(item.price), style = GemType.priceLarge)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = GemColor.Lime,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(Modifier.width(3.dp))
-                    Text(
-                        text = String.format(java.util.Locale.US, "%.1f", restaurant.rating),
-                        style = GemType.smallStrong.copy(color = GemColor.Muted, fontSize = 11.sp)
-                    )
-                    Spacer(Modifier.width(10.dp))
+                    // Arabic-Indic digits, and nothing at all when there is no rating.
+                    if (hasRating(restaurant.rating.toDouble())) {
+                        Icon(
+                            Icons.Filled.Star,
+                            contentDescription = null,
+                            tint = GemColor.Lime,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(Modifier.width(3.dp))
+                        Text(
+                            text = drovaRatingLabel(restaurant.rating.toDouble()),
+                            style = GemType.smallStrong.copy(color = GemColor.Muted, fontSize = 11.sp)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                    }
                     Text(
                         text = restaurant.nameAr + " · " + item.category,
                         style = GemType.small.copy(fontSize = 11.sp),

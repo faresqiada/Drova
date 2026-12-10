@@ -102,7 +102,7 @@ class DrovaDesignScreensScreenshotTest {
     fun callCenterOrder() = capture("design-07-call-center") {
         CallCenterOrderScreen(
             customerName = "أحمد سمير",
-            customerPhone = "01000000000",
+            customerPhone = "",
             address = "الحصري، ٦ أكتوبر — عمارة ١٢",
             details = "٢ برجر + بطاطس + كولا",
             paymentMethod = com.example.domain.model.PaymentMethod.CASH_ON_DELIVERY,
