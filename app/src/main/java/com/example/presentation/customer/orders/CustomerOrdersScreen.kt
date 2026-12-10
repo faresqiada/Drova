@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material3.AlertDialog
@@ -278,7 +279,7 @@ private fun ActiveOrderCard(
         Spacer(Modifier.height(12.dp))
         GemOutlineButton(
             text = "تتبع الطلب",
-            icon = Icons.Filled.Visibility,
+            icon = Icons.Filled.MyLocation,
             contentColor = GemColor.Lime,
             borderColor = GemColor.Lime,
             modifier = Modifier.testTag("track_order_btn_" + order.id),
