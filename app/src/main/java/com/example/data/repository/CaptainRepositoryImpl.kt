@@ -98,9 +98,28 @@ class CaptainRepositoryImpl(
      * so the customer's map (and the restaurant's) moves with the trip.
      */
     private val locationPublisher: CaptainLocationPublisher? = appContext?.let { context ->
-        CaptainLocationPublisher(context) { orderId, latitude, longitude ->
-            orderRepository.updateCaptainCoordinates(orderId, latitude, longitude)
-        }
+        CaptainLocationPublisher(
+            context = context,
+            onFix = { orderId, latitude, longitude ->
+                orderRepository.updateCaptainCoordinates(orderId, latitude, longitude)
+            },
+            onLocalFix = { latitude, longitude -> updateArrivalDistance(latitude, longitude) }
+        )
+    }
+
+    /**
+     * The captain's own position decides when the card's field turns into «وصلت المطعم»: the rule is
+     * measured against the restaurant of the trip he is on, with the same distance function the rest
+     * of the app uses.
+     */
+    private fun updateArrivalDistance(latitude: Double, longitude: Double) {
+        val task = _activeTask.value ?: return
+        _arrivalDistanceMeters.value = CaptainArrival.distanceMeters(
+            latitude,
+            longitude,
+            task.restaurantLatitude,
+            task.restaurantLongitude
+        )
     }
 
     private fun startPublishingLocation(orderId: String) {
@@ -154,6 +173,9 @@ class CaptainRepositoryImpl(
     private val _activeTask = MutableStateFlow<DeliveryTask?>(null)
     override val activeTask: StateFlow<DeliveryTask?> = _activeTask.asStateFlow()
 
+    private val _justDelivered = MutableStateFlow<DeliveryTask?>(null)
+    override val justDelivered: StateFlow<DeliveryTask?> = _justDelivered.asStateFlow()
+
     private val _completedTasks = MutableStateFlow<List<DeliveryTask>>(emptyList())
     override val completedTasks: StateFlow<List<DeliveryTask>> = _completedTasks.asStateFlow()
 
@@ -191,6 +213,8 @@ class CaptainRepositoryImpl(
         if (active == null) {
             val restored = mine.first().toDeliveryTask()
             _activeTask.value = restored
+            resetArrivalState()
+            _cancellationRequest.value = mine.first().cancellationRequest
             startPublishingLocation(restored.orderId)
             _queuedTasks.value = mine.drop(1).map { it.toDeliveryTask() }
             refreshAvailableTasks()
@@ -261,6 +285,88 @@ class CaptainRepositoryImpl(
                     DeliveryDispatch.isOfferedTo(order, mode, now)
             }.map { it.toDeliveryTask() }
         }
+    }
+
+    private val _arrivalDistanceMeters = MutableStateFlow<Double?>(null)
+    override val arrivalDistanceMeters: StateFlow<Double?> = _arrivalDistanceMeters.asStateFlow()
+
+    private val _arrivalConfirmed = MutableStateFlow(false)
+    override val arrivalConfirmed: StateFlow<Boolean> = _arrivalConfirmed.asStateFlow()
+
+    private val _cancellationRequest = MutableStateFlow<CaptainCancellationRequest?>(null)
+    override val cancellationRequest: StateFlow<CaptainCancellationRequest?> =
+        _cancellationRequest.asStateFlow()
+
+    private fun resetArrivalState() {
+        _arrivalDistanceMeters.value = null
+        _arrivalConfirmed.value = false
+    }
+
+    /**
+     * He pressed «وصلت المطعم». Only the trip he is on, only before the order is in his hand, and
+     * only when his own position is inside the twenty metres the owner set.
+     */
+    override suspend fun confirmArrival(orderId: String): Boolean {
+        val task = _activeTask.value ?: return false
+        if (task.orderId != orderId && task.orderNumber != orderId) return false
+        if (task.status != OrderStatus.CAPTAIN_ASSIGNED) return false
+        if (!CaptainArrival.isAtRestaurant(_arrivalDistanceMeters.value)) return false
+        _arrivalConfirmed.value = true
+        return true
+    }
+
+    override suspend fun requestCancellation(orderId: String, reason: String): Boolean {
+        val task = _activeTask.value ?: return false
+        if (task.orderId != orderId && task.orderNumber != orderId) return false
+        val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() } ?: captainIdProvider()
+        val raised = orderRepository.requestCaptainCancellation(task.orderId, uid, reason)
+        if (raised !is DrovaResult.Success) return false
+
+        // Nothing picked up yet: the order goes back to the pool, so another captain can take it
+        // and management can still assign it themselves. With the food in his hand it stays with
+        // him and waits for management's decision.
+        val released = if (task.status == OrderStatus.CAPTAIN_ASSIGNED) {
+            (orderRepository.releaseOrderToPool(task.orderId, uid) as? DrovaResult.Success)?.data == true
+        } else {
+            false
+        }
+
+        _cancellationRequest.value = CaptainCancellationRequest(
+            captainId = uid,
+            reason = reason,
+            requestedAtMillis = System.currentTimeMillis(),
+            status = if (released) CancellationRequestStatus.RELEASED else CancellationRequestStatus.PENDING
+        )
+
+        if (released) {
+            // He asked to be off this order, so it is not offered straight back to him.
+            _rejectedOrderIds.update { it + task.orderId }
+            _activeTask.value = null
+            resetArrivalState()
+            stopPublishingLocation()
+            refreshAvailableTasks()
+        }
+
+        val notification = CaptainNotification(
+            id = "notif_${System.currentTimeMillis()}",
+            titleAr = if (released) "تم رفع طلب الإلغاء" else "طلب الإلغاء مع الإدارة",
+            titleEn = if (released) "Cancellation request sent" else "Cancellation request is with management",
+            messageAr = if (released) {
+                "الطلب ${task.orderNumber} رجع للمتاح، وأي كابتن تاني يقدر يستلمه."
+            } else {
+                "الطلب ${task.orderNumber} معاك لسه، والإدارة بتراجع طلب الإلغاء."
+            },
+            messageEn = if (released) {
+                "Order ${task.orderNumber} is available again for another captain."
+            } else {
+                "Order ${task.orderNumber} stays with you while management reviews the request."
+            },
+            timestampFormatted = "الآن",
+            type = CaptainNotificationType.REQUEST_ACCEPTED,
+            isRead = false
+        )
+        _notifications.update { listOf(notification) + it }
+        return true
     }
 
     override suspend fun toggleOnlineStatus(online: Boolean) {
@@ -345,6 +451,8 @@ class CaptainRepositoryImpl(
         val updatedOrder = orderRepository.getOrderById(orderId) ?: order
         val assignedTask = updatedOrder.toDeliveryTask().copy(status = OrderStatus.CAPTAIN_ASSIGNED)
         _activeTask.value = assignedTask
+        resetArrivalState()
+        _cancellationRequest.value = null
         startPublishingLocation(assignedTask.orderId)
         refreshAvailableTasks()
 
@@ -510,6 +618,7 @@ class CaptainRepositoryImpl(
 
                 val completedTask = current.copy(status = OrderStatus.DELIVERED)
                 _completedTasks.update { listOf(completedTask) + it }
+                _justDelivered.value = completedTask
 
                 val notifDelivered = CaptainNotification(
                     id = "notif_${System.currentTimeMillis()}",

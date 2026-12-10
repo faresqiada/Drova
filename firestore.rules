@@ -217,6 +217,39 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'status', 'captainId', 'captainName', 'captainPhone', 'timeline', 'updatedAt'
           ])
+        )
+        || (
+          // The captain asks to be taken off the order and says why. The order itself does not move.
+          isAssignedCaptain(orderId)
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.cancellationRequestedBy == request.auth.uid
+          && request.resource.data.cancellationRequestStatus in ['PENDING', 'RELEASED']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'cancellationRequestedBy', 'cancellationRequestReason', 'cancellationRequestedAtMillis',
+            'cancellationRequestStatus', 'timeline', 'updatedAt'
+          ])
+        )
+        || (
+          // He has not picked the order up yet, so it goes back to the pool for any other captain.
+          isAssignedCaptain(orderId)
+          && resource.data.status == 'CAPTAIN_ASSIGNED'
+          && request.resource.data.status == 'READY_FOR_PICKUP'
+          && request.resource.data.captainId == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'captainId', 'captainName', 'captainPhone',
+            'cancellationRequestedBy', 'cancellationRequestStatus', 'timeline', 'updatedAt'
+          ])
+        )
+        || (
+          // Management assigns a ready order to a captain it picks, the other half of the pair.
+          isAdmin()
+          && resource.data.status == 'READY_FOR_PICKUP'
+          && request.resource.data.status == 'CAPTAIN_ASSIGNED'
+          && request.resource.data.captainId is string
+          && request.resource.data.captainId.size() > 0
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'captainId', 'captainName', 'captainPhone', 'timeline', 'updatedAt'
+          ])
         );
 
       allow delete: if isAdmin();

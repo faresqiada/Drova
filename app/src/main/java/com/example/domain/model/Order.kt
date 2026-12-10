@@ -155,13 +155,32 @@ data class Order(
     val ratingNote: String? = null,
     val cancellationReason: String? = null,
     val rejectionReason: String? = null,
-    val pickupProof: PickupProof? = null
+    val pickupProof: PickupProof? = null,
+    // The captain's own request to be taken off this order, kept on the order so management and
+    // the next captain can see it.
+    val cancellationRequestedBy: String = "",
+    val cancellationRequestReason: String = "",
+    val cancellationRequestedAtMillis: Long = 0L,
+    val cancellationRequestStatus: String = CancellationRequestStatus.NONE
 ) {
     // Computed Helpers
     val totalQuantity: Int get() = items.sumOf { it.quantity }
     
     val isActive: Boolean get() = status.isActive
     val isTerminal: Boolean get() = status.isTerminal
+
+    /** The captain's cancellation request on this order, or null when there is none. */
+    val cancellationRequest: CaptainCancellationRequest?
+        get() = if (cancellationRequestedBy.isBlank()) {
+            null
+        } else {
+            CaptainCancellationRequest(
+                captainId = cancellationRequestedBy,
+                reason = cancellationRequestReason,
+                requestedAtMillis = cancellationRequestedAtMillis,
+                status = cancellationRequestStatus
+            )
+        }
 
     /** True when this order is the restaurant asking DROVA for a captain. */
     val isRestaurantDeliveryRequest: Boolean get() = requestType == OrderRequestType.RESTAURANT_DELIVERY

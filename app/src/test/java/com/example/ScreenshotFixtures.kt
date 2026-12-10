@@ -4,6 +4,8 @@ import android.app.Activity
 import com.example.core.result.DrovaError
 import com.example.core.result.DrovaResult
 import com.example.data.seed.CnmnFactorySeed
+import com.example.domain.model.CaptainCancellationRequest
+import com.example.domain.model.CancellationRequestStatus
 import com.example.domain.model.CaptainMode
 import com.example.domain.model.MenuItem
 import com.example.domain.model.PayoutMethod
@@ -174,6 +176,15 @@ class ScreenshotOrderRepository(
 
     override suspend fun cancelRestaurantOrder(orderId: String, reason: String): DrovaResult<Boolean> = notAvailable()
 
+    override suspend fun requestCaptainCancellation(
+        orderId: String,
+        captainId: String,
+        reason: String
+    ): DrovaResult<Boolean> = DrovaResult.Success(true)
+
+    override suspend fun releaseOrderToPool(orderId: String, captainId: String): DrovaResult<Boolean> =
+        DrovaResult.Success(true)
+
     override suspend fun attachDeliveryProof(
         orderId: String,
         captainId: String,
@@ -311,6 +322,7 @@ class ScreenshotCaptainRepository : CaptainRepository {
             totalShiftEarningsEgp = 0.0
         )
     )
+    override val justDelivered: MutableStateFlow<DeliveryTask?> = MutableStateFlow(null)
     override val availableTasks: MutableStateFlow<List<DeliveryTask>> = MutableStateFlow(emptyList())
     override val queuedTasks: MutableStateFlow<List<DeliveryTask>> = MutableStateFlow(emptyList())
     override val activeTask: MutableStateFlow<DeliveryTask?> = MutableStateFlow(null)
@@ -328,6 +340,26 @@ class ScreenshotCaptainRepository : CaptainRepository {
     }
 
     override suspend fun acceptTask(orderId: String): Boolean = true
+
+    override val arrivalDistanceMeters: MutableStateFlow<Double?> = MutableStateFlow(null)
+    override val arrivalConfirmed: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    override val cancellationRequest: MutableStateFlow<CaptainCancellationRequest?> =
+        MutableStateFlow(null)
+
+    override suspend fun confirmArrival(orderId: String): Boolean {
+        arrivalConfirmed.value = true
+        return true
+    }
+
+    override suspend fun requestCancellation(orderId: String, reason: String): Boolean {
+        cancellationRequest.value = CaptainCancellationRequest(
+            captainId = "cap_1",
+            reason = reason,
+            requestedAtMillis = 0L,
+            status = CancellationRequestStatus.RELEASED
+        )
+        return true
+    }
 
     override suspend fun updateTaskStatus(orderId: String, newStatus: OrderStatus): Boolean = true
 
