@@ -1,8 +1,11 @@
 package com.example.core.config
 
+import com.example.BuildConfig
+
 /**
- * Approved DROVA support details supplied by the project owner.
- * No placeholder or inferred contact data is used here.
+ * The owner's support channels. The values come from BuildConfig, fed by the untracked .env file
+ * locally and by repository secrets in CI, so no personal contact data lives in the source tree.
+ * When a value is missing the app shows "قنوات التواصل غير متاحة" instead of a dead or wrong channel.
  */
 object DrovaSupportConfig {
     const val organizationName = "DROVA"
@@ -10,11 +13,17 @@ object DrovaSupportConfig {
     const val descriptionAr = "مؤسس DROVA — منصة توصيل وخدمات رقمية متكاملة"
     const val descriptionEn = "DROVA founder — integrated delivery and digital services platform"
 
-    /** The one approved DROVA support line; every support channel is built from it. */
-    const val supportPhone = "+201002429787"
-    val whatsappUrl = "https://wa.me/" + supportPhone.filter { it.isDigit() }
-    const val facebookUrl = "https://www.facebook.com/share/1cfeKsaK3M/"
-    const val instagramUrl = "https://www.instagram.com/x.fares2026?igsi=enBnMGsxaG9xbnJo"
-    const val tiktokUsername = "faressigmaa"
-    const val tiktokUrl = "https://www.tiktok.com/@faressigmaa"
+    private fun configured(raw: String): String? = raw.trim().takeIf { it.isNotBlank() }
+
+    /** The one approved DROVA support line; every phone channel is built from it. */
+    val supportPhone: String? = configured(BuildConfig.DROVA_SUPPORT_PHONE)
+    val whatsappUrl: String? = supportPhone?.let { "https://wa.me/" + it.filter { character -> character.isDigit() } }
+    val facebookUrl: String? = configured(BuildConfig.DROVA_FACEBOOK_URL)
+    val instagramUrl: String? = configured(BuildConfig.DROVA_INSTAGRAM_URL)
+    val tiktokUsername: String? = configured(BuildConfig.DROVA_TIKTOK_USERNAME)
+    val tiktokUrl: String? = tiktokUsername?.let { "https://www.tiktok.com/@$it" }
+
+    /** True when at least one channel can actually be opened. */
+    val hasChannels: Boolean
+        get() = supportPhone != null || facebookUrl != null || instagramUrl != null || tiktokUsername != null
 }

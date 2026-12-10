@@ -55,53 +55,72 @@ data class ContactChannel(
     val action: String
 )
 
-private fun approvedChannels(): List<ContactChannel> = listOf(
-    ContactChannel(
-        id = "whatsapp_support",
-        labelAr = "واتساب الدعم",
-        labelEn = "Support WhatsApp",
-        value = DrovaSupportConfig.supportPhone,
-        uri = DrovaSupportConfig.whatsappUrl,
-        icon = Icons.Default.Chat,
-        action = "view"
-    ),
-    ContactChannel(
-        id = "call_support",
-        labelAr = "اتصال بالدعم",
-        labelEn = "Call support",
-        value = DrovaSupportConfig.supportPhone,
-        uri = "tel:${DrovaSupportConfig.supportPhone}",
-        icon = Icons.Default.Phone,
-        action = "dial"
-    ),
-    ContactChannel(
-        id = "facebook",
-        labelAr = "Facebook",
-        labelEn = "Facebook",
-        value = DrovaSupportConfig.facebookUrl,
-        uri = DrovaSupportConfig.facebookUrl,
-        icon = Icons.Default.Language,
-        action = "view"
-    ),
-    ContactChannel(
-        id = "instagram",
-        labelAr = "Instagram",
-        labelEn = "Instagram",
-        value = DrovaSupportConfig.instagramUrl,
-        uri = DrovaSupportConfig.instagramUrl,
-        icon = Icons.Default.Language,
-        action = "view"
-    ),
-    ContactChannel(
-        id = "tiktok",
-        labelAr = "TikTok: ${DrovaSupportConfig.tiktokUsername}",
-        labelEn = "TikTok: ${DrovaSupportConfig.tiktokUsername}",
-        value = DrovaSupportConfig.tiktokUsername,
-        uri = DrovaSupportConfig.tiktokUrl,
-        icon = Icons.Default.Language,
-        action = "view"
-    )
-)
+private fun approvedChannels(): List<ContactChannel> = buildList {
+    DrovaSupportConfig.supportPhone?.let { phone ->
+        val whatsapp = DrovaSupportConfig.whatsappUrl ?: "https://wa.me/${phone.filter { it.isDigit() }}"
+        add(
+            ContactChannel(
+                id = "whatsapp_support",
+                labelAr = "واتساب الدعم",
+                labelEn = "Support WhatsApp",
+                value = phone,
+                uri = whatsapp,
+                icon = Icons.Default.Chat,
+                action = "view"
+            )
+        )
+        add(
+            ContactChannel(
+                id = "call_support",
+                labelAr = "اتصال بالدعم",
+                labelEn = "Call support",
+                value = phone,
+                uri = "tel:$phone",
+                icon = Icons.Default.Phone,
+                action = "dial"
+            )
+        )
+    }
+    DrovaSupportConfig.facebookUrl?.let { url ->
+        add(
+            ContactChannel(
+                id = "facebook",
+                labelAr = "Facebook",
+                labelEn = "Facebook",
+                value = url,
+                uri = url,
+                icon = Icons.Default.Language,
+                action = "view"
+            )
+        )
+    }
+    DrovaSupportConfig.instagramUrl?.let { url ->
+        add(
+            ContactChannel(
+                id = "instagram",
+                labelAr = "Instagram",
+                labelEn = "Instagram",
+                value = url,
+                uri = url,
+                icon = Icons.Default.Language,
+                action = "view"
+            )
+        )
+    }
+    DrovaSupportConfig.tiktokUsername?.let { handle ->
+        add(
+            ContactChannel(
+                id = "tiktok",
+                labelAr = "TikTok: $handle",
+                labelEn = "TikTok: $handle",
+                value = handle,
+                uri = DrovaSupportConfig.tiktokUrl ?: "https://www.tiktok.com/@$handle",
+                icon = Icons.Default.Language,
+                action = "view"
+            )
+        )
+    }
+}
 
 private fun openApprovedChannel(context: Context, channel: ContactChannel) {
     val intent = Intent(
@@ -178,12 +197,23 @@ fun ContactUsScreen(
                 }
             }
 
-            Text(
-                text = if (isAr) "خط دروفا الرسمي ورقم الإدارة تحت أمرك في أي وقت."
-                else "DROVA's official line and the admin number are available any time.",
-                style = MaterialTheme.typography.bodySmall,
-                color = DrovaTextSecondary
-            )
+            if (channels.isEmpty()) {
+                // No contact data was supplied at build time: say so instead of showing dead buttons.
+                Text(
+                    text = if (isAr) "قنوات التواصل غير متاحة حاليًا."
+                    else "Contact channels are not available right now.",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                    color = DrovaTextPrimary,
+                    modifier = Modifier.testTag("contact_channels_unavailable")
+                )
+            } else {
+                Text(
+                    text = if (isAr) "خط دروفا الرسمي ورقم الإدارة تحت أمرك في أي وقت."
+                    else "DROVA's official line and the admin number are available any time.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = DrovaTextSecondary
+                )
+            }
 
             channels.forEach { channel ->
                 // Phone numbers, URLs and handles are Latin text; isolate them so RTL does not flip them.

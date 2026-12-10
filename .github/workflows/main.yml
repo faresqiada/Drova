@@ -48,6 +48,11 @@ jobs:
           DROVA_DEBUG_KEYSTORE_PATH: ${{ github.workspace }}/debug.keystore
           DROVA_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DROVA_DEBUG_KEYSTORE_PASSWORD }}
           DROVA_DEBUG_KEY_PASSWORD: ${{ secrets.DROVA_DEBUG_KEY_PASSWORD }}
+          # Owner support channels: kept in repository secrets, never in the source tree.
+          DROVA_SUPPORT_PHONE: ${{ secrets.DROVA_SUPPORT_PHONE }}
+          DROVA_FACEBOOK_URL: ${{ secrets.DROVA_FACEBOOK_URL }}
+          DROVA_INSTAGRAM_URL: ${{ secrets.DROVA_INSTAGRAM_URL }}
+          DROVA_TIKTOK_USERNAME: ${{ secrets.DROVA_TIKTOK_USERNAME }}
         run: ./gradlew :app:testDebugUnitTest :app:compileDebugKotlin :app:assembleDebug -Proborazzi.test.record=true --stacktrace --no-daemon --no-configuration-cache
 
       - name: Check APK

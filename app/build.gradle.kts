@@ -11,6 +11,24 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+/**
+ * Support contact details belong to the owner, not to the source tree. They are read from the
+ * untracked .env file (or the environment in CI) and injected as BuildConfig fields. When neither
+ * has them the app shows "قنوات التواصل غير متاحة" instead of crashing.
+ */
+fun ownerSetting(name: String): String {
+  val envFile = rootProject.file(".env")
+  if (envFile.exists()) {
+    envFile.readLines().forEach { line ->
+      val trimmed = line.trim()
+      if (trimmed.startsWith("$name=")) {
+        return trimmed.removePrefix("$name=").trim().removeSurrounding("\"")
+      }
+    }
+  }
+  return System.getenv(name) ?: ""
+}
+
 android {
   namespace = "com.example"
   compileSdk = 37
@@ -30,6 +48,12 @@ android {
     versionName = "1.0.$buildNumber"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // Owner contact details, never committed. Empty when .env and the environment have no value.
+    buildConfigField("String", "DROVA_SUPPORT_PHONE", "\"${ownerSetting("DROVA_SUPPORT_PHONE")}\"")
+    buildConfigField("String", "DROVA_FACEBOOK_URL", "\"${ownerSetting("DROVA_FACEBOOK_URL")}\"")
+    buildConfigField("String", "DROVA_INSTAGRAM_URL", "\"${ownerSetting("DROVA_INSTAGRAM_URL")}\"")
+    buildConfigField("String", "DROVA_TIKTOK_USERNAME", "\"${ownerSetting("DROVA_TIKTOK_USERNAME")}\"")
   }
 
   signingConfigs {
