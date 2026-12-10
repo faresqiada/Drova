@@ -229,8 +229,38 @@ fun CustomerProfileScreen(
                 style = DrovaSurfaceStyle.FLAT
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    savedAddresses.forEach { address ->
-                        AddressItemRow(address = address)
+                    if (savedAddresses.isEmpty()) {
+                        // Nothing saved yet: say so plainly and make adding one the obvious next step.
+                        Text(
+                            text = if (isAr) "مفيش عنوان محفوظ لسه." else "No saved address yet.",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                color = DrovaFlowColor.Ink,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp
+                            ),
+                            modifier = Modifier.testTag("profile_no_address_text")
+                        )
+                        Text(
+                            text = if (isAr) {
+                                "ضيف عنوان التوصيل مرة واحدة، وهيظهر تلقائيًا في صفحة الطلب."
+                            } else {
+                                "Add a delivery address once and it shows up at checkout."
+                            },
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = DrovaFlowColor.Muted,
+                                fontSize = 12.sp
+                            )
+                        )
+                        Button(
+                            onClick = { showAddAddressDialog = true },
+                            modifier = Modifier.fillMaxWidth().testTag("profile_add_first_address_btn")
+                        ) {
+                            Text(if (isAr) "إضافة عنوان" else "Add an address")
+                        }
+                    } else {
+                        savedAddresses.forEach { address ->
+                            AddressItemRow(address = address)
+                        }
                     }
                 }
             }
