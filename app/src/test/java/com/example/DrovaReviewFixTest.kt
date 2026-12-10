@@ -60,7 +60,8 @@ class DrovaReviewFixTest {
     @Test
     fun moneyFormatterNeverEmitsADecimalMark() {
         for (amount in listOf(0.0, 5.0, 275.0, 3325.0, 12345.0)) {
-            val printed = drovaPrice(amount)
+            // Only the number is checked: the currency label "ج.م" carries a full stop of its own.
+            val printed = drovaPrice(amount).removeSuffix(egp)
             assertFalse("decimal separator in " + printed, printed.contains('\u066b'))
             assertFalse("latin point in " + printed, printed.contains('.'))
             assertFalse("comma in " + printed, printed.contains(','))
