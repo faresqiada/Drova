@@ -117,7 +117,7 @@ fun ProductDetailModal(
                     .offset(y = (-34).dp),
                 padding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)
             ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))

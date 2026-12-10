@@ -56,6 +56,7 @@ import com.example.core.designsystem.GemDivider
 import com.example.core.designsystem.GemSize
 import com.example.core.designsystem.GemType
 import com.example.core.designsystem.drovaLocalizeDigits
+import com.example.core.designsystem.drovaPhone
 import com.example.domain.model.User
 import com.example.domain.model.UserRole
 import com.example.presentation.customer.CustomerViewModel
@@ -88,6 +89,17 @@ fun CustomerProfileScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
+            Text(
+                text = "الحساب",
+                style = GemType.screenTitle,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 6.dp)
+            )
+        }
+
+        item {
             GemCard(padding = PaddingValues(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -112,8 +124,11 @@ fun CustomerProfileScreen(
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = drovaLocalizeDigits(user?.phone ?: ""),
-                            style = GemType.small.copy(fontSize = 12.sp)
+                            text = drovaPhone(user?.phone ?: ""),
+                            style = GemType.small.copy(
+                                fontSize = 12.sp,
+                                textDirection = androidx.compose.ui.text.style.TextDirection.Ltr
+                            )
                         )
                     }
                     Box(
@@ -165,11 +180,15 @@ fun CustomerProfileScreen(
                 }
                 Spacer(Modifier.height(4.dp))
                 GemDivider()
+                Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(50))
+                        .border(1.dp, GemColor.Border, RoundedCornerShape(50))
                         .clickable { showAddAddressDialog = true }
-                        .padding(vertical = 12.dp),
+                        .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {

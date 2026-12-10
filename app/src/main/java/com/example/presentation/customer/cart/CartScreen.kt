@@ -88,12 +88,7 @@ fun CartScreen(
         topBar = {
             GemTopBar(
                 title = "السلة",
-                onBack = { viewModel.navigateBack() },
-                chip = if (cartItems.isNotEmpty()) {
-                    { GemCountChip(cartItems.size) }
-                } else {
-                    null
-                }
+                onBack = { viewModel.navigateBack() }
             )
         },
         bottomBar = {
@@ -265,23 +260,6 @@ fun CartScreen(
                 viewModel.updateSpecialInstructions(it)
                 showNoteDialog = false
             }
-        )
-    }
-}
-
-@Composable
-private fun GemCountChip(count: Int) {
-    Box(
-        modifier = Modifier
-            .height(26.dp)
-            .clip(RoundedCornerShape(50))
-            .background(GemColor.Chip)
-            .padding(horizontal = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "${drovaCount(count)} أصناف",
-            style = GemType.smallStrong.copy(color = GemColor.Muted, fontSize = 11.sp)
         )
     }
 }

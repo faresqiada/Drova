@@ -129,6 +129,33 @@ fun drovaLocalizeDigits(text: String): String {
 fun drovaPercent(value: Number): String =
     drovaDigits(String.format(Locale.US, "%.0f", value.toDouble())) + "٪"
 
+/** The Arabic plural of "dish" that agrees with the count: ١ صنف, ٢ صنفين, ٣ أصناف. */
+fun drovaItemNoun(count: Int): String = when {
+    count == 1 -> "صنف"
+    count == 2 -> "صنفين"
+    count in 3..10 -> "أصناف"
+    else -> "صنف"
+}
+
+/**
+ * A phone number as the account design writes it: "+20 100 242 9787", Latin digits.
+ * Arabic-Indic digits in an RTL paragraph reorder the groups, so the number is kept
+ * in Latin digits and shown left to right.
+ */
+fun drovaPhone(raw: String): String {
+    val digits = raw.filter { it.isDigit() }
+    if (digits.isEmpty()) return raw
+    val international = digits.startsWith("20") && digits.length > 10
+    var local = if (international) digits.drop(2) else digits
+    if (local.length == 11 && local.startsWith("0")) local = local.drop(1)
+    val grouped = if (local.length == 10) {
+        local.substring(0, 3) + " " + local.substring(3, 6) + " " + local.substring(6)
+    } else {
+        local
+    }
+    return if (international || raw.trim().startsWith("+")) "+20 $grouped" else grouped
+}
+
 /** Whole pounds with a thousands separator: "12,450" becomes "١٢٬٤٥٠ ج.م". */
 fun drovaPrice0(amount: Double, currency: String = "ج.م"): String =
     drovaDigits(String.format(Locale.US, "%,.0f", amount)) + " " + currency

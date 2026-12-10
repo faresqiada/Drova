@@ -162,16 +162,6 @@ fun RestaurantDetailScreen(
                     .padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = drovaPrice0(cartSubtotal),
-                    style = GemType.price.copy(color = GemColor.OnLime, fontSize = 15.sp)
-                )
-                Text(
-                    text = "السلة",
-                    style = GemType.button.copy(color = GemColor.OnLime),
-                    modifier = Modifier.weight(1f),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
                 Box(contentAlignment = Alignment.TopEnd) {
                     Icon(
                         imageVector = Icons.Filled.ShoppingCart,
@@ -192,6 +182,16 @@ fun RestaurantDetailScreen(
                         )
                     }
                 }
+                Text(
+                    text = "السلة",
+                    style = GemType.button.copy(color = GemColor.OnLime),
+                    modifier = Modifier.weight(1f),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+                Text(
+                    text = drovaPrice0(cartSubtotal),
+                    style = GemType.price.copy(color = GemColor.OnLime, fontSize = 15.sp)
+                )
             }
         }
     }

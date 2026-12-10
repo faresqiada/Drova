@@ -58,6 +58,7 @@ import com.example.core.designsystem.GemSize
 import com.example.core.designsystem.GemTopBar
 import com.example.core.designsystem.GemType
 import com.example.core.designsystem.drovaCount
+import com.example.core.designsystem.drovaItemNoun
 import com.example.core.designsystem.drovaLocalizeDigits
 import com.example.core.designsystem.drovaPrice0
 import com.example.domain.model.Order
@@ -228,15 +229,18 @@ fun OrderTrackingScreen(
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                text = drovaCount(order.items.size) + " أصناف · " + order.restaurantNameAr,
+                                text = drovaCount(order.items.size) + " " + drovaItemNoun(order.items.size) +
+                                    " · " + order.restaurantNameAr,
                                 style = GemType.small.copy(fontSize = 12.sp),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("الإجمالي", style = GemType.small.copy(fontSize = 11.sp))
-                            Text(drovaPrice0(order.totalEgp), style = GemType.price.copy(color = GemColor.Lime))
+                            Text(
+                                text = "الإجمالي " + drovaPrice0(order.totalEgp),
+                                style = GemType.price.copy(color = GemColor.Lime)
+                            )
                         }
                     }
                 }

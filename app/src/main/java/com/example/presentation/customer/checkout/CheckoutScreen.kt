@@ -274,12 +274,13 @@ fun CheckoutScreen(
                 GemCard {
                     Text("طريقة الدفع", style = GemType.cardTitle)
                     Spacer(Modifier.height(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PaymentPill(
                             method = PaymentMethod.CASH_ON_DELIVERY,
                             label = "كاش",
                             selected = selectedPaymentMethod == PaymentMethod.CASH_ON_DELIVERY,
                             testTag = "pay_method_cash",
+                            modifier = Modifier.weight(1f),
                             onClick = { viewModel.selectPaymentMethod(PaymentMethod.CASH_ON_DELIVERY) }
                         )
                         PaymentPill(
@@ -287,13 +288,18 @@ fun CheckoutScreen(
                             label = "فيزا",
                             selected = selectedPaymentMethod == PaymentMethod.CREDIT_CARD,
                             testTag = "pay_method_card",
+                            modifier = Modifier.weight(1f),
                             onClick = { viewModel.selectPaymentMethod(PaymentMethod.CREDIT_CARD) }
                         )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PaymentPill(
                             method = PaymentMethod.WALLET,
-                            label = "محفظة دروفا",
+                            label = "المحفظة",
                             selected = selectedPaymentMethod == PaymentMethod.WALLET,
                             testTag = "pay_method_wallet",
+                            modifier = Modifier.weight(1f),
                             onClick = { viewModel.selectPaymentMethod(PaymentMethod.WALLET) }
                         )
                         PaymentPill(
@@ -301,6 +307,7 @@ fun CheckoutScreen(
                             label = "إنستاباي",
                             selected = selectedPaymentMethod == PaymentMethod.INSTAPAY,
                             testTag = "pay_method_instapay",
+                            modifier = Modifier.weight(1f),
                             onClick = { viewModel.selectPaymentMethod(PaymentMethod.INSTAPAY) }
                         )
                     }
@@ -440,12 +447,12 @@ private fun PaymentPill(
     label: String,
     selected: Boolean,
     testTag: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(52.dp)
+        modifier = modifier
+            .height(42.dp)
             .clip(RoundedCornerShape(50))
             .background(if (selected) GemColor.Lime else GemColor.Chip)
             .border(
@@ -455,37 +462,34 @@ private fun PaymentPill(
             )
             .clickable(onClick = onClick)
             .testTag(testTag)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
     ) {
         Icon(
             imageVector = if (method == PaymentMethod.CASH_ON_DELIVERY) Icons.Filled.Payments
             else Icons.Filled.CreditCard,
             contentDescription = null,
             tint = if (selected) GemColor.OnLime else GemColor.Text,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         Text(
             text = label,
             style = GemType.chip.copy(
                 color = if (selected) GemColor.OnLime else GemColor.Text,
-                fontSize = 14.sp
+                fontSize = 13.sp
             ),
-            modifier = Modifier.weight(1f)
+            maxLines = 1
         )
         if (selected) {
-            Box(
-                Modifier.size(16.dp).clip(CircleShape).background(GemColor.OnLime),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.CheckCircle,
-                    contentDescription = null,
-                    tint = GemColor.Lime,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = null,
+                tint = GemColor.OnLime,
+                modifier = Modifier.size(14.dp)
+            )
         }
     }
 }
