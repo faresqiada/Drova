@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.core.result.DrovaResult
+import com.example.data.seed.CnmnFactorySeed
 import com.example.domain.model.Order
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.PaymentMethod
