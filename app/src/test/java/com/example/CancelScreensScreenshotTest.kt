@@ -84,7 +84,8 @@ class CancelScreensScreenshotTest {
     @Test
     fun restaurantSeesCancelOnANewTrip() {
         val orders = ScreenshotOrderRepository()
-        (orders.allOrders as MutableStateFlow<List<Order>>).value = listOf(order(OrderStatus.CREATED))
+        (orders.allOrders as MutableStateFlow<List<Order>>).value =
+            listOf(order(OrderStatus.RESTAURANT_CONFIRMED))
         val viewModel = RestaurantViewModel(
             authRepository = ScreenshotAuthRepository(),
             restaurantRepository = ScreenshotRestaurantRepository(),
