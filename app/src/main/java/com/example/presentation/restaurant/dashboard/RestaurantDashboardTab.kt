@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,14 +63,14 @@ fun RestaurantDashboardTab(
 
     var orderToReject by remember { mutableStateOf<Order?>(null) }
     var showDeliveryZoneDialog by remember { mutableStateOf(false) }
-    var selectedDeliveryCity by remember { mutableStateOf(DrovaDeliveryAreaGroups.first().cityAr) }
-    var selectedDeliveryArea by remember { mutableStateOf(DrovaDeliveryAreaGroups.first().areas.first()) }
-    var deliveryZoneQuery by remember { mutableStateOf("") }
-    var requestCustomerName by remember { mutableStateOf("") }
-    var requestCustomerPhone by remember { mutableStateOf("") }
-    var requestAddressDetails by remember { mutableStateOf("") }
-    var requestOrderDetails by remember { mutableStateOf("") }
-    var requestPaymentMethod by remember { mutableStateOf(PaymentMethod.CASH_ON_DELIVERY) }
+    var selectedDeliveryCity by rememberSaveable { mutableStateOf(DrovaDeliveryAreaGroups.first().cityAr) }
+    var selectedDeliveryArea by rememberSaveable { mutableStateOf(DrovaDeliveryAreaGroups.first().areas.first()) }
+    var deliveryZoneQuery by rememberSaveable { mutableStateOf("") }
+    var requestCustomerName by rememberSaveable { mutableStateOf("") }
+    var requestCustomerPhone by rememberSaveable { mutableStateOf("") }
+    var requestAddressDetails by rememberSaveable { mutableStateOf("") }
+    var requestOrderDetails by rememberSaveable { mutableStateOf("") }
+    var requestPaymentMethod by rememberSaveable { mutableStateOf(PaymentMethod.CASH_ON_DELIVERY) }
     var readingOrderImage by remember { mutableStateOf(false) }
     var orderImageNotice by remember { mutableStateOf<String?>(null) }
     val ocrContext = LocalContext.current

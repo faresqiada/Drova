@@ -104,7 +104,7 @@ fun DrovaNavHost(
                 onLoginSuccess = { role ->
                     val destination = RoleDestination.routeFor(role)
                     navController.navigate(destination) {
-                        popUpTo(Screen.Welcome.route) { inclusive = true }
+                        popUpTo(0) { inclusive = true }
                     }
                 },
                 onNeedsProfile = { role ->
@@ -198,7 +198,9 @@ fun DrovaNavHost(
                 authViewModel = authViewModel,
                 onProfileSaved = { role ->
                     navController.navigate(RoleDestination.routeFor(role)) {
-                        popUpTo(Screen.Welcome.route) { inclusive = true }
+                        // Clear the whole stack: the linking screens are finished, and a back press
+                        // from the dashboard must not land back on them.
+                        popUpTo(0) { inclusive = true }
                     }
                 },
                 onBackClick = { navController.popBackStack() }
