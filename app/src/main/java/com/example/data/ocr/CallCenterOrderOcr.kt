@@ -49,7 +49,7 @@ object CallCenterOrderOcr {
         } catch (_: Throwable) {
             null
         } finally {
-            runCatching { engine.recycle() }
+            runCatching { engine.end() }
             runCatching { bitmap.recycle() }
         }
     }
