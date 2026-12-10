@@ -69,59 +69,6 @@ sealed interface ComplaintState {
     data class Error(val message: String) : ComplaintState
 }
 
-/** A delivery area the restaurant can pick when it asks DROVA for a captain. */
-data class DeliveryAreaGroup(
-    val cityAr: String,
-    val cityEn: String,
-    val areas: List<String>
-)
-
-/**
- * Areas DROVA covers around 6th of October: every district of 6th of October city, Hadayek October
- * and Sheikh Zayed. Districts are the official residential ones; coverage grows as captains join.
- */
-val DrovaDeliveryAreaGroups: List<DeliveryAreaGroup> = listOf(
-    DeliveryAreaGroup(
-        cityAr = "6 أكتوبر",
-        cityEn = "6th of October",
-        areas = listOf(
-            "الحي الأول", "الحي الثاني", "الحي الثالث", "الحي الرابع", "الحي الخامس",
-            "الحي السادس", "الحي السابع", "الحي الثامن", "الحي التاسع", "الحي العاشر",
-            "الحي الحادي عشر", "الحي الثاني عشر",
-            "الحي المتميز", "حي الورود", "حي البشاير", "حي الأشجار", "الحصري",
-            "غرب سوميد", "جنوب الأحياء السكنية", "المنطقة السياحية الشمالية",
-            "المنطقة الصناعية", "مدينة الإنتاج الإعلامي", "دريم لاند"
-        )
-    ),
-    DeliveryAreaGroup(
-        cityAr = "حدائق أكتوبر",
-        cityEn = "Hadayek October",
-        areas = listOf(
-            "الحي الأول", "الحي الثاني", "الحي الثالث", "الحي الرابع", "الحي الخامس",
-            "الحي الإيطالي", "الحي الإسباني", "حي المنتزه", "حي اللوتس", "المدينة المنورة",
-            "ابني بيتك 1", "ابني بيتك 2", "ابني بيتك 3", "ابني بيتك 4", "ابني بيتك 5",
-            "واحة أكتوبر", "القرية الكونية"
-        )
-    ),
-    DeliveryAreaGroup(
-        cityAr = "الشيخ زايد",
-        cityEn = "Sheikh Zayed",
-        areas = listOf(
-            "الحي الأول", "الحي الثاني", "الحي الثالث", "الحي الرابع", "الحي الخامس",
-            "الحي السادس", "الحي السابع", "الحي الثامن", "الحي التاسع", "الحي العاشر",
-            "الحي الحادي عشر", "الحي الثاني عشر", "الحي الثالث عشر", "الحي الرابع عشر",
-            "الحي الخامس عشر", "الحي السادس عشر", "الحي السابع عشر", "الحي الثامن عشر",
-            "الحي التاسع عشر", "الحي العشرون", "حدائق المهندسين"
-        )
-    )
-)
-
-/** "6 أكتوبر — الحي الأول" style labels, so the same district name in two cities stays distinct. */
-fun deliveryZoneLabel(cityAr: String, area: String): String = "$cityAr — $area"
-
-val DrovaDeliveryZones: List<String> = DrovaDeliveryAreaGroups.flatMap { group ->
-    group.areas.map { area -> deliveryZoneLabel(group.cityAr, area) }
-}
 
 data class SettlementRecord(
     val id: String,
