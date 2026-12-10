@@ -10,6 +10,9 @@ import com.example.domain.repository.OrderRepository
 import com.example.domain.repository.RestaurantRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -68,6 +71,19 @@ class CustomerViewModel(
 
     private val _selectedAddress = MutableStateFlow(noRealAddress)
     val selectedAddress: StateFlow<SavedAddress> = _selectedAddress.asStateFlow()
+
+    /** True once the customer picked or added a real delivery address. */
+    val hasDeliveryAddress: StateFlow<Boolean> = _selectedAddress
+        .map { it.id != noRealAddress.id }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** What the checkout screen tells the customer when an order cannot be placed yet. */
+    private val _checkoutMessage = MutableStateFlow<String?>(null)
+    val checkoutMessage: StateFlow<String?> = _checkoutMessage.asStateFlow()
+
+    fun clearCheckoutMessage() {
+        _checkoutMessage.value = null
+    }
 
     // ==========================================
     // Restaurants & Search / Filters
@@ -377,7 +393,14 @@ class CustomerViewModel(
         val items = _cartItems.value
         val address = _selectedAddress.value
 
-        if (restaurant == null || items.isEmpty() || address.id == noRealAddress.id) return
+        if (restaurant == null || items.isEmpty() || address.id == noRealAddress.id) {
+            _checkoutMessage.value = when {
+                items.isEmpty() -> "السلة فاضية، ضيف صنف الأول."
+                address.id == noRealAddress.id -> "أضف عنوان توصيل الأول."
+                else -> "مش قادر أجهز الطلب دلوقتي، جرّب تاني."
+            }
+            return
+        }
 
         viewModelScope.launch {
             _isPlacingOrder.value = true

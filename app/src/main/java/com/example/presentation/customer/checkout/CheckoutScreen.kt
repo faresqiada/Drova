@@ -44,6 +44,9 @@ fun CheckoutScreen(
     val platformFee = viewModel.platformFeeEgp
 
     val selectedAddress by viewModel.selectedAddress.collectAsState()
+    val hasDeliveryAddress by viewModel.hasDeliveryAddress.collectAsState()
+    val checkoutMessage by viewModel.checkoutMessage.collectAsState()
+    var showAddAddressDialog by remember { mutableStateOf(false) }
     val savedAddresses by viewModel.savedAddresses.collectAsState()
     val selectedPaymentMethod by viewModel.selectedPaymentMethod.collectAsState()
     val specialInstructions by viewModel.specialInstructions.collectAsState()
@@ -71,12 +74,76 @@ fun CheckoutScreen(
                 totalValue = drovaPrice(total, currency),
                 actionLabel = if (isAr) "تأكيد الطلب" else "Confirm order",
                 onAction = { viewModel.placeOrder() },
-                enabled = cartItems.isNotEmpty() && !isPlacingOrder,
+                // A basket without a real delivery address cannot become an order, so the button
+                // says that instead of accepting a tap that goes nowhere.
+                enabled = cartItems.isNotEmpty() && hasDeliveryAddress && !isPlacingOrder,
                 loading = isPlacingOrder,
                 actionTestTag = "checkout_confirm_order_btn"
             )
         }
     ) { innerPadding ->
+        if (showAddAddressDialog) {
+            var label by remember { mutableStateOf("") }
+            var district by remember { mutableStateOf("") }
+            var detailed by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = { showAddAddressDialog = false },
+                title = {
+                    Text(
+                        text = if (isAr) "إضافة عنوان التوصيل" else "Add a delivery address",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(
+                            value = label,
+                            onValueChange = { label = it },
+                            placeholder = { Text(if (isAr) "اسم العنوان (مثال: البيت)" else "Label (e.g. Home)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = district,
+                            onValueChange = { district = it },
+                            placeholder = { Text(if (isAr) "المنطقة (مثال: 6 أكتوبر)" else "District / City") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = detailed,
+                            onValueChange = { detailed = it },
+                            placeholder = { Text(if (isAr) "الشارع، العمارة، الشقة" else "Street, building, apartment") },
+                            maxLines = 2,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            if (detailed.isNotBlank()) {
+                                viewModel.addNewAddress(
+                                    label.ifBlank { if (isAr) "البيت" else "Home" },
+                                    district,
+                                    detailed
+                                )
+                                viewModel.clearCheckoutMessage()
+                                showAddAddressDialog = false
+                            }
+                        },
+                        modifier = Modifier.testTag("checkout_add_address_confirm")
+                    ) {
+                        Text(if (isAr) "حفظ العنوان" else "Save address")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAddAddressDialog = false }) {
+                        Text(if (isAr) "إلغاء" else "Cancel")
+                    }
+                }
+            )
+        }
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -87,6 +154,24 @@ fun CheckoutScreen(
         ) {
             item {
                 Column {
+                    if (!hasDeliveryAddress || checkoutMessage != null) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = DrovaFlowColor.Soft,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                        ) {
+                            Text(
+                                text = checkoutMessage
+                                    ?: if (isAr) "أضف عنوان توصيل الأول عشان تقدر تأكد الطلب."
+                                    else "Add a delivery address before you can confirm the order.",
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    color = DrovaFlowColor.Ink,
+                                    fontSize = 12.sp
+                                ),
+                                modifier = Modifier.padding(10.dp).testTag("checkout_address_hint")
+                            )
+                        }
+                    }
                     DrovaFlowSectionTitle(
                         text = if (isAr) "التوصيل إلى" else "Deliver to",
                         modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
@@ -133,11 +218,15 @@ fun CheckoutScreen(
                             }
                             Spacer(Modifier.width(8.dp))
                             TextButton(
-                                onClick = { showAddressSheet = true },
+                                onClick = { if (hasDeliveryAddress) showAddressSheet = true else showAddAddressDialog = true },
                                 modifier = Modifier.testTag("checkout_change_address_btn")
                             ) {
                                 Text(
-                                    text = if (isAr) "تغيير" else "Change",
+                                    text = if (hasDeliveryAddress) {
+                                        if (isAr) "تغيير" else "Change"
+                                    } else {
+                                        if (isAr) "إضافة عنوان" else "Add address"
+                                    },
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = DrovaFlowColor.Primary,
