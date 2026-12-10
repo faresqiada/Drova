@@ -82,6 +82,11 @@ jobs:
           KEYSTORE_PATH: ${{ github.workspace }}/release.keystore
           STORE_PASSWORD: ${{ secrets.DROVA_RELEASE_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.DROVA_RELEASE_KEY_PASSWORD }}
+          # The release APK is the one people install, so it needs the same owner channels.
+          DROVA_SUPPORT_PHONE: ${{ secrets.DROVA_SUPPORT_PHONE }}
+          DROVA_FACEBOOK_URL: ${{ secrets.DROVA_FACEBOOK_URL }}
+          DROVA_INSTAGRAM_URL: ${{ secrets.DROVA_INSTAGRAM_URL }}
+          DROVA_TIKTOK_USERNAME: ${{ secrets.DROVA_TIKTOK_USERNAME }}
         run: ./gradlew :app:assembleRelease --stacktrace --no-daemon --no-configuration-cache -x lintVitalRelease
 
       - name: Check release APK
