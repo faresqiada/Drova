@@ -41,7 +41,8 @@ fun CaptainDashboardScreen(
     onRoleSwitch: (UserRole) -> Unit,
     onLogout: () -> Unit,
     onContactAdmin: () -> Unit,
-    captainViewModel: CaptainViewModel = viewModel()
+    captainViewModel: CaptainViewModel = viewModel(),
+    mapEnabled: Boolean = true
 ) {
     val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     val currentUser by captainViewModel.currentUser.collectAsState()
@@ -262,7 +263,7 @@ fun CaptainDashboardScreen(
         ) {
             when (selectedTab) {
                 CaptainMainTab.HOME -> {
-                    CaptainHomeTab(captainViewModel = captainViewModel)
+                    CaptainHomeTab(captainViewModel = captainViewModel, mapEnabled = mapEnabled)
                 }
                 CaptainMainTab.ACTIVE_TRIP -> {
                     CaptainActiveTripTab(captainViewModel = captainViewModel)

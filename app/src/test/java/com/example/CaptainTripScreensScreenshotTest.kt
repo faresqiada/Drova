@@ -80,7 +80,8 @@ class CaptainTripScreensScreenshotTest {
                 onRoleSwitch = {},
                 onLogout = {},
                 onContactAdmin = {},
-                captainViewModel = viewModel
+                captainViewModel = viewModel,
+                mapEnabled = false
             )
         }
     }

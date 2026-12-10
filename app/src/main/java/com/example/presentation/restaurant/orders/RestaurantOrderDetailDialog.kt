@@ -1,44 +1,87 @@
 package com.example.presentation.restaurant.orders
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.HeadsetMic
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SoupKitchen
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.core.designsystem.*
+import com.example.core.designsystem.GemCard
+import com.example.core.designsystem.GemColor
+import com.example.core.designsystem.GemDivider
+import com.example.core.designsystem.GemLimeButton
+import com.example.core.designsystem.GemOutlineButton
+import com.example.core.designsystem.GemSize
+import com.example.core.designsystem.GemTopChip
+import com.example.core.designsystem.GemType
+import com.example.core.designsystem.drovaCount
+import com.example.core.designsystem.drovaDigits
+import com.example.core.designsystem.drovaPrice0
 import com.example.domain.model.Order
 import com.example.domain.model.OrderStatus
-import com.example.domain.model.PaymentStatus
-import com.example.presentation.chat.OrderChatDialog
-import com.example.presentation.walkie.WalkieTalkButton
+import com.example.domain.model.PaymentMethod
 import com.example.presentation.restaurant.RestaurantViewModel
-import com.example.ui.theme.*
+import com.example.presentation.chat.OrderChatDialog
 
+/**
+ * The restaurant's order sheet on the approved design: the live chip, the order number and its
+ * age, the itemised dishes, the total, the payment method, the captain card, and one lime
+ * action at the bottom that moves the order to its next stage.
+ *
+ * The design draws the total as the sum of the dish rows. On a real order the customer's total
+ * also carries the delivery fee and the platform fee, so those two lines sit above the total
+ * whenever they are not zero. Hiding them would hide money the customer pays.
+ */
 @Composable
 fun RestaurantOrderDetailDialog(
     order: Order,
     restaurantViewModel: RestaurantViewModel,
     onDismiss: () -> Unit
 ) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     var showRejectDialog by remember { mutableStateOf(false) }
     var showCaptainChat by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     if (showRejectDialog) {
         RejectOrderDialog(
@@ -72,781 +115,373 @@ fun RestaurantOrderDetailDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.92f)
+                .fillMaxHeight(0.94f)
                 .testTag("restaurant_order_detail_dialog"),
-            shape = RoundedCornerShape(20.dp),
-            color = DrovaBackground,
-            border = BorderStroke(1.dp, DrovaBorder)
+            shape = RoundedCornerShape(GemSize.cardRadius),
+            color = GemColor.Page
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                // Header
-                Surface(
-                    color = DrovaSurface,
-                    border = BorderStroke(0.dp, Color.Transparent),
-                    shadowElevation = 2.dp
+            Column(Modifier.fillMaxSize()) {
+                // Top bar: live chip on the leading edge, title centred, back chevron.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(GemSize.topBarHeight)
+                        .padding(horizontal = GemSize.screenPad),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    Text("تفاصيل الطلب", style = GemType.screenTitle)
+                    Box(Modifier.align(Alignment.CenterStart)) {
+                        if (order.status.isActive) GemTopChip("مباشر", GemColor.Lime)
+                    }
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterEnd)
+                            .size(36.dp)
+                            .testTag("close_order_detail_dialog"),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "تفاصيل الطلب ${order.orderNumber}",
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = FontWeight.Black,
-                                        color = DrovaTextPrimary
-                                    )
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                DrovaStatusBadge(status = order.status)
-                            }
-                            Text(
-                                text = "${order.createdAtFormatted} · ${order.paymentMethod.titleAr}",
-                                style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
-                            )
-                        }
-
-                        IconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .testTag("close_order_detail_dialog")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "إغلاق",
-                                tint = DrovaTextPrimary
-                            )
-                        }
+                        Icon(
+                            Icons.Filled.ChevronRight,
+                            contentDescription = "رجوع",
+                            tint = GemColor.Text,
+                            modifier = Modifier.size(26.dp)
+                        )
                     }
                 }
 
-                // Scrollable Content
                 Column(
-                    modifier = Modifier
+                    Modifier
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
+                        .padding(horizontal = GemSize.screenPad),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Rejection Banner if rejected
                     if (order.status == OrderStatus.REJECTED && !order.rejectionReason.isNullOrBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = DrovaErrorContainer,
-                            border = BorderStroke(1.dp, DrovaError.copy(alpha = 0.4f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(
-                                    text = if (isAr) "تم رفض الطلب" else "Order Rejected",
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        color = DrovaErrorText,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "سبب الرفض المسجل: ${order.rejectionReason}",
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        color = DrovaErrorText,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                )
-                            }
-                        }
+                        Banner(
+                            title = "تم رفض الطلب",
+                            body = order.rejectionReason.orEmpty(),
+                            fg = GemColor.Danger,
+                            bg = GemColor.DangerBg,
+                            border = GemColor.Danger.copy(alpha = 0.4f)
+                        )
+                    }
+                    if (!order.cancellationReason.isNullOrBlank()) {
+                        Banner(
+                            title = "العميل ألغى الطلب",
+                            body = order.cancellationReason.orEmpty(),
+                            fg = GemColor.Amber,
+                            bg = GemColor.AmberBg,
+                            border = GemColor.AmberBorder
+                        )
                     }
 
-                    // Cancellation Banner if cancelled
-                    if (order.status == OrderStatus.CANCELLED && !order.cancellationReason.isNullOrBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = DrovaErrorContainer,
-                            border = BorderStroke(1.dp, DrovaError.copy(alpha = 0.4f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(
-                                    text = if (isAr) "تم إلغاء الطلب" else "Order Cancelled",
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        color = DrovaErrorText,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "سبب الإلغاء: ${order.cancellationReason}",
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        color = DrovaErrorText,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                )
-                            }
-                        }
-                    }
-
-                    // Customer & Delivery Info Card
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = DrovaSurface,
-                        border = BorderStroke(1.dp, DrovaBorder)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
+                    // Items and total.
+                    GemCard(padding = PaddingValues(16.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             Text(
-                                text = if (isAr) "بيانات العميل وعنوان التوصيل" else "Customer & Delivery Info",
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = DrovaCharcoal
-                                )
+                                text = "الطلب " + drovaDigits(order.orderNumber),
+                                style = GemType.cardTitle.copy(fontSize = 17.sp)
                             )
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = null,
-                                    tint = DrovaTurquoise,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "${order.customerName} (${order.customerPhone})",
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = DrovaTextPrimary
-                                    )
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.LocationOn,
-                                    contentDescription = null,
-                                    tint = DrovaTurquoise,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = drovaLocalizeDigits(order.deliveryAddressAr),
-                                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
-                                )
-                            }
-
-                            if (order.orderDetails.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = DrovaTurquoiseContainer,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp)) {
-                                        Text(
-                                            text = "تفاصيل الطلب",
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                color = DrovaTurquoiseHover
-                                            )
-                                        )
-                                        Text(
-                                            text = drovaLocalizeDigits(order.orderDetails),
-                                            style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextPrimary)
-                                        )
-                                    }
-                                }
-                            }
-
-                            if (order.visibleNotes.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = DrovaWarningContainer,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Notes,
-                                            contentDescription = null,
-                                            tint = DrovaWarningText,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "ملاحظات العميل: ${order.visibleNotes}",
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = DrovaWarningText
-                                            )
-                                        )
-                                    }
-                                }
-                            }
                         }
-                    }
-
-                    // Assigned Captain Info (if assigned)
-                    if (order.captainName != null) {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = DrovaSurface,
-                            border = BorderStroke(1.dp, DrovaBorder)
+                        Spacer(Modifier.height(4.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(
-                                    text = if (isAr) "كابتن التوصيل المعين" else "Assigned Delivery Captain",
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = DrovaCharcoal
-                                    )
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(36.dp)
-                                                .clip(CircleShape)
-                                                .background(DrovaTurquoiseLight),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.DirectionsBike,
-                                                contentDescription = null,
-                                                tint = DrovaTurquoiseHover,
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Column {
-                                            Text(
-                                                text = order.captainName ?: "",
-                                                style = MaterialTheme.typography.bodyMedium.copy(
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = DrovaTextPrimary
-                                                )
-                                            )
-                                            Text(
-                                                text = order.captainPhone ?: "",
-                                                style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
-                                            )
-                                        }
-                                    }
-
-                                    Surface(
-                                        shape = RoundedCornerShape(6.dp),
-                                        color = DrovaSuccessContainer
-                                    ) {
-                                        Text(
-                                            text = "متصل",
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                color = DrovaSuccessText,
-                                                fontWeight = FontWeight.Bold
-                                            ),
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Chat with the captain: one thread per order, opened by either side
-                    if (order.captainId != null) {
-                        Button(
-                            onClick = { showCaptainChat = true },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("open_captain_chat"),
-                            shape = RoundedCornerShape(100.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoiseHover)
-                        ) {
+                            Text(order.createdAtFormatted, style = GemType.small)
+                            Spacer(Modifier.width(4.dp))
                             Icon(
-                                imageVector = Icons.Default.Chat,
+                                Icons.Filled.Schedule,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "شات مع الكابتن",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                                tint = GemColor.Muted,
+                                modifier = Modifier.size(13.dp)
                             )
                         }
-                    }
+                        Spacer(Modifier.height(12.dp))
+                        GemDivider()
+                        Spacer(Modifier.height(10.dp))
 
-                    // Live walkie-talkie to the captain
-                    if (order.captainId != null) {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = DrovaSurface,
-                            border = BorderStroke(1.dp, DrovaBorder)
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                WalkieTalkButton(orderId = order.id)
-                            }
-                        }
-                    }
-
-                    // Order Items Breakdown Card
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = DrovaSurface,
-                        border = BorderStroke(1.dp, DrovaBorder)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text(
-                                text = if (isAr) "قائمة الأصناف ومحتوى الوجبة" else "Order Items",
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = DrovaCharcoal
-                                )
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            order.items.forEachIndexed { index, item ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.Top
-                                ) {
-                                    Row(
-                                        modifier = Modifier.weight(1f),
-                                        verticalAlignment = Alignment.Top
-                                    ) {
-                                        Surface(
-                                            shape = RoundedCornerShape(6.dp),
-                                            color = DrovaSurfaceVariant,
-                                            modifier = Modifier.size(26.dp)
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Text(
-                                                    text = "${drovaCount(item.quantity)}×",
-                                                    style = MaterialTheme.typography.labelSmall.copy(
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = DrovaTurquoiseHover
-                                                    )
-                                                )
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Column {
-                                            Text(
-                                                text = item.nameAr,
-                                                style = MaterialTheme.typography.bodyMedium.copy(
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = DrovaTextPrimary
-                                                )
-                                            )
-                                            Text(
-                                                text = "سعر الوحدة: ${drovaPrice(item.unitPriceEgp)}",
-                                                style = MaterialTheme.typography.bodySmall.copy(
-                                                    color = DrovaTextSecondary,
-                                                    fontSize = 11.sp
-                                                )
-                                            )
-                                            if (item.notes.isNotBlank()) {
-                                                Text(
-                                                    text = "تعديل: ${item.notes}",
-                                                    style = MaterialTheme.typography.bodySmall.copy(
-                                                        color = DrovaTextSecondary,
-                                                        fontSize = 11.sp
-                                                    )
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    Text(
-                                        text = "${drovaPrice(item.totalEgp)}",
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.Bold,
-                                            color = DrovaTextPrimary
-                                        )
-                                    )
-                                }
-
-                                if (index < order.items.size - 1) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    HorizontalDivider(color = DrovaBorder, thickness = 0.5.dp)
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                }
-                            }
-                        }
-                    }
-
-                    // Complete Financials Card (Subtotal, Delivery fee, Platform fee, Discount, Total, Payment method & status)
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = DrovaSurface,
-                        border = BorderStroke(1.dp, DrovaBorder)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text(
-                                text = if (isAr) "تفاصيل الفاتورة والدفع" else "Billing & Payment Breakdown",
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = DrovaCharcoal
-                                )
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            FinancialDetailRow(
-                                label = if (isAr) "المجموع الفرعي للأصناف" else "Subtotal",
-                                value = "${drovaPrice(order.subtotalEgp)}"
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            FinancialDetailRow(
-                                label = if (isAr) "رسوم التوصيل" else "Delivery Fee",
-                                value = "${drovaPrice(order.deliveryFeeEgp)}"
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            FinancialDetailRow(
-                                label = if (isAr) "رسوم منصة DROVA" else "Platform Fee",
-                                value = "${drovaPrice(order.platformFeeEgp)}"
-                            )
-
-                            if (order.discountEgp > 0) {
-                                Spacer(modifier = Modifier.height(6.dp))
-                                FinancialDetailRow(
-                                    label = if (isAr) "الخصم" else "Discount",
-                                    value = "- ${drovaPrice(order.discountEgp)}",
-                                    valueColor = DrovaSuccessText
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(10.dp))
-                            HorizontalDivider(color = DrovaBorder, thickness = 1.dp)
-                            Spacer(modifier = Modifier.height(10.dp))
-
+                        order.items.forEach { item ->
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = if (isAr) "المبلغ الإجمالي:" else "Total Amount:",
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = DrovaTextPrimary
-                                    )
+                                    text = drovaPrice0(item.totalEgp),
+                                    style = GemType.body.copy(color = GemColor.Muted, fontSize = 13.sp)
                                 )
+                                Spacer(Modifier.weight(1f))
                                 Text(
-                                    text = "${drovaPrice(order.totalEgp)}",
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = FontWeight.Black,
-                                        color = DrovaTurquoiseHover,
-                                        fontSize = 18.sp
-                                    )
+                                    text = item.nameAr,
+                                    style = GemType.bodyStrong.copy(fontSize = 14.sp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(3f, fill = false)
                                 )
-                            }
-
-                            Spacer(modifier = Modifier.height(10.dp))
-                            HorizontalDivider(color = DrovaBorder, thickness = 0.5.dp)
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "طريقة الدفع:",
-                                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
-                                )
-                                Text(
-                                    text = order.paymentMethod.titleAr,
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = DrovaTextPrimary
-                                    )
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "حالة الدفع:",
-                                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(4.dp),
-                                    color = if (order.paymentStatus == PaymentStatus.PAID) DrovaSuccessContainer else DrovaWarningContainer
+                                Spacer(Modifier.width(10.dp))
+                                Box(
+                                    Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .border(1.dp, GemColor.Lime.copy(alpha = 0.5f), RoundedCornerShape(50))
+                                        .background(GemColor.Chip)
+                                        .padding(horizontal = 9.dp, vertical = 3.dp)
                                 ) {
                                     Text(
-                                        text = order.paymentStatus.titleAr,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            color = if (order.paymentStatus == PaymentStatus.PAID) DrovaSuccessText else DrovaWarningText,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 11.sp
-                                        ),
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        "×" + drovaCount(item.quantity),
+                                        style = GemType.smallStrong.copy(color = GemColor.Lime, fontSize = 12.sp)
                                     )
                                 }
                             }
-                        }
-                    }
-
-                    // Complete Timeline Events List
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = DrovaSurface,
-                        border = BorderStroke(1.dp, DrovaBorder)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text(
-                                text = if (isAr) "سجل مراحل الطلب (Timeline)" else "Order Timeline",
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = DrovaCharcoal
-                                )
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            if (order.timeline.isNotEmpty()) {
-                                order.timeline.forEachIndexed { idx, event ->
-                                    Row(
-                                        verticalAlignment = Alignment.Top,
-                                        modifier = Modifier.padding(vertical = 4.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(16.dp)
-                                                .clip(CircleShape)
-                                                .background(DrovaTurquoise),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Check,
-                                                contentDescription = null,
-                                                tint = Color.White,
-                                                modifier = Modifier.size(10.dp)
-                                            )
-                                        }
-
-                                        Spacer(modifier = Modifier.width(10.dp))
-
-                                        Column {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text(
-                                                    text = event.titleAr,
-                                                    style = MaterialTheme.typography.bodySmall.copy(
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = DrovaTextPrimary
-                                                    )
-                                                )
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                Text(
-                                                    text = event.formattedTime,
-                                                    style = MaterialTheme.typography.labelSmall.copy(
-                                                        color = DrovaTextSecondary,
-                                                        fontSize = 10.sp
-                                                    )
-                                                )
-                                            }
-                                            if (event.noteAr.isNotBlank()) {
-                                                Text(
-                                                    text = event.noteAr,
-                                                    style = MaterialTheme.typography.bodySmall.copy(
-                                                        color = DrovaTextSecondary,
-                                                        fontSize = 11.sp
-                                                    )
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    if (idx < order.timeline.size - 1) {
-                                        Box(
-                                            modifier = Modifier
-                                                .padding(start = 7.dp)
-                                                .width(2.dp)
-                                                .height(12.dp)
-                                                .background(DrovaBorder)
-                                        )
-                                    }
-                                }
-                            } else {
+                            if (item.notes.isNotBlank()) {
                                 Text(
-                                    text = "تم إنشاء الطلب بنجاح",
-                                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Sticky Action Bottom Bar (STRICT RESTAURANT CONTEXTUAL TRANSITIONS)
-                Surface(
-                    color = DrovaSurface,
-                    border = BorderStroke(1.dp, DrovaBorder)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        when (order.status) {
-                            OrderStatus.CREATED -> {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Button(
-                                        onClick = { showRejectDialog = true },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(46.dp),
-                                        shape = RoundedCornerShape(10.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = DrovaErrorContainer,
-                                            contentColor = DrovaErrorText
-                                        )
-                                    ) {
-                                        Text(
-                                            text = if (isAr) "رفض الطلب" else "Reject",
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-
-                                    Button(
-                                        onClick = {
-                                            restaurantViewModel.confirmOrder(order.id)
-                                        },
-                                        modifier = Modifier
-                                            .weight(1.5f)
-                                            .height(46.dp),
-                                        shape = RoundedCornerShape(10.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Check,
-                                            contentDescription = null,
-                                            tint = Color.White,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(
-                                            text = if (isAr) "تأكيد الطلب" else "Confirm Order",
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.White
-                                        )
-                                    }
-                                }
-                            }
-
-                            OrderStatus.RESTAURANT_CONFIRMED -> {
-                                Button(
-                                    onClick = {
-                                        restaurantViewModel.startPreparing(order.id)
-                                    },
+                                    "ملاحظة: " + item.notes,
+                                    style = GemType.small.copy(fontSize = 11.sp, color = GemColor.Amber),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(46.dp),
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = DrovaTurquoise)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.SoupKitchen,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = if (isAr) "بدء التحضير بالمطبخ" else "Start Kitchen Prep",
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White
-                                    )
-                                }
-                            }
-
-                            OrderStatus.PREPARING -> {
-                                DrovaPrimaryButton(
-                                    text = if (isAr) "جاهز للاستلام والتسليم للكابتن" else "Mark Ready for Pickup",
-                                    onClick = { restaurantViewModel.markReadyForPickup(order.id) },
-                                    leadingIcon = Icons.Default.CheckCircle,
-                                    modifier = Modifier.fillMaxWidth()
+                                        .padding(bottom = 4.dp),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.End
                                 )
                             }
+                        }
 
-                            OrderStatus.READY_FOR_PICKUP -> {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = DrovaTurquoiseLight
+                        Spacer(Modifier.height(8.dp))
+                        DottedDivider()
+                        Spacer(Modifier.height(10.dp))
+
+                        if (order.deliveryFeeEgp > 0) {
+                            FeeRow("التوصيل", drovaPrice0(order.deliveryFeeEgp))
+                        }
+                        if (order.platformFeeEgp > 0) {
+                            FeeRow("رسوم المنصة", drovaPrice0(order.platformFeeEgp))
+                        }
+                        if (order.discountEgp > 0) {
+                            FeeRow("الخصم", "− " + drovaPrice0(order.discountEgp), GemColor.Lime)
+                        }
+                        if (order.deliveryFeeEgp > 0 || order.platformFeeEgp > 0 || order.discountEgp > 0) {
+                            Spacer(Modifier.height(6.dp))
+                        }
+
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(drovaPrice0(order.totalEgp), style = GemType.priceLarge)
+                            Spacer(Modifier.weight(1f))
+                            Text("الإجمالي", style = GemType.cardTitle.copy(fontSize = 15.sp))
+                        }
+                    }
+
+                    // Payment method, exactly as the customer chose it.
+                    Text(
+                        "طريقة الدفع",
+                        style = GemType.cardTitle.copy(fontSize = 15.sp),
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End
+                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        PaymentPill(
+                            label = otherMethod(order.paymentMethod).titleAr,
+                            icon = Icons.Filled.Payments,
+                            selected = false,
+                            modifier = Modifier.weight(1f)
+                        )
+                        PaymentPill(
+                            label = order.paymentMethod.titleAr,
+                            icon = Icons.Filled.Payments,
+                            selected = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    // Captain card.
+                    if (order.captainId != null || !order.captainName.isNullOrBlank()) {
+                        GemCard(padding = PaddingValues(14.dp)) {
+                            Text(
+                                "الكابتن",
+                                style = GemType.smallStrong.copy(color = GemColor.Muted),
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CircleIconButton(
+                                    icon = Icons.Filled.Phone,
+                                    description = "اتصال بالكابتن",
+                                    background = GemColor.TealDeep,
+                                    tint = GemColor.Lime
                                 ) {
-                                    Row(
-                                        modifier = Modifier.padding(12.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.DeliveryDining,
-                                            contentDescription = null,
-                                            tint = DrovaTurquoiseHover
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
+                                    order.captainPhone?.let { context.startDial(it) }
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(GemColor.Lime)
+                                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Filled.HeadsetMic,
+                                        contentDescription = null,
+                                        tint = GemColor.OnLime,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        "للسكلي",
+                                        style = GemType.bodyStrong.copy(color = GemColor.OnLime, fontSize = 13.sp)
+                                    )
+                                }
+                                Spacer(Modifier.weight(1f))
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        order.captainName ?: "لم يُعيَّن كابتن",
+                                        style = GemType.bodyStrong.copy(fontSize = 14.sp),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            text = if (isAr) "جاهز للاستلام - بانتظار استلام الكابتن" else "Ready - Awaiting Captain Handover",
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                color = DrovaTurquoiseHover
-                                            )
+                                            "درو " + drovaCount((order.captainId ?: "").hashCode().and(0xFFFF)),
+                                            style = GemType.small.copy(fontSize = 11.sp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Icon(
+                                            Icons.Filled.Star,
+                                            contentDescription = null,
+                                            tint = GemColor.Lime,
+                                            modifier = Modifier.size(12.dp)
+                                        )
+                                        Spacer(Modifier.width(2.dp))
+                                        Text(
+                                            drovaDigits(String.format(java.util.Locale.US, "%.1f", order.captainRating)),
+                                            style = GemType.smallStrong.copy(color = GemColor.Muted, fontSize = 11.sp)
                                         )
                                     }
                                 }
-                            }
-
-                            OrderStatus.PICKED_UP, OrderStatus.ON_THE_WAY -> {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = DrovaSurfaceVariant
-                                ) {
-                                    Text(
-                                        text = if (isAr) "الطلب حالياً مع كابتن التوصيل في الطريق للعميل" else "Order is in transit with delivery captain",
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            color = DrovaTextSecondary,
-                                            fontWeight = FontWeight.Medium
-                                        ),
-                                        modifier = Modifier.padding(12.dp)
+                                Spacer(Modifier.width(10.dp))
+                                Box(Modifier.size(44.dp)) {
+                                    Box(
+                                        Modifier
+                                            .size(44.dp)
+                                            .clip(CircleShape)
+                                            .background(GemColor.Teal),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            (order.captainName ?: "؟").take(1),
+                                            style = GemType.cardTitle.copy(color = GemColor.Text)
+                                        )
+                                    }
+                                    Box(
+                                        Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .size(11.dp)
+                                            .clip(CircleShape)
+                                            .background(GemColor.Lime)
+                                            .border(2.dp, GemColor.Card, CircleShape)
                                     )
                                 }
                             }
+                        }
+                    }
 
-                            else -> {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (order.status.isFailure) DrovaErrorContainer else DrovaSuccessContainer
-                                ) {
-                                    Text(
-                                        text = if (order.status.isFailure)
-                                            (if (isAr) "تم إنهاء هذا الطلب (ملغي أو مرفوض)" else "Order Cancelled / Rejected")
-                                        else
-                                            (if (isAr) "تم تسليم هذا الطلب بنجاح" else "Order Delivered Successfully"),
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            color = if (order.status.isFailure) DrovaErrorText else DrovaSuccessText,
-                                            fontWeight = FontWeight.Bold
-                                        ),
-                                        modifier = Modifier.padding(12.dp)
-                                    )
-                                }
+                    if (order.visibleNotes.isNotBlank()) {
+                        GemCard(padding = PaddingValues(14.dp)) {
+                            Text(
+                                "ملاحظات العميل",
+                                style = GemType.smallStrong.copy(color = GemColor.Muted),
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                order.visibleNotes,
+                                style = GemType.body.copy(fontSize = 13.sp),
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End
+                            )
+                        }
+                    }
+
+                    if (!order.deliveryAddressAr.isBlank()) {
+                        GemCard(padding = PaddingValues(14.dp)) {
+                            Text(
+                                "عنوان التوصيل",
+                                style = GemType.smallStrong.copy(color = GemColor.Muted),
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                order.deliveryAddressAr,
+                                style = GemType.body.copy(fontSize = 13.sp),
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                }
+
+                // One lime action for the order's next stage; reject stays available while
+                // the order is still waiting for the restaurant.
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = GemSize.screenPad, vertical = 12.dp)
+                ) {
+                    when (order.status) {
+                        OrderStatus.CREATED -> {
+                            GemLimeButton(
+                                text = "تأكيد الطلب",
+                                icon = Icons.Filled.SoupKitchen,
+                                onClick = { restaurantViewModel.confirmOrder(order.id) }
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            GemOutlineButton(
+                                text = "رفض الطلب",
+                                contentColor = GemColor.Danger,
+                                borderColor = GemColor.Danger.copy(alpha = 0.5f),
+                                onClick = { showRejectDialog = true }
+                            )
+                        }
+
+                        OrderStatus.RESTAURANT_CONFIRMED -> GemLimeButton(
+                            text = "ابدأ التحضير",
+                            icon = Icons.Filled.SoupKitchen,
+                            onClick = { restaurantViewModel.startPreparing(order.id) }
+                        )
+
+                        OrderStatus.PREPARING -> GemLimeButton(
+                            text = "جاهز للاستلام",
+                            icon = Icons.Filled.SoupKitchen,
+                            onClick = { restaurantViewModel.markReadyForPickup(order.id) }
+                        )
+
+                        else -> {
+                            val label = when (order.status) {
+                                OrderStatus.READY_FOR_PICKUP -> "بانتظار استلام الكابتن"
+                                OrderStatus.CAPTAIN_ASSIGNED -> "الكابتن في الطريق للاستلام"
+                                OrderStatus.PICKED_UP -> "الكابتن استلم الطلب"
+                                OrderStatus.ON_THE_WAY -> "الطلب في الطريق للعميل"
+                                OrderStatus.DELIVERED -> "تم تسليم الطلب"
+                                OrderStatus.CANCELLED -> "الطلب ملغي"
+                                OrderStatus.REJECTED -> "الطلب مرفوض"
+                                else -> order.status.titleAr
+                            }
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(GemColor.Chip)
+                                    .padding(vertical = 16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(label, style = GemType.bodyStrong.copy(color = GemColor.Muted))
                             }
                         }
                     }
@@ -857,25 +492,114 @@ fun RestaurantOrderDetailDialog(
 }
 
 @Composable
-private fun FinancialDetailRow(
-    label: String,
-    value: String,
-    valueColor: Color = DrovaTextPrimary
-) {
+private fun FeeRow(label: String, value: String, valueColor: Color = GemColor.Muted) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
+        Text(value, style = GemType.small.copy(fontSize = 12.sp, color = valueColor))
+        Spacer(Modifier.weight(1f))
+        Text(label, style = GemType.small.copy(fontSize = 12.sp))
+    }
+}
+
+@Composable
+private fun PaymentPill(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .height(50.dp)
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) GemColor.Lime else Color.Transparent)
+            .border(
+                1.dp,
+                if (selected) GemColor.Lime else GemColor.Border,
+                RoundedCornerShape(50)
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (selected) GemColor.OnLime else GemColor.Text,
+            modifier = Modifier.size(17.dp)
         )
+        Spacer(Modifier.width(7.dp))
         Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = FontWeight.SemiBold,
-                color = valueColor
+            label,
+            style = GemType.bodyStrong.copy(
+                color = if (selected) GemColor.OnLime else GemColor.Text,
+                fontSize = 13.sp
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun CircleIconButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
+    background: Color,
+    tint: Color,
+    onClick: () -> Unit
+) {
+    Box(
+        Modifier
+            .size(42.dp)
+            .clip(CircleShape)
+            .background(background)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(19.dp))
+    }
+}
+
+@Composable
+private fun Banner(title: String, body: String, fg: Color, bg: Color, border: Color) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(GemSize.innerRadius))
+            .background(bg)
+            .border(1.dp, border, RoundedCornerShape(GemSize.innerRadius))
+            .padding(14.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Text(title, style = GemType.bodyStrong.copy(color = fg, fontSize = 13.sp))
+        Spacer(Modifier.height(4.dp))
+        Text(body, style = GemType.small.copy(color = fg.copy(alpha = 0.9f)))
+    }
+}
+
+@Composable
+private fun DottedDivider() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(GemColor.BorderSoft)
+    )
+}
+
+private fun otherMethod(method: PaymentMethod): PaymentMethod =
+    if (method == PaymentMethod.CASH_ON_DELIVERY) PaymentMethod.CREDIT_CARD else PaymentMethod.CASH_ON_DELIVERY
+
+private fun android.content.Context.startDial(number: String) {
+    runCatching {
+        startActivity(
+            android.content.Intent(
+                android.content.Intent.ACTION_DIAL,
+                android.net.Uri.parse("tel:" + number)
             )
         )
     }
