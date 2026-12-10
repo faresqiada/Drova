@@ -211,13 +211,40 @@ fun ProductDetailModal(
                     )
                 )
                 Spacer(Modifier.height(14.dp))
+                // The design puts the lime action on the leading (right) side and the stepper on
+                // the trailing (left) side, with the running total written on the button itself.
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Box(Modifier.weight(1f).testTag("product_modal_add_to_cart_btn")) {
+                        GemLimeButton(
+                            text = "أضف للسلة " + drovaPrice0(totalPrice),
+                            icon = null,
+                            onClick = { onAddToCart(quantity, specialNotes.trim()) }
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(GemColor.Lime)
+                                .clickable { quantity += 1 }
+                                .testTag("product_modal_increment_btn"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("+", style = GemType.bodyStrong.copy(color = GemColor.OnLime, fontSize = 18.sp))
+                        }
+                        Text(
+                            text = drovaCount(quantity),
+                            style = GemType.bodyStrong.copy(fontSize = 15.sp),
+                            modifier = Modifier.width(34.dp),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
                         Box(
                             Modifier
                                 .size(38.dp)
@@ -231,41 +258,7 @@ fun ProductDetailModal(
                         ) {
                             Text("−", style = GemType.bodyStrong.copy(color = GemColor.Text, fontSize = 18.sp))
                         }
-                        Text(
-                            text = drovaCount(quantity),
-                            style = GemType.bodyStrong.copy(fontSize = 15.sp),
-                            modifier = Modifier.width(34.dp),
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                        Box(
-                            Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(GemColor.Lime)
-                                .clickable { quantity += 1 }
-                                .testTag("product_modal_increment_btn"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("+", style = GemType.bodyStrong.copy(color = GemColor.OnLime, fontSize = 18.sp))
-                        }
                     }
-                    Spacer(Modifier.width(10.dp))
-                    Box(Modifier.weight(1f).testTag("product_modal_add_to_cart_btn")) {
-                        GemLimeButton(
-                            text = "أضف للسلة",
-                            icon = null,
-                            onClick = { onAddToCart(quantity, specialNotes.trim()) }
-                        )
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = drovaPrice0(totalPrice),
-                        style = GemType.price.copy(color = GemColor.Lime, fontSize = 14.sp)
-                    )
                 }
             }
         }
