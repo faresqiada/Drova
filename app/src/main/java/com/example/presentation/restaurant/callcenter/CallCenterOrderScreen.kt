@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -142,7 +143,7 @@ fun CallCenterOrderScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(GemSize.cardRadius))
-                    .border(1.5.dp, GemColor.Lime, RoundedCornerShape(GemSize.cardRadius))
+                    .dashedBorder(GemColor.Lime, RoundedCornerShape(GemSize.cardRadius))
                     .clickable(enabled = !isReadingPhoto, onClick = onPickPhoto)
                     .padding(vertical = 22.dp)
                     .testTag("call_center_photo_btn"),
@@ -377,6 +378,8 @@ fun CallCenterOrderScreen(
                 text = if (submitting) "جارٍ الإرسال…" else "تأكيد وإرسال للكابتن",
                 icon = Icons.Filled.Send,
                 enabled = !submitting,
+                cornerRadius = 18.dp,
+                iconAtEnd = true,
                 onClick = onSubmit,
                 modifier = Modifier.testTag("call_center_submit")
             )
@@ -495,3 +498,26 @@ private fun DetailRow(
         )
     }
 }
+
+/** A dashed rounded outline, the way the design draws the upload area. */
+private fun Modifier.dashedBorder(color: Color, shape: androidx.compose.ui.graphics.Shape): Modifier =
+    this.drawBehind {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+            width = 1.5.dp.toPx(),
+            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                floatArrayOf(9.dp.toPx(), 7.dp.toPx())
+            )
+        )
+        when (outline) {
+            is androidx.compose.ui.graphics.Outline.Rounded -> drawRoundRect(
+                color = color,
+                topLeft = outline.roundRect.topLeft,
+                size = outline.roundRect.size,
+                cornerRadius = outline.roundRect.topRight.x,
+                style = stroke
+            )
+            is androidx.compose.ui.graphics.Outline.Generic -> drawPath(outline.path, color, style = stroke)
+            else -> Unit
+        }
+    }

@@ -152,6 +152,8 @@ fun ReconnectScreen(
             GemLimeButton(
                 text = "رفع الطلب ووكّل",
                 icon = Icons.Filled.Refresh,
+                cornerRadius = 18.dp,
+                iconAtEnd = true,
                 onClick = onRetry,
                 modifier = Modifier.testTag("reconnect_retry_btn")
             )

@@ -246,6 +246,10 @@ fun GemLimeButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    /** A pill on most screens; designs that draw a rounded rectangle pass their radius. */
+    cornerRadius: androidx.compose.ui.unit.Dp = GemSize.buttonHeight / 2,
+    /** True when the design puts the icon after the label (the trailing end in this app). */
+    iconAtEnd: Boolean = false,
     onClick: () -> Unit
 ) {
     val bg = if (enabled) GemColor.Lime else GemColor.Lime.copy(alpha = 0.35f)
@@ -253,17 +257,21 @@ fun GemLimeButton(
         modifier = modifier
             .fillMaxWidth()
             .height(GemSize.buttonHeight)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(cornerRadius))
             .background(bg)
             .clickable(enabled = enabled, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon != null) {
+        if (icon != null && !iconAtEnd) {
             Icon(icon, contentDescription = null, tint = GemColor.OnLime, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
         Text(text = text, style = GemType.button.copy(color = GemColor.OnLime))
+        if (icon != null && iconAtEnd) {
+            Spacer(Modifier.width(8.dp))
+            Icon(icon, contentDescription = null, tint = GemColor.OnLime, modifier = Modifier.size(20.dp))
+        }
     }
 }
 
