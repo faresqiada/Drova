@@ -31,6 +31,9 @@ interface AdminRepository {
     ): DrovaResult<Unit>
     suspend fun approveRoleRequest(requestId: String, adminUid: String): DrovaResult<Unit>
     suspend fun rejectRoleRequest(requestId: String, reason: String, adminUid: String): DrovaResult<Unit>
+
+    /** Closes a delivered order: DELIVERED -> COMPLETED, the only order transition an admin makes. */
+    suspend fun completeDeliveredOrder(orderId: String): DrovaResult<Unit>
 }
 
 data class EligibleCaptain(

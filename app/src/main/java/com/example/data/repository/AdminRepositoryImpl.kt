@@ -280,6 +280,47 @@ class AdminRepositoryImpl(
         }
     }
 
+    override suspend fun completeDeliveredOrder(orderId: String): DrovaResult<Unit> {
+        if (orderId.isBlank()) {
+            return orderError("معرّف الطلب غير موجود.", "The order id is missing.")
+        }
+        return try {
+            firestore.runTransaction { transaction ->
+                val reference = firestore.collection("orders").document(orderId)
+                val snapshot = transaction.get(reference)
+                if (!snapshot.exists()) {
+                    throw OrderCompletionException("الطلب غير موجود.", "The order does not exist.")
+                }
+                if (snapshot.getString("status")?.uppercase() != "DELIVERED") {
+                    throw OrderCompletionException(
+                        "الطلب مش في حالة «تم التوصيل»، فمش ممكن يتقفل.",
+                        "The order is not in the DELIVERED state, so it cannot be closed."
+                    )
+                }
+                transaction.update(reference, mapOf(
+                    "status" to "COMPLETED",
+                    "updatedAt" to FieldValue.serverTimestamp()
+                ))
+                null
+            }.await()
+            DrovaResult.Success(Unit)
+        } catch (error: OrderCompletionException) {
+            orderError(error.messageAr, error.messageEn)
+        } catch (error: FirebaseFirestoreException) {
+            orderError("رفض Firebase العملية أو تعذر الاتصال به.", "Firebase rejected the operation or could not be reached.", error)
+        } catch (error: Exception) {
+            orderError("فشل إكمال الطلب.", "Completing the order failed.", error)
+        }
+    }
+
+    private fun orderError(messageAr: String, messageEn: String, cause: Throwable? = null): DrovaResult.Error =
+        DrovaResult.Error(DrovaError.Domain.ValidationFailed("order_completion", messageEn), messageAr, messageEn, cause)
+
+    private class OrderCompletionException(
+        val messageAr: String,
+        val messageEn: String
+    ) : IllegalStateException()
+
     private fun roleRequestError(messageAr: String, messageEn: String, cause: Throwable? = null): DrovaResult.Error =
         DrovaResult.Error(DrovaError.Domain.ValidationFailed("role_request", messageEn), messageAr, messageEn, cause)
 

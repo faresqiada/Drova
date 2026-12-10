@@ -57,6 +57,7 @@ private class FakeAdminRepository : AdminRepository {
     override suspend fun rejectAssignmentRequest(requestId: String, reason: String, adminUid: String): DrovaResult<Unit> = DrovaResult.Success(Unit)
     override suspend fun approveRoleRequest(requestId: String, adminUid: String): DrovaResult<Unit> = DrovaResult.Success(Unit)
     override suspend fun rejectRoleRequest(requestId: String, reason: String, adminUid: String): DrovaResult<Unit> = DrovaResult.Success(Unit)
+    override suspend fun completeDeliveredOrder(orderId: String): DrovaResult<Unit> = DrovaResult.Success(Unit)
 }
 
 private class FakeAuthRepository(private val admin: Boolean) : AuthRepository {

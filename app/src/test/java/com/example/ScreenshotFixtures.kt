@@ -376,6 +376,8 @@ class ScreenshotAdminRepository : AdminRepository {
         adminUid: String
     ): DrovaResult<Unit> = notAvailable()
 
+    override suspend fun completeDeliveredOrder(orderId: String): DrovaResult<Unit> = notAvailable()
+
     private fun notAvailable(): DrovaResult<Nothing> = DrovaResult.Error(
         error = DrovaError.Domain.ValidationFailed("screenshot", "not available in the preview"),
         messageAr = "غير متاح في العرض",

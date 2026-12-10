@@ -127,6 +127,19 @@ class AdminViewModel(
         }
     }
 
+    /** Admin closes a delivered order; the rules allow only DELIVERED -> COMPLETED. */
+    fun completeDeliveredOrder(orderId: String) {
+        if (orderId.isBlank()) return
+        viewModelScope.launch {
+            _operationState.value = AdminOperationState.Loading
+            when (val result = adminRepository.completeDeliveredOrder(orderId)) {
+                is DrovaResult.Success -> _operationState.value = AdminOperationState.Success("تم إغلاق الطلب كمكتمل.")
+                is DrovaResult.Error -> _operationState.value = AdminOperationState.Failure(result.messageAr)
+                else -> _operationState.value = AdminOperationState.Failure("فشل إكمال الطلب.")
+            }
+        }
+    }
+
     fun clearOperationState() {
         _operationState.value = AdminOperationState.Idle
     }

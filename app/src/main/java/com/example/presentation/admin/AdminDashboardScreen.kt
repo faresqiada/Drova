@@ -147,6 +147,7 @@ fun AdminDashboardScreen(
                     onRejectAssignment = viewModel::rejectAssignment,
                     onApproveRoleRequest = viewModel::approveRoleRequest,
                     onRejectRoleRequest = viewModel::rejectRoleRequest,
+                    onCompleteOrder = viewModel::completeDeliveredOrder,
                     onClearOperationState = viewModel::clearOperationState,
                     onBack = viewModel::closeRecord,
                     modifier = Modifier.padding(padding)
@@ -349,6 +350,7 @@ private fun AdminRecordDetail(
     onRejectAssignment: (String, String) -> Unit,
     onApproveRoleRequest: (String) -> Unit,
     onRejectRoleRequest: (String, String) -> Unit,
+    onCompleteOrder: (String) -> Unit,
     onClearOperationState: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -358,6 +360,8 @@ private fun AdminRecordDetail(
         record.fields.containsKey("requestedCaptainCount")
     val isPendingRoleRequest = record.text("status")?.uppercase() == "PENDING" &&
         record.text("requestedRole")?.uppercase() in setOf("CAPTAIN", "RESTAURANT")
+    val isDelivered = record.text("status")?.uppercase() == "DELIVERED"
+    var showCompleteDialog by remember(record.id) { mutableStateOf(false) }
     var selectedCaptainIds by remember(record.id) { mutableStateOf<Set<String>>(emptySet()) }
     var rejectionReason by remember(record.id) { mutableStateOf("") }
     var showApproveDialog by remember(record.id) { mutableStateOf(false) }
@@ -391,6 +395,32 @@ private fun AdminRecordDetail(
                     )
                 }
             }
+            if (isDelivered) {
+                item {
+                    Surface(
+                        color = DrovaSurface,
+                        shape = RoundedCornerShape(20.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, DrovaBorder),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("الطلب وصل للعميل. الإغلاق هو الخطوة الأخيرة.", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Button(
+                                enabled = operationState !is AdminOperationState.Loading,
+                                onClick = { showCompleteDialog = true },
+                                modifier = Modifier.testTag("admin_complete_order_btn")
+                            ) {
+                                Text("إغلاق الطلب كمكتمل")
+                            }
+                            when (operationState) {
+                                is AdminOperationState.Failure -> Text(operationState.message, color = Color(0xFFB3261E), fontSize = 12.sp)
+                                is AdminOperationState.Success -> Text(operationState.message, color = Color(0xFF1B7A3D), fontSize = 12.sp)
+                                else -> Unit
+                            }
+                        }
+                    }
+                }
+            }
             // Admin can take either end of the walkie on any order
             if (!record.text("captainId").isNullOrBlank() && !record.text("restaurantId").isNullOrBlank()) {
                 item {
@@ -421,6 +451,17 @@ private fun AdminRecordDetail(
         }
     }
 
+    if (showCompleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showCompleteDialog = false },
+            title = { Text("إغلاق الطلب كمكتمل؟") },
+            text = { Text("هيتقفل الطلب ويظهر في سجل العميل كمكتمل. مفيش رجوع بعد كده.") },
+            confirmButton = {
+                TextButton(onClick = { showCompleteDialog = false; onCompleteOrder(record.id) }) { Text("إغلاق الطلب") }
+            },
+            dismissButton = { TextButton(onClick = { showCompleteDialog = false }) { Text("إلغاء") } }
+        )
+    }
     if (showApproveDialog) {
         AlertDialog(
             onDismissRequest = { showApproveDialog = false },

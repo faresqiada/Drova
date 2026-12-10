@@ -183,12 +183,14 @@ class CustomerViewModel(
     // ==========================================
     val allOrders: StateFlow<List<Order>> = orderRepository.allOrders
 
+    // A delivered order is finished from the customer's point of view: the captain handed it over,
+    // so it belongs in the history rather than in "orders on the way".
     val activeCustomerOrders: StateFlow<List<Order>> = allOrders.map { list ->
-        list.filter { !it.status.isTerminal }
+        list.filter { !it.status.isTerminal && it.status != OrderStatus.DELIVERED }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val pastCustomerOrders: StateFlow<List<Order>> = allOrders.map { list ->
-        list.filter { it.status.isTerminal }
+        list.filter { it.status.isTerminal || it.status == OrderStatus.DELIVERED }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Single order for tracking/detail view
