@@ -232,10 +232,28 @@ class RestaurantViewModel(
         }
     }
 
-    fun submitDeliveryRequest(zone: String) {
+    fun submitDeliveryRequest(
+        zone: String,
+        customerName: String,
+        customerPhone: String,
+        addressDetails: String,
+        orderDetails: String,
+        paymentMethod: PaymentMethod
+    ) {
         val restaurant = restaurantData.value
         if (restaurant == null || zone.isBlank()) {
             _deliveryRequestState.value = DeliveryRequestState.Error("بيانات المطعم أو منطقة التوصيل غير متاحة.")
+            return
+        }
+        // The captain drives to a person, so the name, the number and the full address are required.
+        val name = customerName.trim()
+        val phone = customerPhone.trim()
+        val address = addressDetails.trim()
+        val details = orderDetails.trim()
+        if (name.isEmpty() || phone.filter { it.isDigit() }.length < 10 || address.isEmpty() || details.isEmpty()) {
+            _deliveryRequestState.value = DeliveryRequestState.Error(
+                "اكتب اسم العميل ورقم صحيح والعنوان بالتفصيل وتفاصيل الطلب."
+            )
             return
         }
         _deliveryRequestState.value = DeliveryRequestState.Loading
@@ -245,10 +263,10 @@ class RestaurantViewModel(
                 id = "restaurant_delivery_${now}_${UUID.randomUUID().toString().take(8)}",
                 orderNumber = "RD-${now.toString().takeLast(8)}",
                 customerId = "",
-                customerName = "طلب دليفري من المطعم",
-                customerPhone = "",
-                deliveryAddressAr = zone,
-                deliveryAddressEn = zone,
+                customerName = name,
+                customerPhone = phone,
+                deliveryAddressAr = "$zone — $address",
+                deliveryAddressEn = "$zone — $address",
                 deliveryCoordinates = null,
                 restaurantId = restaurant.id,
                 restaurantNameAr = restaurant.nameAr,
@@ -268,6 +286,9 @@ class RestaurantViewModel(
                 createdAtFormatted = currentFormattedTime(),
                 estimatedArrivalMin = 0,
                 specialInstructions = "RESTAURANT_DELIVERY|zone=$zone",
+                orderDetails = details,
+                paymentMethod = paymentMethod,
+                paymentStatus = if (paymentMethod == PaymentMethod.CASH_ON_DELIVERY) PaymentStatus.PENDING else PaymentStatus.PAID,
                 requestType = "RESTAURANT_DELIVERY",
                 deliveryZone = zone,
                 timeline = listOf(
@@ -290,7 +311,7 @@ class RestaurantViewModel(
                         RestaurantAlert(
                             titleAr = "تم إرسال طلب الكابتن",
                             titleEn = "Captain request sent",
-                            messageAr = "طلب دليفري حقيقي اتفتح لمنطقة $zone — رايح الأول لكباتن الوردية، وبعد دقيقة لكل الكباتن لو محدش قبل",
+                            messageAr = "طلب دليفري حقيقي اتفتح لمنطقة $zone (${paymentMethod.titleAr}) — رايح الأول لكباتن الوردية، وبعد دقيقة لكل الكباتن لو محدش قبل",
                             messageEn = "A real delivery request was created for $zone",
                             type = AlertType.SUCCESS
                         )

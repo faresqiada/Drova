@@ -132,6 +132,20 @@ data class Order(
     val estimatedArrivalMin: Int = 30,
     val estimatedDeliveryTimeFormatted: String = "",
     val specialInstructions: String = "",
+    /** What the order actually is, written by whoever raised it (restaurant or call centre). */
+    val orderDetails: String = "",,
+    /** True when this order is the restaurant asking DROVA for a captain. */
+    val isRestaurantDelivery: Boolean
+        get() = requestType == "RESTAURANT_DELIVERY"
+
+    /** Notes as a person should read them: the machine marker is stripped. */
+    val visibleNotes: String
+        get() = specialInstructions
+            .split("|")
+            .filterNot { it.startsWith("RESTAURANT_DELIVERY") || it.startsWith("zone=") }
+            .joinToString(" ")
+            .trim()
+
     /** Optional discriminator for flows that reuse the canonical order pipeline. */
     val requestType: String = "",
     /** Optional restaurant-selected delivery zone for restaurant-originated requests. */

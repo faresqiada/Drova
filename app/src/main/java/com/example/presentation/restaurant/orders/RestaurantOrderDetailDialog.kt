@@ -240,7 +240,30 @@ fun RestaurantOrderDetailDialog(
                                 )
                             }
 
-                            if (order.specialInstructions.isNotBlank()) {
+                            if (order.orderDetails.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = DrovaTurquoiseContainer,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp)) {
+                                        Text(
+                                            text = "تفاصيل الطلب",
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                color = DrovaTurquoiseHover
+                                            )
+                                        )
+                                        Text(
+                                            text = drovaLocalizeDigits(order.orderDetails),
+                                            style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextPrimary)
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (order.visibleNotes.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
@@ -259,7 +282,7 @@ fun RestaurantOrderDetailDialog(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "ملاحظات العميل: ${order.specialInstructions}",
+                                            text = "ملاحظات العميل: ${order.visibleNotes}",
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = DrovaWarningText

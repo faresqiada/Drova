@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
 import com.example.domain.model.Order
+import com.example.domain.model.PaymentMethod
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.Restaurant
 import com.example.presentation.restaurant.*
@@ -59,6 +60,11 @@ fun RestaurantDashboardTab(
     var selectedDeliveryCity by remember { mutableStateOf(DrovaDeliveryAreaGroups.first().cityAr) }
     var selectedDeliveryArea by remember { mutableStateOf(DrovaDeliveryAreaGroups.first().areas.first()) }
     var deliveryZoneQuery by remember { mutableStateOf("") }
+    var requestCustomerName by remember { mutableStateOf("") }
+    var requestCustomerPhone by remember { mutableStateOf("") }
+    var requestAddressDetails by remember { mutableStateOf("") }
+    var requestOrderDetails by remember { mutableStateOf("") }
+    var requestPaymentMethod by remember { mutableStateOf(PaymentMethod.CASH_ON_DELIVERY) }
     val deliveryRequestState by restaurantViewModel.deliveryRequestState.collectAsState()
 
     // Dialog for full order details
@@ -394,76 +400,165 @@ fun RestaurantDashboardTab(
     }
 
     if (showDeliveryZoneDialog) {
+        val canSubmit = requestCustomerName.trim().isNotEmpty() &&
+            requestCustomerPhone.filter { it.isDigit() }.length >= 10 &&
+            requestAddressDetails.trim().isNotEmpty() &&
+            requestOrderDetails.trim().isNotEmpty() &&
+            deliveryRequestState !is DeliveryRequestState.Loading
         AlertDialog(
             onDismissRequest = { if (deliveryRequestState !is DeliveryRequestState.Loading) showDeliveryZoneDialog = false },
-            title = { Text(if (isAr) "اختر منطقة التوصيل" else "Choose delivery zone") },
+            title = { Text(if (isAr) "طلب دليفري للكابتن" else "Request a captain") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = deliveryZoneQuery,
-                        onValueChange = { deliveryZoneQuery = it },
-                        label = { Text(if (isAr) "دوّر على منطقتك" else "Search your area") },
-                        singleLine = true,
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("delivery_zone_search")
-                    )
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 460.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item(key = "customer_name") {
+                        OutlinedTextField(
+                            value = requestCustomerName,
+                            onValueChange = { requestCustomerName = it },
+                            label = { Text(if (isAr) "اسم العميل" else "Customer name") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("delivery_customer_name")
+                        )
+                    }
+                    item(key = "customer_phone") {
+                        OutlinedTextField(
+                            value = requestCustomerPhone,
+                            onValueChange = { requestCustomerPhone = it },
+                            label = { Text(if (isAr) "رقم العميل" else "Customer phone") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("delivery_customer_phone")
+                        )
+                    }
+                    item(key = "order_details") {
+                        OutlinedTextField(
+                            value = requestOrderDetails,
+                            onValueChange = { requestOrderDetails = it },
+                            label = { Text(if (isAr) "تفاصيل الطلب" else "Order details") },
+                            minLines = 2,
+                            modifier = Modifier.fillMaxWidth().testTag("delivery_order_details")
+                        )
+                    }
+                    item(key = "address_details") {
+                        OutlinedTextField(
+                            value = requestAddressDetails,
+                            onValueChange = { requestAddressDetails = it },
+                            label = { Text(if (isAr) "العنوان بالتفصيل (شارع، عمارة، دور)" else "Full address (street, building, floor)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("delivery_address_details")
+                        )
+                    }
+                    item(key = "payment_title") {
+                        Text(
+                            text = if (isAr) "طريقة الدفع" else "Payment method",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, color = DrovaTextPrimary)
+                        )
+                    }
+                    item(key = "payment_cash") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                requestPaymentMethod = PaymentMethod.CASH_ON_DELIVERY
+                            },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = requestPaymentMethod == PaymentMethod.CASH_ON_DELIVERY,
+                                onClick = { requestPaymentMethod = PaymentMethod.CASH_ON_DELIVERY }
+                            )
+                            Text(
+                                text = if (isAr) "كاش عند الاستلام" else "Cash on delivery",
+                                modifier = Modifier.padding(start = 4.dp)
+                            )
+                        }
+                    }
+                    item(key = "payment_card") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                requestPaymentMethod = PaymentMethod.CREDIT_CARD
+                            },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = requestPaymentMethod == PaymentMethod.CREDIT_CARD,
+                                onClick = { requestPaymentMethod = PaymentMethod.CREDIT_CARD }
+                            )
+                            Text(
+                                text = if (isAr) "فيزا عند الاستلام" else "Card on delivery",
+                                modifier = Modifier.padding(start = 4.dp)
+                            )
+                        }
+                    }
+                    item(key = "zone_search") {
+                        OutlinedTextField(
+                            value = deliveryZoneQuery,
+                            onValueChange = { deliveryZoneQuery = it },
+                            label = { Text(if (isAr) "دوّر على منطقتك" else "Search your area") },
+                            singleLine = true,
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                            modifier = Modifier.fillMaxWidth().testTag("delivery_zone_search")
+                        )
+                    }
                     val query = deliveryZoneQuery.trim()
-                    LazyColumn(modifier = Modifier.heightIn(max = 340.dp)) {
-                        DrovaDeliveryAreaGroups.forEach { group ->
-                            val areas = group.areas.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
-                            if (areas.isEmpty()) return@forEach
-                            item(key = "city_${group.cityAr}") {
-                                Text(
-                                    text = group.cityAr,
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = DrovaTurquoiseHover
-                                    ),
-                                    modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                    DrovaDeliveryAreaGroups.forEach { group ->
+                        val areas = group.areas.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
+                        if (areas.isEmpty()) return@forEach
+                        item(key = "city_${group.cityAr}") {
+                            Text(
+                                text = group.cityAr,
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = DrovaTurquoiseHover
+                                ),
+                                modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                            )
+                        }
+                        items(areas, key = { "${group.cityAr}_$it" }) { area ->
+                            val isSelected = selectedDeliveryCity == group.cityAr && selectedDeliveryArea == area
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedDeliveryCity = group.cityAr
+                                        selectedDeliveryArea = area
+                                    },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = {
+                                        selectedDeliveryCity = group.cityAr
+                                        selectedDeliveryArea = area
+                                    }
                                 )
-                            }
-                            items(areas, key = { "${group.cityAr}_$it" }) { area ->
-                                val isSelected = selectedDeliveryCity == group.cityAr && selectedDeliveryArea == area
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            selectedDeliveryCity = group.cityAr
-                                            selectedDeliveryArea = area
-                                        },
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    RadioButton(
-                                        selected = isSelected,
-                                        onClick = {
-                                            selectedDeliveryCity = group.cityAr
-                                            selectedDeliveryArea = area
-                                        }
-                                    )
-                                    Text(area, modifier = Modifier.padding(start = 4.dp))
-                                }
+                                Text(area, modifier = Modifier.padding(start = 4.dp))
                             }
                         }
                     }
-                    Text(
-                        text = if (isAr) "المختار: ${deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea)}"
-                        else "Selected: $selectedDeliveryCity — $selectedDeliveryArea",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaTextPrimary
+                    item(key = "selected_zone") {
+                        Text(
+                            text = if (isAr) "المختار: ${deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea)}"
+                            else "Selected: $selectedDeliveryCity — $selectedDeliveryArea",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = DrovaTextPrimary
+                            )
                         )
-                    )
+                    }
                 }
             },
             confirmButton = {
                 TextButton(
-                    enabled = deliveryRequestState !is DeliveryRequestState.Loading,
+                    enabled = canSubmit,
                     onClick = {
                         showDeliveryZoneDialog = false
                         restaurantViewModel.submitDeliveryRequest(
-                            deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea)
+                            zone = deliveryZoneLabel(selectedDeliveryCity, selectedDeliveryArea),
+                            customerName = requestCustomerName,
+                            customerPhone = requestCustomerPhone,
+                            addressDetails = requestAddressDetails,
+                            orderDetails = requestOrderDetails,
+                            paymentMethod = requestPaymentMethod
                         )
                     }
                 ) { Text(if (deliveryRequestState is DeliveryRequestState.Loading) "جارٍ الإرسال…" else "طلب كابتن") }

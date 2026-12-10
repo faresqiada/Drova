@@ -645,7 +645,7 @@ fun CaptainActiveTripTab(
                             style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                         )
 
-                        if (task.specialInstructions.isNotEmpty()) {
+                        if (task.visibleNotes.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
@@ -665,7 +665,7 @@ fun CaptainActiveTripTab(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "ملاحظات: ${task.specialInstructions}",
+                                        text = "ملاحظات: ${task.visibleNotes}",
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             color = DrovaTextPrimary,
                                             fontWeight = FontWeight.Medium
