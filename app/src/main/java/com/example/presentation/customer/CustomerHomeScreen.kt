@@ -51,6 +51,7 @@ fun CustomerHomeScreen(
     val currentUser by customerViewModel.currentUser.collectAsState()
     val selectedAddress by customerViewModel.selectedAddress.collectAsState()
     val savedAddresses by customerViewModel.savedAddresses.collectAsState()
+    val hasDeliveryAddress by customerViewModel.hasDeliveryAddress.collectAsState()
     val cartItemCount by customerViewModel.cartItemCount.collectAsState()
     val cartSubtotal by customerViewModel.cartSubtotalEgp.collectAsState()
     val activeOrders by customerViewModel.activeCustomerOrders.collectAsState()
@@ -81,6 +82,7 @@ fun CustomerHomeScreen(
                 CustomerMainTopBar(
                     selectedAddressLabel = selectedAddress.labelAr,
                     selectedAddressDistrict = selectedAddress.districtAr,
+                    hasAddress = hasDeliveryAddress,
                     cartItemCount = cartItemCount,
                     hasOrderUpdate = activeOrders.isNotEmpty(),
                     onAddressClick = { showAddressSelectorSheet = true },
@@ -315,6 +317,7 @@ fun CustomerHomeScreen(
 private fun CustomerMainTopBar(
     selectedAddressLabel: String,
     selectedAddressDistrict: String,
+    hasAddress: Boolean,
     cartItemCount: Int,
     hasOrderUpdate: Boolean,
     onAddressClick: () -> Unit,
@@ -350,7 +353,10 @@ private fun CustomerMainTopBar(
                 Text("التوصيل إلى", style = GemType.small.copy(fontSize = 11.sp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (selectedAddressDistrict.isBlank()) selectedAddressLabel
+                        // With no address saved yet the header asks for one instead of
+                        // printing the empty-state label as if it were a place.
+                        text = if (!hasAddress) "حدد عنوان التوصيل"
+                        else if (selectedAddressDistrict.isBlank()) selectedAddressLabel
                         else "$selectedAddressLabel، $selectedAddressDistrict",
                         style = GemType.bodyStrong.copy(fontSize = 15.sp),
                         maxLines = 1,

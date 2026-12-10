@@ -262,15 +262,17 @@ private fun HomeBanner() {
             painter = painterResource(R.drawable.mascot_drova),
             contentDescription = "DROVA",
             modifier = Modifier
-                .align(Alignment.BottomStart)
+                .align(Alignment.BottomEnd)
                 .height(148.dp)
                 .width(132.dp),
             contentScale = ContentScale.Crop
         )
+        // Wordmark on the leading (right) side, mascot on the trailing (left) side, as the
+        // approved banner is composed.
         Row(
             modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 18.dp),
+                .align(Alignment.CenterStart)
+                .padding(start = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
