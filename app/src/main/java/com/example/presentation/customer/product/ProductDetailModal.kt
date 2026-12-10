@@ -55,6 +55,7 @@ import com.example.core.designsystem.GemType
 import com.example.core.designsystem.hasRating
 import com.example.core.designsystem.drovaRatingLabel
 import com.example.core.designsystem.drovaCount
+import com.example.core.designsystem.drovaLineTotal
 import com.example.core.designsystem.drovaDishPhoto
 import com.example.core.designsystem.drovaPrice0
 import com.example.domain.model.MenuItem
@@ -80,7 +81,7 @@ fun ProductDetailModal(
 ) {
     var quantity by remember { mutableStateOf(1) }
     var specialNotes by remember { mutableStateOf("") }
-    val totalPrice = remember(quantity, item.price) { quantity * item.price }
+    val totalPrice = remember(quantity, item.price) { drovaLineTotal(item.price, quantity) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -148,7 +149,7 @@ fun ProductDetailModal(
                         tint = GemColor.Text,
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(10.dp))
                     Text(
                         text = item.nameAr,
                         style = GemType.cardTitle.copy(fontSize = 20.sp),

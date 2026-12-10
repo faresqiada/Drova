@@ -172,11 +172,16 @@ fun CartScreen(
                                     Text(restaurant.nameAr, style = GemType.cardTitle, maxLines = 1)
                                     Spacer(Modifier.height(2.dp))
                                     Text(
-                                        text = "${restaurant.addressAr} — " +
-                                            drovaDeliveryWindow(restaurant.deliveryTimeMin),
+                                        text = restaurant.addressAr,
                                         style = GemType.small.copy(fontSize = 12.sp),
-                                        maxLines = 2,
+                                        maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = drovaDeliveryWindow(restaurant.deliveryTimeMin),
+                                        style = GemType.small.copy(fontSize = 12.sp, color = GemColor.Lime),
+                                        maxLines = 1
                                     )
                                 }
                             }

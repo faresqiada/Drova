@@ -7,6 +7,8 @@ import com.example.core.designsystem.DROVA_PLATFORM_FEE_LABEL
 import com.example.core.designsystem.DrovaRtlProvider
 import com.example.core.designsystem.drovaDeliveryValue
 import com.example.core.designsystem.drovaPrice
+import com.example.core.designsystem.drovaOrderNumber
+import com.example.core.designsystem.drovaLineTotal
 import com.example.core.designsystem.drovaRatingLabel
 import com.example.core.designsystem.drovaTotalLabel
 import com.example.core.designsystem.hasRating
@@ -94,6 +96,55 @@ class DrovaReviewFixTest {
         assertEquals("\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0628\u062f\u0648\u0646 \u0627\u0644\u062a\u0648\u0635\u064a\u0644", withoutAddress)
         assertFalse("the total calls itself final with no address", withoutAddress == "\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a")
         assertEquals("\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a", drovaTotalLabel(hasAddress = true))
+    }
+
+    @Test
+    fun theHashSitsBeforeTheDigitsInAnIsolatedLeftToRightRun() {
+        val printed = drovaOrderNumber("4702")
+        assertEquals("\u2066#\u0664\u0667\u0660\u0662\u2069", printed)
+        assertTrue(printed.indexOf('#') < printed.indexOf('\u0664'))
+    }
+
+    @Test
+    fun aLineTotalIsTheMenuPriceTimesTheQuantity() {
+        assertEquals(420.0, drovaLineTotal(420.0, 1), 0.0)
+        assertEquals(1040.0, drovaLineTotal(520.0, 2), 0.0)
+        assertEquals(1860.0, drovaLineTotal(620.0, 3), 0.0)
+        assertEquals(3320.0, drovaLineTotal(420.0, 1) + drovaLineTotal(520.0, 2) + drovaLineTotal(620.0, 3), 0.0)
+    }
+
+    @Test
+    fun theFirstMenuItemPriceMatchesItsAddToCartTotalAtQuantityOne() {
+        val item = com.example.data.seed.CnmnFactorySeed.restaurant.menu.first()
+        assertEquals(item.price, drovaLineTotal(item.price, 1), 0.0)
+        assertEquals(drovaPrice(item.price), drovaPrice(drovaLineTotal(item.price, 1)))
+    }
+
+    @Test
+    fun theRestaurantOrderSheetTotalTiesToItsComponents() {
+        val order = ScreenshotOrders.all.first { it.status == OrderStatus.CREATED }
+        val lines = order.items.sumOf { it.totalEgp }
+        assertEquals(120.0 + 220.0, lines, 0.0)
+        assertEquals(lines + order.deliveryFeeEgp + order.platformFeeEgp, order.totalEgp, 0.0)
+        assertEquals(drovaPrice(360.0), drovaPrice(order.totalEgp))
+    }
+
+    @Test
+    fun everyStatusLabelComesFromOneSourceAndTheKitchenIsSpelledRight() {
+        assertEquals("\u0641\u064a \u0627\u0644\u0645\u0637\u0628\u062e", OrderStatus.PREPARING.badgeLabelAr)
+        for (status in OrderStatus.values()) {
+            assertFalse(status.badgeLabelAr.isBlank())
+            assertFalse(status.badgeLabelAr.contains("\u0627\u0644\u0645\u0637\u064a\u0628\u062e"))
+            assertFalse(status.badgeLabelAr.contains("\u0627\u0644\u0645\u0637\u0628\u0639"))
+        }
+    }
+
+    @Test
+    fun theReconnectHeadlineIsExactlyMataqlaqsh() {
+        composeTestRule.setContent {
+            DrovaTheme { DrovaRtlProvider { ReconnectScreen(lastSyncLabel = "x", onRetry = {}, onSignInAgain = {}, onBack = {}) } }
+        }
+        composeTestRule.onNodeWithText("\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u062a\u0642\u0641\u0644 \u0642\u0628\u0644 \u0645\u0627 \u0627\u0644\u0637\u0644\u0628 \u064a\u062a\u0633\u062c\u0644\u060c \u0645\u062a\u0642\u0644\u0642\u0634").assertIsDisplayed()
     }
 
     // ---- one name for the 5 EGP fee ----

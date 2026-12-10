@@ -169,6 +169,12 @@ fun drovaPrice0(amount: Double, currency: String = "ج.م"): String = drovaPrice
 fun drovaRatingLabel(rating: Double): String =
     if (rating > 0.0) drovaDigits(String.format(Locale.US, "%.1f", rating)) else "جديد"
 
+/** An order number as written on screen: the hash sits left of the digits, in any text direction. */
+fun drovaOrderNumber(orderNumber: String): String = "\u2066#" + drovaLocalizeDigits(orderNumber) + "\u2069"
+
+/** What one cart line costs: the menu price times the quantity, the one rule every screen uses. */
+fun drovaLineTotal(price: Double, quantity: Int): Double = price * quantity
+
 /** True when a rating carries a real number, so the screens know whether to draw it at all. */
 fun hasRating(rating: Double): Boolean = rating > 0.0
 

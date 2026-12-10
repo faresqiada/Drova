@@ -50,6 +50,7 @@ import com.example.core.designsystem.GemStatusPill
 import com.example.core.designsystem.GemType
 import com.example.core.designsystem.drovaCount
 import com.example.core.designsystem.drovaLocalizeDigits
+import com.example.core.designsystem.drovaOrderNumber
 import com.example.core.designsystem.drovaPrice0
 import com.example.domain.model.Order
 import com.example.presentation.customer.CustomerViewModel
@@ -178,7 +179,7 @@ fun CustomerOrdersScreen(
             title = { Text("تلغي الطلب؟", style = GemType.cardTitle) },
             text = {
                 Text(
-                    "الطلب ${drovaLocalizeDigits("#" + order.orderNumber)} هيتلغي ومش هيتحضّر.",
+                    "الطلب ${drovaOrderNumber(order.orderNumber)} هيتلغي ومش هيتحضّر.",
                     style = GemType.small
                 )
             },
@@ -257,7 +258,7 @@ private fun ActiveOrderCard(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "الطلب ${drovaLocalizeDigits("#" + order.orderNumber)} — ${drovaPrice0(order.totalEgp)}",
+            text = "الطلب ${drovaOrderNumber(order.orderNumber)} — ${drovaPrice0(order.totalEgp)}",
             style = GemType.body.copy(color = GemColor.Muted, fontSize = 13.sp)
         )
         Spacer(Modifier.height(2.dp))
@@ -322,7 +323,7 @@ private fun PastOrderCard(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "الطلب ${drovaLocalizeDigits("#" + order.orderNumber)} — ${drovaPrice0(order.totalEgp)}",
+            text = "الطلب ${drovaOrderNumber(order.orderNumber)} — ${drovaPrice0(order.totalEgp)}",
             style = GemType.body.copy(color = GemColor.Muted, fontSize = 13.sp)
         )
         Spacer(Modifier.height(2.dp))

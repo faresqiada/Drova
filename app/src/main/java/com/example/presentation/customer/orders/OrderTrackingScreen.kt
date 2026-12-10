@@ -66,6 +66,7 @@ import com.example.core.designsystem.drovaItemNoun
 import com.example.core.designsystem.drovaLocalizeDigits
 import com.example.core.designsystem.drovaRatingLabel
 import com.example.core.designsystem.hasRating
+import com.example.core.designsystem.drovaOrderNumber
 import com.example.core.designsystem.drovaPrice0
 import com.example.domain.model.Order
 import com.example.domain.model.OrderStatus
@@ -229,7 +230,7 @@ fun OrderTrackingScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "الطلب " + drovaLocalizeDigits("#" + order.orderNumber),
+                                text = "الطلب " + drovaOrderNumber(order.orderNumber),
                                 style = GemType.cardTitle
                             )
                             Spacer(Modifier.height(2.dp))

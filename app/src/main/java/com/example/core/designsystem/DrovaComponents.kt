@@ -385,7 +385,7 @@ fun DrovaStatusBadge(
         OrderStatus.RESTAURANT_CONFIRMED -> Triple(DrovaTurquoiseLight, DrovaTurquoiseHover, DrovaTurquoise)
         OrderStatus.PREPARING -> Triple(Color(0xFFFEF3C7), DrovaWarningText, DrovaWarning)
         OrderStatus.READY_FOR_PICKUP -> Triple(DrovaTurquoiseContainer, DrovaDeepTeal, DrovaTurquoise)
-        OrderStatus.CAPTAIN_ASSIGNED, OrderStatus.PICKED_UP -> Triple(Color(0xFFE0F2FE), DrovaInfoText, DrovaInfo)
+        OrderStatus.CAPTAIN_ASSIGNED, OrderStatus.PICKED_UP -> Triple(GemColor.Chip, GemColor.Text, GemColor.Teal)
         OrderStatus.ON_THE_WAY -> Triple(DrovaTurquoiseLight, DrovaTurquoiseHover, DrovaTurquoise)
         OrderStatus.DELIVERED, OrderStatus.COMPLETED -> Triple(Color(0xFFDCFCE7), DrovaSuccessText, DrovaSuccess)
         OrderStatus.CANCELLED, OrderStatus.REJECTED -> Triple(Color(0xFFFEE2E2), DrovaErrorText, DrovaError)

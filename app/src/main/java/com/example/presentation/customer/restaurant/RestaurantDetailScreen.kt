@@ -95,7 +95,7 @@ fun RestaurantDetailScreen(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = if (cartItemCount > 0) 96.dp else 28.dp)
+            contentPadding = PaddingValues(bottom = if (cartItemCount > 0) 120.dp else 28.dp)
         ) {
             item {
                 HeroHeader(restaurant = restaurant, onBack = { viewModel.navigateBack() })
@@ -161,7 +161,7 @@ fun RestaurantDetailScreen(
                     .background(GemColor.Lime)
                     .clickable { viewModel.navigateToCart() }
                     .testTag("restaurant_cart_bar")
-                    .padding(horizontal = 18.dp),
+                    .padding(horizontal = 26.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(contentAlignment = Alignment.TopEnd) {
@@ -284,12 +284,15 @@ private fun SummaryCard(restaurant: Restaurant, modifier: Modifier = Modifier) {
                 tint = GemColor.Text
             )
             Spacer(Modifier.width(10.dp))
-            StatChip(
-                icon = Icons.Outlined.DeliveryDining,
-                text = drovaPrice0(restaurant.deliveryFeeEgp),
-                tint = GemColor.Text
-            )
-            Spacer(Modifier.width(10.dp))
+            // The fee is named, and left out when the restaurant set none: a bare zero would claim free delivery.
+            if (restaurant.deliveryFeeEgp > 0) {
+                StatChip(
+                    icon = Icons.Outlined.DeliveryDining,
+                    text = "توصيل " + drovaPrice0(restaurant.deliveryFeeEgp),
+                    tint = GemColor.Text
+                )
+                Spacer(Modifier.width(10.dp))
+            }
             if (restaurant.rating >= 4.5) {
                 Box(
                     Modifier
