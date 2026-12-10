@@ -16,8 +16,11 @@ import java.io.File
  * is raw text; the caller parses it and shows it in the form for a person to correct.
  */
 object CallCenterOrderOcr {
-    private const val LANGUAGE = "ara"
+    // Arabic for the sheet's labels and English for the Latin customer names, phone numbers and
+    // amounts that sit on the same page.
+    private const val LANGUAGE = "ara+eng"
     private const val ASSET_TESSDATA = "tessdata"
+    private val MODELS = listOf("ara", "eng")
 
     /**
      * Tesseract reads the model from a real directory, so the Arabic file ships in assets and is
@@ -25,10 +28,13 @@ object CallCenterOrderOcr {
      */
     private fun prepareData(context: Context): File {
         val dataDirectory = File(context.filesDir, "tesseract").apply { mkdirs() }
-        val model = File(File(dataDirectory, ASSET_TESSDATA).apply { mkdirs() }, "$LANGUAGE.traineddata")
-        if (!model.exists() || model.length() == 0L) {
-            context.assets.open("$ASSET_TESSDATA/$LANGUAGE.traineddata").use { input ->
-                model.outputStream().use { output -> input.copyTo(output) }
+        val modelDirectory = File(dataDirectory, ASSET_TESSDATA).apply { mkdirs() }
+        MODELS.forEach { language ->
+            val model = File(modelDirectory, "$language.traineddata")
+            if (!model.exists() || model.length() == 0L) {
+                context.assets.open("$ASSET_TESSDATA/$language.traineddata").use { input ->
+                    model.outputStream().use { output -> input.copyTo(output) }
+                }
             }
         }
         return dataDirectory
