@@ -17,6 +17,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -73,6 +74,9 @@ class DrovaFunctionalFlowsTest {
         override suspend fun updateOrderStatus(orderId: String, newStatus: OrderStatus): DrovaResult<Boolean> =
             setStatus(orderId, newStatus)
 
+        override suspend fun advanceOrderStatus(orderId: String, newStatus: OrderStatus): Boolean =
+            setStatus(orderId, newStatus) is DrovaResult.Success
+
         private fun setStatus(orderId: String, status: OrderStatus, reason: String = ""): DrovaResult<Boolean> {
             val current = orders.value
             val target = current.firstOrNull { it.id == orderId }
@@ -114,6 +118,13 @@ class DrovaFunctionalFlowsTest {
         orderRepository = repo
     )
 
+    /** The screens keep their totals in flows that only tick while someone is watching. */
+    private fun kotlinx.coroutines.test.TestScope.watch(vararg flows: StateFlow<*>) {
+        flows.forEach { flow ->
+            backgroundScope.launch { flow.collect { } }
+        }
+    }
+
     @Test
     fun cartTotalIsSubtotalPlusDeliveryPlusTheServiceFee() = runTest {
         val repo = RecordingOrderRepository()
@@ -121,6 +132,7 @@ class DrovaFunctionalFlowsTest {
         val restaurant = CnmnFactorySeed.restaurant
         viewModel.addToCart(restaurant, restaurant.menu.first(), 2)
         viewModel.addToCart(restaurant, restaurant.menu[1], 1)
+        watch(viewModel.cartSubtotalEgp, viewModel.cartDeliveryFeeEgp, viewModel.cartTotalEgp)
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
 
         val subtotal = viewModel.cartSubtotalEgp.value
@@ -198,6 +210,7 @@ class DrovaFunctionalFlowsTest {
     fun aRestaurantOrderGoesOutWithEveryFieldEmpty() = runTest {
         val repo = RecordingOrderRepository()
         val viewModel = restaurantViewModel(repo)
+        watch(viewModel.restaurantData)
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
 
         viewModel.submitDeliveryRequest(
@@ -222,6 +235,7 @@ class DrovaFunctionalFlowsTest {
         val repo = RecordingOrderRepository()
         val viewModel = restaurantViewModel(repo)
         val confirmed = ScreenshotOrders.all.first { it.status == OrderStatus.RESTAURANT_CONFIRMED }
+        watch(viewModel.restaurantData)
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
 
         viewModel.cancelOrder(confirmed.id)
@@ -235,6 +249,7 @@ class DrovaFunctionalFlowsTest {
         val repo = RecordingOrderRepository()
         val viewModel = restaurantViewModel(repo)
         val fresh = ScreenshotOrders.all.first { it.status == OrderStatus.CREATED }
+        watch(viewModel.restaurantData)
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
 
         viewModel.confirmOrder(fresh.id)
