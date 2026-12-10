@@ -24,13 +24,13 @@ import java.io.File
  * Straight-line distance in km between two points, or null when either side has no coordinates.
  * The captain screens show "المسافة غير متاحة" instead of a made-up number.
  */
-fun straightLineKm(from: com.google.firebase.firestore.GeoPoint?, to: com.google.firebase.firestore.GeoPoint?): Double? {
-    if (from == null || to == null) return null
+fun straightLineKm(fromLat: Double?, fromLon: Double?, toLat: Double?, toLon: Double?): Double? {
+    if (fromLat == null || fromLon == null || toLat == null || toLon == null) return null
     val earthRadiusKm = 6371.0
-    val dLat = Math.toRadians(to.latitude - from.latitude)
-    val dLon = Math.toRadians(to.longitude - from.longitude)
-    val lat1 = Math.toRadians(from.latitude)
-    val lat2 = Math.toRadians(to.latitude)
+    val dLat = Math.toRadians(toLat - fromLat)
+    val dLon = Math.toRadians(toLon - fromLon)
+    val lat1 = Math.toRadians(fromLat)
+    val lat2 = Math.toRadians(toLat)
     val h = Math.pow(Math.sin(dLat / 2), 2.0) +
         Math.cos(lat1) * Math.cos(lat2) * Math.pow(Math.sin(dLon / 2), 2.0)
     return 2 * earthRadiusKm * Math.asin(Math.min(1.0, Math.sqrt(h)))
@@ -58,7 +58,12 @@ fun Order.toDeliveryTask(
         customerName = customerName,
         customerPhone = customerPhone,
         customerAddressAr = deliveryAddressAr,
-        dropoffDistanceKm = dropoffDistanceKm ?: straightLineKm(restaurantCoordinates, deliveryCoordinates),
+        dropoffDistanceKm = dropoffDistanceKm ?: straightLineKm(
+            restaurantCoordinates?.latitude,
+            restaurantCoordinates?.longitude,
+            deliveryCoordinates?.latitude,
+            deliveryCoordinates?.longitude
+        ),
         estimatedTimeMin = estimatedArrivalMin,
         baseEarningsEgp = base,
         bonusEgp = bonus,

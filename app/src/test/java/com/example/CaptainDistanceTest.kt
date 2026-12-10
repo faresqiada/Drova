@@ -1,7 +1,6 @@
 package com.example
 
 import com.example.data.repository.straightLineKm
-import com.google.firebase.firestore.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -15,23 +14,21 @@ class CaptainDistanceTest {
 
     @Test
     fun `no coordinates means no distance`() {
-        assertNull(straightLineKm(null, null))
-        assertNull(straightLineKm(GeoPoint(30.0444, 31.2357), null))
-        assertNull(straightLineKm(null, GeoPoint(31.2001, 29.9187)))
+        assertNull(straightLineKm(null, null, null, null))
+        assertNull(straightLineKm(30.0444, 31.2357, null, null))
+        assertNull(straightLineKm(null, null, 31.2001, 29.9187))
+        assertNull(straightLineKm(30.0444, null, 31.2001, 29.9187))
     }
 
     @Test
     fun `coordinates give the real straight-line distance`() {
         // Cairo (30.0444, 31.2357) to Alexandria (31.2001, 29.9187) is about 180 km.
-        val cairo = GeoPoint(30.0444, 31.2357)
-        val alexandria = GeoPoint(31.2001, 29.9187)
-        val distance = straightLineKm(cairo, alexandria)
+        val distance = straightLineKm(30.0444, 31.2357, 31.2001, 29.9187)
         assertEquals(180.0, distance!!, 5.0)
     }
 
     @Test
     fun `same point is zero km`() {
-        val point = GeoPoint(30.0444, 31.2357)
-        assertEquals(0.0, straightLineKm(point, point)!!, 0.001)
+        assertEquals(0.0, straightLineKm(30.0444, 31.2357, 30.0444, 31.2357)!!, 0.001)
     }
 }
