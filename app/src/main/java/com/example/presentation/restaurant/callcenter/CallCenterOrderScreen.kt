@@ -143,7 +143,7 @@ fun CallCenterOrderScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(GemSize.cardRadius))
-                    .dashedBorder(GemColor.Lime, RoundedCornerShape(GemSize.cardRadius))
+                    .dashedBorder(GemColor.Lime, GemSize.cardRadius)
                     .clickable(enabled = !isReadingPhoto, onClick = onPickPhoto)
                     .padding(vertical = 22.dp)
                     .testTag("call_center_photo_btn"),
@@ -500,24 +500,21 @@ private fun DetailRow(
 }
 
 /** A dashed rounded outline, the way the design draws the upload area. */
-private fun Modifier.dashedBorder(color: Color, shape: androidx.compose.ui.graphics.Shape): Modifier =
-    this.drawBehind {
-        val outline = shape.createOutline(size, layoutDirection, this)
-        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
-            width = 1.5.dp.toPx(),
-            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
-                floatArrayOf(9.dp.toPx(), 7.dp.toPx())
-            )
+private fun Modifier.dashedBorder(
+    color: androidx.compose.ui.graphics.Color,
+    radius: androidx.compose.ui.unit.Dp = 20.dp
+): Modifier = this.drawBehind {
+    val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+        width = 1.5.dp.toPx(),
+        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+            floatArrayOf(9.dp.toPx(), 7.dp.toPx())
         )
-        when (outline) {
-            is androidx.compose.ui.graphics.Outline.Rounded -> drawRoundRect(
-                color = color,
-                topLeft = outline.roundRect.topLeft,
-                size = outline.roundRect.size,
-                cornerRadius = outline.roundRect.topRight.x,
-                style = stroke
-            )
-            is androidx.compose.ui.graphics.Outline.Generic -> drawPath(outline.path, color, style = stroke)
-            else -> Unit
-        }
-    }
+    )
+    drawRoundRect(
+        color = color,
+        topLeft = androidx.compose.ui.geometry.Offset.Zero,
+        size = size,
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius.toPx(), radius.toPx()),
+        style = stroke
+    )
+}
