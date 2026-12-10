@@ -35,4 +35,24 @@ object DrovaPayout {
 
     /** True while the platform takes a cut, so screens can word the deduction honestly. */
     val takesCommission: Boolean get() = COMMISSION_RATE_PERCENT > 0.0
+
+    /** The captain's share of a delivery fee: eighty-five percent, never under twenty-five. */
+    const val CAPTAIN_SHARE_OF_DELIVERY_FEE: Double = 0.85
+    const val CAPTAIN_MINIMUM_EGP: Double = 25.0
+
+    /** Every delivery carries this on top of the share, so a short trip is still worth taking. */
+    const val CAPTAIN_TRIP_BONUS_EGP: Double = 7.5
+
+    /**
+     * What the captain is paid for one delivery: his share of the delivery fee, floored at the
+     * minimum, plus the trip bonus. The order model and the trip the captain is offered both read
+     * this, so the number he sees cannot disagree with the number he is paid.
+     */
+    fun captainEarningsEgp(deliveryFeeEgp: Double): Double =
+        (deliveryFeeEgp * CAPTAIN_SHARE_OF_DELIVERY_FEE).coerceAtLeast(CAPTAIN_MINIMUM_EGP) +
+            CAPTAIN_TRIP_BONUS_EGP
+
+    /** The part of [captainEarningsEgp] that comes from the delivery fee itself. */
+    fun captainBaseEarningsEgp(deliveryFeeEgp: Double): Double =
+        (deliveryFeeEgp * CAPTAIN_SHARE_OF_DELIVERY_FEE).coerceAtLeast(CAPTAIN_MINIMUM_EGP)
 }

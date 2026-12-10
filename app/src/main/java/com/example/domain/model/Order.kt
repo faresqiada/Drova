@@ -199,9 +199,10 @@ data class Order(
     val netRestaurantPayoutEgp: Double get() = DrovaPayout.restaurantPayoutEgp(subtotalEgp)
     
     /**
-     * Estimated earnings for captain (base delivery fee share + bonus)
+     * Estimated earnings for captain (base delivery fee share + bonus), from the one rule in
+     * [DrovaPayout] that the captain's own trip card also uses.
      */
-    val estimatedCaptainEarningsEgp: Double get() = (deliveryFeeEgp * 0.85 + 10.0).coerceAtLeast(25.0)
+    val estimatedCaptainEarningsEgp: Double get() = DrovaPayout.captainEarningsEgp(deliveryFeeEgp)
     
     /**
      * Lifecycle actionability flags

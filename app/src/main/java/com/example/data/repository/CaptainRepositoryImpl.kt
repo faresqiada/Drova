@@ -41,8 +41,8 @@ fun Order.toDeliveryTask(
     pickupDistanceKm: Double? = null,
     dropoffDistanceKm: Double? = null
 ): DeliveryTask {
-    val base = (deliveryFeeEgp * 0.85).coerceAtLeast(25.0)
-    val bonus = 7.5
+    val base = DrovaPayout.captainBaseEarningsEgp(deliveryFeeEgp)
+    val bonus = DrovaPayout.CAPTAIN_TRIP_BONUS_EGP
     val itemsSummary = if (items.isNotEmpty()) {
         items.joinToString(" + ") { "${it.quantity} ${it.nameAr}" }
     } else "طلب طعام جاهز"
