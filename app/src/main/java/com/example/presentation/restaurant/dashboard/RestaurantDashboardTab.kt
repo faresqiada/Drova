@@ -104,7 +104,11 @@ fun RestaurantDashboardTab(
                 val prepared = com.example.data.ocr.OrderPhoto.prepareForUpload(bytes)
                 if (prepared == null) {
                     isReadingPhoto = false
-                    photoReadMessage = if (isAr) "الصورة مش واضحة، جرّب صورة تانية." else "That photo could not be used; try another one."
+                    photoReadMessage = if (isAr) {
+                        "الصورة كبيرة أوي ومقدرتش أصغّرها. جرّب صورة أوضح وأقرب."
+                    } else {
+                        "That photo is too large to prepare. Try a clearer, closer photo."
+                    }
                     return@launch
                 }
                 requestPhotoBytes = prepared

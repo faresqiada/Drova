@@ -80,7 +80,7 @@ fun Order.toDeliveryTask(
         dropoffLatitude = deliveryCoordinates?.latitude,
         dropoffLongitude = deliveryCoordinates?.longitude,
         orderDetails = orderDetails,
-        orderPhotoPath = orderPhotoPath
+        orderPhotoId = orderPhotoId
     )
 }
 

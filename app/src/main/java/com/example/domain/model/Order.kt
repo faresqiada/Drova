@@ -134,8 +134,8 @@ data class Order(
     val specialInstructions: String = "",
     /** What the order actually is, written by whoever raised it (restaurant or call centre). */
     val orderDetails: String = "",
-    /** Storage path of the restaurant's photo of a call-centre order sheet, when there is one. */
-    val orderPhotoPath: String = "",
+    /** Id of the restaurant's photo of a call-centre order sheet in orders/{id}/photos. */
+    val orderPhotoId: String = "",
     /** Optional discriminator for flows that reuse the canonical order pipeline. */
     val requestType: String = "",
     /** Optional restaurant-selected delivery zone for restaurant-originated requests. */

@@ -31,8 +31,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import com.google.firebase.storage.FirebaseStorage
-import com.google.firebase.storage.StorageMetadata
 import kotlinx.coroutines.tasks.await
 import java.io.File
 import java.text.SimpleDateFormat
@@ -51,7 +49,6 @@ class OrderRepositoryImpl(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
     private val pickupProofService: PickupProofService? = null,
-    private val storage: FirebaseStorage = FirebaseStorage.getInstance(),
     private val roleProvider: () -> UserRole = { UserRole.CUSTOMER }
 ) : OrderRepository {
 
@@ -229,17 +226,13 @@ class OrderRepositoryImpl(
             )
         }
         val document = firestore.collection(COLLECTION).document()
-        // The photo's path is part of the order from the moment it is created: the rules let the
-        // restaurant write only a create, so the path can never be added afterwards.
-        val orderPhotoPath = if (orderPhotoBytes != null) {
-            "orders/${document.id}/order-photo/$uid/${UUID.randomUUID()}.jpg"
-        } else {
-            ""
-        }
+        // The photo's id is part of the order from the moment it is created: the rules let the
+        // restaurant write only a create, so it can never be added afterwards.
+        val orderPhotoId = if (orderPhotoBytes != null) UUID.randomUUID().toString() else ""
         val payload = order.copy(
             id = document.id,
             customerId = uid,
-            orderPhotoPath = orderPhotoPath,
+            orderPhotoId = orderPhotoId,
             // A restaurant delivery request is raised ready for a captain; a customer order starts
             // as CREATED and waits for the restaurant to confirm it.
             status = if (isRestaurantDelivery) OrderStatus.READY_FOR_PICKUP else OrderStatus.CREATED
@@ -249,13 +242,16 @@ class OrderRepositoryImpl(
         )
         return try {
             document.set(payload).await()
-            if (orderPhotoBytes != null && orderPhotoPath.isNotBlank()) {
-                // The order exists now, which is what the storage rules check. A failed upload must
-                // not hide a created order: the captain simply sees no photo.
+            if (orderPhotoBytes != null && orderPhotoId.isNotBlank()) {
+                // The order exists now, which is what the rules check. A failed photo write must not
+                // hide a created order: the captain simply sees no photo.
                 runCatching {
-                    storage.reference.child(orderPhotoPath).putBytes(
-                        orderPhotoBytes,
-                        StorageMetadata.Builder().setContentType("image/jpeg").build()
+                    document.collection(PHOTOS_COLLECTION).document(orderPhotoId).set(
+                        mapOf(
+                            "contentType" to "image/jpeg",
+                            "bytes" to android.util.Base64.encodeToString(orderPhotoBytes, android.util.Base64.NO_WRAP),
+                            "createdAt" to FieldValue.serverTimestamp()
+                        )
                     ).await()
                 }
             }
@@ -618,7 +614,7 @@ class OrderRepositoryImpl(
             estimatedDeliveryTimeFormatted = getString("estimatedDeliveryTimeFormatted").orEmpty(),
             specialInstructions = getString("specialInstructions").orEmpty(),
             orderDetails = getString("orderDetails").orEmpty(),
-            orderPhotoPath = getString("orderPhotoPath").orEmpty(),
+            orderPhotoId = getString("orderPhotoId").orEmpty(),
             requestType = getString("requestType").orEmpty(),
             deliveryZone = getString("deliveryZone"),
             dispatchStage = getString("dispatchStage").orEmpty(),
@@ -667,7 +663,7 @@ class OrderRepositoryImpl(
         "estimatedDeliveryTimeFormatted" to estimatedDeliveryTimeFormatted,
         "specialInstructions" to specialInstructions,
         "orderDetails" to orderDetails,
-        "orderPhotoPath" to orderPhotoPath,
+        "orderPhotoId" to orderPhotoId,
         "requestType" to requestType,
         "deliveryZone" to deliveryZone,
         "dispatchStage" to dispatchStage,
@@ -765,5 +761,6 @@ class OrderRepositoryImpl(
 
     private companion object {
         const val COLLECTION = "orders"
+        const val PHOTOS_COLLECTION = "photos"
     }
 }

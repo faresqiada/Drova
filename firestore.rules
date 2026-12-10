@@ -171,6 +171,20 @@ service cloud.firestore {
 
       allow delete: if isAdmin();
 
+      // The restaurant's photo of a call-centre order sheet: one document per photo, written once
+      // by the restaurant that raised the order, read by the people on that order.
+      match /photos/{photoId} {
+        allow read: if isAdmin() || isOrderCustomer(orderId) || isOrderRestaurant(orderId) || isAssignedCaptain(orderId);
+
+        allow create: if isOrderRestaurant(orderId)
+          && request.resource.data.keys().hasOnly(['contentType', 'bytes', 'createdAt'])
+          && request.resource.data.contentType == 'image/jpeg'
+          && request.resource.data.bytes is string
+          && request.resource.data.bytes.size() <= 420000;
+
+        allow update, delete: if isAdmin();
+      }
+
       match /pickupProofs/{proofId} {
         allow read: if isAdmin() || isOrderCustomer(orderId) || isOrderRestaurant(orderId) || isAssignedCaptain(orderId);
 

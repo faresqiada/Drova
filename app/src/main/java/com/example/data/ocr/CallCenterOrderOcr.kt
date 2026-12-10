@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import com.googlecode.tesseract.android.TessBaseAPI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * Reads the text off a photo of a call-centre order sheet, on the device.
@@ -18,13 +19,28 @@ object CallCenterOrderOcr {
     private const val LANGUAGE = "ara"
     private const val ASSET_TESSDATA = "tessdata"
 
+    /**
+     * Tesseract reads the model from a real directory, so the Arabic file ships in assets and is
+     * copied out once. The copy is skipped on later runs.
+     */
+    private fun prepareData(context: Context): File {
+        val dataDirectory = File(context.filesDir, "tesseract").apply { mkdirs() }
+        val model = File(File(dataDirectory, ASSET_TESSDATA).apply { mkdirs() }, "$LANGUAGE.traineddata")
+        if (!model.exists() || model.length() == 0L) {
+            context.assets.open("$ASSET_TESSDATA/$LANGUAGE.traineddata").use { input ->
+                model.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+        return dataDirectory
+    }
+
     /** Returns the recognised text, or null when the image cannot be read at all. */
     suspend fun readText(context: Context, imageBytes: ByteArray): String? = withContext(Dispatchers.Default) {
         val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
             ?: return@withContext null
         val engine = TessBaseAPI()
         try {
-            if (!engine.init(context.assets, ASSET_TESSDATA, LANGUAGE)) {
+            if (!engine.init(prepareData(context).absolutePath, LANGUAGE)) {
                 return@withContext null
             }
             engine.pageSegMode = TessBaseAPI.PageSegMode.PSM_AUTO

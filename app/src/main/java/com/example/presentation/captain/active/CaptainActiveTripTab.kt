@@ -24,12 +24,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import kotlinx.coroutines.tasks.await
 import com.example.core.designsystem.*
 import com.example.core.di.ServiceLocator
@@ -680,7 +680,7 @@ fun CaptainActiveTripTab(
                             style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
                         )
 
-                        if (task.orderPhotoPath.isNotBlank()) {
+                        if (task.orderPhotoId.isNotBlank()) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = "صورة الأوردر من المطعم",
@@ -690,7 +690,7 @@ fun CaptainActiveTripTab(
                                 )
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            OrderSheetPhoto(path = task.orderPhotoPath)
+                            OrderSheetPhoto(orderId = task.orderId, photoId = task.orderPhotoId)
                         }
 
                         if (task.visibleNotes.isNotEmpty()) {
@@ -909,16 +909,19 @@ fun CaptainActiveTripTab(
  * ordered, so a missing photo says so plainly instead of showing an empty box.
  */
 @Composable
-private fun OrderSheetPhoto(path: String) {
-    var downloadUrl by remember(path) { mutableStateOf<String?>(null) }
-    var isLoading by remember(path) { mutableStateOf(true) }
-    LaunchedEffect(path) {
-        downloadUrl = runCatching {
-            com.google.firebase.storage.FirebaseStorage.getInstance()
-                .getReference(path)
-                .downloadUrl
+private fun OrderSheetPhoto(orderId: String, photoId: String) {
+    var bitmap by remember(photoId) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    var isLoading by remember(photoId) { mutableStateOf(true) }
+    LaunchedEffect(orderId, photoId) {
+        bitmap = runCatching {
+            val snapshot = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection("orders").document(orderId)
+                .collection("photos").document(photoId)
+                .get()
                 .await()
-                .toString()
+            val encoded = snapshot.getString("bytes") ?: return@runCatching null
+            val raw = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
+            android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size)
         }.getOrNull()
         isLoading = false
     }
@@ -927,14 +930,15 @@ private fun OrderSheetPhoto(path: String) {
             text = "بتحميل الصورة…",
             style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary)
         )
-        downloadUrl == null -> Text(
+        bitmap == null -> Text(
             text = "صورة الأوردر غير متاحة",
             style = MaterialTheme.typography.labelSmall.copy(color = DrovaTextSecondary),
             modifier = Modifier.testTag("captain_order_photo_unavailable")
         )
-        else -> AsyncImage(
-            model = downloadUrl,
+        else -> androidx.compose.foundation.Image(
+            bitmap = bitmap!!.asImageBitmap(),
             contentDescription = "صورة الأوردر",
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 320.dp)

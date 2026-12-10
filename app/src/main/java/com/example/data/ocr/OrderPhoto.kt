@@ -12,9 +12,8 @@ import kotlin.math.roundToInt
  */
 object OrderPhoto {
     private const val MAX_DIMENSION = 1600
-    private const val QUALITY = 85
-    /** The storage rules reject anything at or below 8 KB, so a tiny file is re-encoded bigger. */
-    private const val MIN_BYTES = 8 * 1024
+    /** The rules cap the stored base64 string at 420k characters, which is 300 KB of JPEG. */
+    private const val MAX_BYTES = 300 * 1024
 
     fun prepareForUpload(bytes: ByteArray): ByteArray? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -40,16 +39,39 @@ object OrderPhoto {
             decoded
         }
 
-        val output = ByteArrayOutputStream()
-        scaled.compress(Bitmap.CompressFormat.JPEG, QUALITY, output)
-        var result = output.toByteArray()
-        if (result.size < MIN_BYTES) {
-            val retry = ByteArrayOutputStream()
-            scaled.compress(Bitmap.CompressFormat.JPEG, 100, retry)
-            result = retry.toByteArray()
+        // Step the quality down until the photo fits; if even that fails, shrink the pixels too.
+        var current = scaled
+        var quality = 85
+        var result: ByteArray? = null
+        while (quality >= 30) {
+            val output = ByteArrayOutputStream()
+            current.compress(Bitmap.CompressFormat.JPEG, quality, output)
+            val candidate = output.toByteArray()
+            if (candidate.size <= MAX_BYTES) {
+                result = candidate
+                break
+            }
+            quality -= 15
         }
+        var guard = 0
+        while (result == null && guard < 3) {
+            val half = Bitmap.createScaledBitmap(
+                current,
+                (current.width * 0.7f).roundToInt().coerceAtLeast(1),
+                (current.height * 0.7f).roundToInt().coerceAtLeast(1),
+                true
+            )
+            if (half !== current && current !== scaled) current.recycle()
+            current = half
+            val output = ByteArrayOutputStream()
+            current.compress(Bitmap.CompressFormat.JPEG, 60, output)
+            val candidate = output.toByteArray()
+            if (candidate.size <= MAX_BYTES) result = candidate
+            guard++
+        }
+        if (current !== scaled) current.recycle()
         if (scaled !== decoded) scaled.recycle()
         decoded.recycle()
-        return result.takeIf { it.size > MIN_BYTES }
+        return result
     }
 }
