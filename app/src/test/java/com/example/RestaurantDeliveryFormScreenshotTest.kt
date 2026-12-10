@@ -10,6 +10,7 @@ import com.example.core.designsystem.DrovaRtlProvider
 import com.example.presentation.restaurant.RestaurantViewModel
 import com.example.presentation.restaurant.dashboard.RestaurantDashboardTab
 import com.example.ui.theme.DrovaTheme
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import org.junit.Rule
@@ -26,6 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel8, sdk = [35])
+@OptIn(ExperimentalRoborazziApi::class)
 class RestaurantDeliveryFormScreenshotTest {
 
     @get:Rule
@@ -42,6 +44,9 @@ class RestaurantDeliveryFormScreenshotTest {
 
     private fun openForm(createOrderSucceeds: Boolean) {
         val viewModel = viewModel(createOrderSucceeds)
+        // The dashboard keeps a pulsing dot alive, so the clock is driven by hand instead of waiting
+        // for an idle screen that never comes.
+        composeTestRule.mainClock.autoAdvance = false
         composeTestRule.setContent {
             DrovaTheme {
                 DrovaRtlProvider {
@@ -50,11 +55,12 @@ class RestaurantDeliveryFormScreenshotTest {
             }
         }
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        composeTestRule.waitForIdle()
+        composeTestRule.mainClock.advanceTimeBy(1_000)
         composeTestRule.onNode(hasScrollToNodeAction())
             .performScrollToNode(hasText("اطلب دليفري"))
+        composeTestRule.mainClock.advanceTimeBy(1_000)
         composeTestRule.onNodeWithText("اطلب دليفري").performClick()
-        composeTestRule.waitForIdle()
+        composeTestRule.mainClock.advanceTimeBy(1_000)
     }
 
     @Test
@@ -68,7 +74,7 @@ class RestaurantDeliveryFormScreenshotTest {
         openForm(createOrderSucceeds = true)
         composeTestRule.onNodeWithText("طلب كابتن").performClick()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        composeTestRule.waitForIdle()
+        composeTestRule.mainClock.advanceTimeBy(1_500)
         captureScreenRoboImage("src/test/app-screenshots/delivery-02-sent.png")
     }
 }
