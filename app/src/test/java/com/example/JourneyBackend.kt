@@ -259,6 +259,19 @@ class JourneyCaptainRepository(
     override val arrivalConfirmed: MutableStateFlow<Boolean> = MutableStateFlow(false)
     override val cancellationRequest: MutableStateFlow<CaptainCancellationRequest?> =
         MutableStateFlow(null)
+    // A clean day, so the credit after a delivery is visible on the screen as a change.
+    override val earnings: MutableStateFlow<com.example.domain.model.CaptainEarnings> =
+        MutableStateFlow(
+            com.example.domain.model.CaptainEarnings(
+                todayDeliveriesCount = 0,
+                todayNetEarningsEgp = 0.0,
+                weekEarningsEgp = 0.0,
+                walletBalanceEgp = 0.0,
+                pendingPayoutEgp = 0.0,
+                baseEarningsEgp = 0.0,
+                bonusesEgp = 0.0
+            )
+        )
 
     /** Reads the pool out of the backend: only delivery orders with no captain are offered. */
     fun refreshOfferPool() {
@@ -349,6 +362,18 @@ class JourneyCaptainRepository(
     private suspend fun closeTrip(orderId: String) {
         orders.advanceOrderStatus(orderId, OrderStatus.DELIVERED)
         val delivered = backend.order(orderId)?.toDeliveryTask() ?: return
+        // Same credit the real repository makes: the day's count, the wallet and the week.
+        earnings.update {
+            it.copy(
+                todayDeliveriesCount = it.todayDeliveriesCount + 1,
+                todayNetEarningsEgp = it.todayNetEarningsEgp + delivered.estimatedEarningsEgp,
+                weekEarningsEgp = it.weekEarningsEgp + delivered.estimatedEarningsEgp,
+                walletBalanceEgp = it.walletBalanceEgp + delivered.estimatedEarningsEgp,
+                pendingPayoutEgp = it.pendingPayoutEgp + delivered.estimatedEarningsEgp,
+                baseEarningsEgp = it.baseEarningsEgp + delivered.baseEarningsEgp,
+                bonusesEgp = it.bonusesEgp + delivered.bonusEgp
+            )
+        }
         completedTasks.update { listOf(delivered) + it }
         justDelivered.value = delivered
         activeTask.value = null

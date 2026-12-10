@@ -440,7 +440,11 @@ class CustomerViewModel(
                 deliveryAddressAr = "${address.detailedAddressAr}، ${address.districtAr}",
                 restaurantId = restaurant.id,
                 restaurantNameAr = restaurant.nameAr,
+                restaurantNameEn = restaurant.nameEn,
                 restaurantAddressAr = restaurant.addressAr,
+                // The captain has to be able to ring the restaurant he is riding to, so the
+                // order carries the shop's own number instead of the placeholder.
+                restaurantPhone = restaurant.phone,
                 captainId = null,
                 captainName = null,
                 captainPhone = null,

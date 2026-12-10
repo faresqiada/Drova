@@ -3,8 +3,10 @@ package com.example
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -119,6 +121,8 @@ class EndToEndJourneyTest {
     }
 
     private fun capture(name: String) {
+        // Switches and snackbars animate; the frame has to be settled before the pixels are taken.
+        composeTestRule.mainClock.advanceTimeBy(2500)
         composeTestRule.waitForIdle()
         composeTestRule.onRoot().captureRoboImage(filePath = "src/test/app-screenshots/$name.png")
     }
@@ -321,6 +325,8 @@ class EndToEndJourneyTest {
         }
         capture("journey-06-captain-offered-the-trip")
         assertEquals(1, world.captain.availableTasks.value.size)
+        // The banner says he is online, so the toggle beside it has to be on too.
+        composeTestRule.onNode(androidx.compose.ui.test.isToggleable()).assertIsOn()
 
         awaitTag("btn_accept_$orderId")
         composeTestRule.onNodeWithTag("btn_accept_$orderId").performClick()
@@ -386,6 +392,23 @@ class EndToEndJourneyTest {
         captainVm.selectTab(CaptainMainTab.HOME)
         composeTestRule.waitForIdle()
         capture("journey-13-captain-delivered")
+
+        // The captain's day is credited on the screen he lands on, not only in the database.
+        val expectedEarning = (world.backend.order(orderId)!!.deliveryFeeEgp * 0.85)
+            .coerceAtLeast(25.0) + 7.5
+        assertEquals(1, world.captain.earnings.value.todayDeliveriesCount)
+        assertEquals(
+            expectedEarning,
+            world.captain.earnings.value.todayNetEarningsEgp,
+            0.001
+        )
+        assertTrue(
+            "the day's earning must be on the captain's screen after he delivers",
+            composeTestRule.onAllNodesWithText(
+                com.example.core.designsystem.drovaPrice(expectedEarning),
+                substring = true
+            ).fetchSemanticsNodes().isNotEmpty()
+        )
 
         // Hop 4: the customer's own row, with the total and what the captain earned
         val delivered = world.backend.order(orderId)!!
