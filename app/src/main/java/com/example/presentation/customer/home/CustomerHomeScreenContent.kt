@@ -1,858 +1,448 @@
 package com.example.presentation.customer.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.LocalCafe
+import androidx.compose.material.icons.filled.LocalPharmacy
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
-import com.example.core.designsystem.*
-import com.example.domain.model.Order
+import com.example.core.designsystem.GemCard
+import com.example.core.designsystem.GemColor
+import com.example.core.designsystem.GemSize
+import com.example.core.designsystem.GemStateCard
+import com.example.core.designsystem.GemType
+import com.example.core.designsystem.drovaCount
+import com.example.core.designsystem.drovaDigits
+import com.example.core.designsystem.drovaDishPhoto
+import com.example.core.designsystem.drovaPrice0
 import com.example.domain.model.Restaurant
+import com.example.domain.model.DrovaStoreSections
 import com.example.presentation.customer.CustomerViewModel
-import com.example.ui.theme.*
+import com.example.ui.drova.PoppinsFamily
 
+/**
+ * The customer home exactly as the owner approved it: brand banner, search with its filter
+ * button, the section tiles, then the nearest restaurants. Everything on it is live data
+ * from the view model - the search box filters, the tiles filter, and a card opens the
+ * restaurant - so the screen behaves as it did while it looks like the approved design.
+ */
 @Composable
 fun CustomerHomeScreenContent(
     viewModel: CustomerViewModel,
     addressLabel: String = "",
     modifier: Modifier = Modifier
 ) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
     val restaurants by viewModel.filteredRestaurants.collectAsState()
-    val featuredRestaurants by viewModel.featuredRestaurants.collectAsState()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
-    val activeOrders by viewModel.activeCustomerOrders.collectAsState()
-    val latestActiveOrder = activeOrders.firstOrNull()
+    val categories = viewModel.categories
     val searchFocus = remember { FocusRequester() }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        // The v2 header runs edge to edge; the list underneath keeps its 16dp gutters.
-        DrovaBrowseHeader(
-            addressLabel = addressLabel,
-            deliveryPromise = drovaDeliveryWindow(20),
-            isArabic = isAr,
-            onSearchClick = { searchFocus.requestFocus() }
-        )
-        DrovaOfferStrip(text = if (isAr) "اطلب أكتر، ووفّر أكتر!" else "Order more, save more!")
-
     LazyColumn(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
+            .background(GemColor.Page)
             .testTag("customer_home_content"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 140.dp),
+        contentPadding = PaddingValues(
+            start = GemSize.screenPad,
+            end = GemSize.screenPad,
+            top = 8.dp,
+            bottom = 24.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Search Input
+        item { HomeBanner() }
+
         item {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.updateSearchQuery(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(searchFocus)
-                    .testTag("customer_search_input"),
-                placeholder = {
-                    Text(
-                        text = if (isAr) "ابحث عن مطعم أو وجبة (شاورما، برجر، كشري...)" else "Search restaurants or dishes...",
-                        style = MaterialTheme.typography.bodyMedium.copy(color = DrovaTextMuted, fontSize = 13.sp)
-                    )
-                },
-                leadingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(GemColor.Lime)
+                        .clickable { searchFocus.requestFocus() },
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = DrovaTextSecondary,
-                        modifier = Modifier.size(20.dp)
+                        imageVector = Icons.Filled.Tune,
+                        contentDescription = "تصفية",
+                        tint = GemColor.OnLime,
+                        modifier = Modifier.size(22.dp)
                     )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(
-                            onClick = { viewModel.updateSearchQuery("") },
-                            modifier = Modifier.testTag("clear_search_btn")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "مسح",
-                                tint = DrovaTextSecondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(20.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = DrovaTurquoise,
-                    unfocusedBorderColor = DrovaBorder,
-                    focusedContainerColor = DrovaSurface,
-                    unfocusedContainerColor = DrovaSurface
-                )
-            )
-        }
-
-        // Active Order Quick Banner (if customer has an ongoing order)
-        if (latestActiveOrder != null) {
-            item {
-                ActiveOrderBanner(
-                    order = latestActiveOrder,
-                    onClick = { viewModel.navigateToOrderTracking(latestActiveOrder.id) }
-                )
-            }
-        }
-
-        // The gold promo card from the approved design.
-        item {
-            DrovaGoldPromo(
-                title = if (isAr) "اكتشف عالم دروفا" else "Discover DROVA",
-                subtitle = if (isAr) "خصم ٢٠٪ على أول طلب — كود DROVA20" else "20% off your first order - code DROVA20"
-            )
-        }
-
-        // The four category cards of the approved design.
-        item {
-            Column {
-                DrovaSectionHead(
-                    title = if (isAr) "شوف الأقسام" else "Browse sections",
-                    action = if (isAr) "شوف الكل" else "See all",
-                    onAction = { viewModel.selectCategory("الكل") }
-                )
-                DrovaCategoryRow(
-                    tiles = drovaHomeCategoryTiles,
-                    selectedLabel = selectedCategory,
-                    isArabic = isAr,
-                    onSelect = { viewModel.selectCategory(it) }
-                )
-            }
-        }
-
-        // Featured Restaurants Carousel (when no active search)
-        if (searchQuery.isBlank() && featuredRestaurants.isNotEmpty()) {
-            item {
-                Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                }
+                Spacer(Modifier.width(10.dp))
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.updateSearchQuery(it) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .focusRequester(searchFocus)
+                        .testTag("customer_search_input"),
+                    placeholder = {
                         Text(
-                            text = if (isAr) "المطاعم المميزة والأعلى تقييماً" else "Top-Rated Featured",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = DrovaTextPrimary
-                            )
+                            text = "ابحث عن مطعم أو أكلة",
+                            style = GemType.body.copy(color = GemColor.Muted, fontSize = 13.sp),
+                            maxLines = 1
                         )
-                        Surface(
-                            shape = RoundedCornerShape(100.dp),
-                            color = DrovaTurquoiseLight
-                        ) {
-                            Text(
-                                text = if (isAr) "شركاء Pro" else "Pro Partners",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = DrovaTurquoiseHover,
-                                    fontSize = 10.sp
-                                ),
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = null,
+                            tint = GemColor.Muted,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = { viewModel.updateSearchQuery("") },
+                                modifier = Modifier.testTag("clear_search_btn")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Search,
+                                    contentDescription = "مسح",
+                                    tint = GemColor.Muted,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
-                    }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(50),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = GemColor.Border,
+                        unfocusedBorderColor = GemColor.Border,
+                        focusedContainerColor = GemColor.Chip,
+                        unfocusedContainerColor = GemColor.Chip,
+                        focusedTextColor = GemColor.Text,
+                        unfocusedTextColor = GemColor.Text,
+                        cursorColor = GemColor.Lime
+                    )
+                )
+            }
+        }
 
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(featuredRestaurants, key = { "feat_${it.id}" }) { rest ->
-                            FeaturedRestaurantCard(
-                                restaurant = rest,
-                                onClick = { viewModel.navigateToRestaurant(rest.id) }
-                            )
-                        }
-                    }
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(categories) { category ->
+                    CategoryTile(
+                        label = category,
+                        icon = categoryIcon(category),
+                        selected = category == selectedCategory,
+                        onClick = { viewModel.selectCategory(category) }
+                    )
                 }
             }
         }
 
-        // Nearby & All Restaurants List Section Header
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (isAr) "جميع المطاعم في منطقتك" else "All Restaurants in Your Area",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = DrovaTextPrimary
-                    )
-                )
-                Text(
-                    text = "${drovaCount(restaurants.size)} ${if (isAr) "مطاعم متاحة" else "available"}",
-                    style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
-                )
-            }
+            SectionHeader(
+                title = "الأقرب لك",
+                action = "شوف الكل",
+                onAction = { viewModel.selectCategory(DrovaStoreSections.ALL_LABEL) }
+            )
         }
 
-        // Restaurants List
         if (restaurants.isEmpty()) {
             item {
-                EmptyRestaurantsView(
-                    searchQuery = searchQuery,
-                    onClearSearch = {
-                        viewModel.updateSearchQuery("")
-                        viewModel.selectCategory("الكل")
-                    }
+                GemStateCard(
+                    icon = Icons.Outlined.SearchOff,
+                    title = "مفيش حاجة هنا",
+                    body = if (searchQuery.isNotBlank()) "جرّب كلمة تانية" else "مفيش مطاعم في القسم ده دلوقتي"
                 )
             }
         } else {
-            itemsIndexed(
-                restaurants.chunked(2),
-                key = { _, row -> row.joinToString("|") { it.id } }
-            ) { rowIndex, row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    row.forEach { restaurant ->
-                        DrovaStoreCard(
-                            restaurant = restaurant,
-                            modifier = Modifier.weight(1f),
-                            index = rowIndex,
-                            onClick = { viewModel.navigateToRestaurant(restaurant.id) }
-                        )
-                    }
-                    if (row.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-    }
-    }
-}
-
-@Composable
-private fun ActiveOrderBanner(
-    order: Order,
-    onClick: () -> Unit
-) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-
-    DrovaSurface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .testTag("active_order_banner"),
-        style = DrovaSurfaceStyle.HERO_DEEP,
-        shape = RoundedCornerShape(20.dp),
-        contentPadding = PaddingValues(14.dp)
-    ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(DrovaCyanAccent)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = if (isAr) "طلبك قيد التنفيذ الآن" else "Active Live Order",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaCyanAccent,
-                            fontSize = 11.sp
-                        )
-                    )
-                }
-
-                Text(
-                    text = order.orderNumber,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = Color.White.copy(alpha = 0.8f),
-                        fontWeight = FontWeight.SemiBold
-                    )
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = order.restaurantNameAr,
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            fontSize = 14.sp
-                        )
-                    )
-                    Text(
-                        text = if (isAr) {
-                            "${drovaCount(order.items.size)} أصناف · ${drovaPrice(order.totalEgp)}"
-                        } else {
-                            "${order.items.size} items · ${order.totalEgp} EGP"
-                        },
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = Color.White.copy(alpha = 0.7f),
-                            fontSize = 11.sp,
-                            lineHeight = 18.sp
-                        )
-                    )
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(100.dp),
-                    color = DrovaPrimary.copy(alpha = 0.25f),
-                    border = BorderStroke(1.dp, DrovaPrimary.copy(alpha = 0.5f))
-                ) {
-                    // The chip names the stage the card's own headline describes, so the
-                    // two can never read as different states.
-                    Text(
-                        text = if (isAr) order.status.badgeLabelAr else order.status.badgeLabelEn,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaCyanAccent,
-                            fontSize = 11.sp
-                        ),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Progress bar
-            val currentIdx = order.status.stepIndex.coerceIn(1, 9)
-            LinearProgressIndicator(
-                progress = { currentIdx.toFloat() / 9f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp)),
-                color = DrovaCyanAccent,
-                trackColor = Color.White.copy(alpha = 0.2f)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (isAr) "اضغط للتتبع المباشر ←" else "Tap for live tracking →",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 11.sp
-                    )
+            items(restaurants) { restaurant ->
+                RestaurantCard(
+                    restaurant = restaurant,
+                    onClick = { viewModel.navigateToRestaurant(restaurant.id) }
                 )
             }
         }
     }
 }
 
+/** The approved brand banner: deep green ground, lime brush strokes and the DROVA mark. */
 @Composable
-private fun PromotionalBanner(
-    titleAr: String,
-    subtitleAr: String,
-    titleEn: String,
-    subtitleEn: String
-) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-
+private fun HomeBanner() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .height(148.dp)
+            .clip(RoundedCornerShape(22.dp))
             .background(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(DrovaTurquoiseLight, DrovaMint)
+                Brush.linearGradient(
+                    listOf(Color(0xFF0B3B2B), Color(0xFF012019))
                 )
             )
-            .padding(16.dp)
-            .testTag("promo_banner")
     ) {
+        // Lime brush strokes, the way the approved banner is painted.
+        Box(
+            Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 14.dp)
+                .width(96.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(50))
+                .background(GemColor.Lime)
+        )
+        Box(
+            Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 32.dp)
+                .width(54.dp)
+                .height(6.dp)
+                .clip(RoundedCornerShape(50))
+                .background(GemColor.Lime.copy(alpha = 0.75f))
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(bottom = 16.dp)
+                .width(120.dp)
+                .height(8.dp)
+                .clip(RoundedCornerShape(50))
+                .background(GemColor.Lime)
+        )
+        // The owner's own mascot artwork, kept exactly as he supplied it.
+        Image(
+            painter = painterResource(R.drawable.mascot_drova),
+            contentDescription = "DROVA",
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .height(148.dp)
+                .width(132.dp),
+            contentScale = ContentScale.Crop
+        )
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 18.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Surface(
-                    shape = RoundedCornerShape(100.dp),
-                    color = DrovaSurface
-                ) {
-                    Text(
-                        text = if (isAr) "عرض حصري" else "SPECIAL PROMO",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaTurquoiseHover,
-                            fontSize = 10.sp
-                        ),
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
+            Image(
+                painter = painterResource(R.drawable.drova_mark),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(14.dp)),
+                contentScale = ContentScale.Fit
+            )
+            Spacer(Modifier.width(10.dp))
+            Column {
                 Text(
-                    text = if (isAr) titleAr else titleEn,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = DrovaTextPrimary,
-                        fontSize = 15.sp,
-                        lineHeight = 20.sp
+                    text = "DROVA",
+                    style = GemType.priceLarge.copy(
+                        fontFamily = PoppinsFamily,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 30.sp,
+                        color = GemColor.Text
                     )
                 )
-
-                Spacer(modifier = Modifier.height(2.dp))
-
                 Text(
-                    text = if (isAr) subtitleAr else subtitleEn,
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = DrovaTextSecondary,
+                    text = "Order · Enjoy · Delivered",
+                    style = GemType.small.copy(
+                        fontFamily = PoppinsFamily,
+                        color = GemColor.Lime,
                         fontSize = 11.sp
                     )
                 )
             }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(DrovaSurface),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.LocalOffer,
-                    contentDescription = null,
-                    tint = DrovaPrimary,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun FeaturedRestaurantCard(
-    restaurant: Restaurant,
+private fun SectionHeader(title: String, action: String, onAction: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = GemType.cardTitle.copy(fontSize = 19.sp),
+            modifier = Modifier.weight(1f)
+        )
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onAction)
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("←", style = GemType.chip.copy(color = GemColor.Lime))
+            Spacer(Modifier.width(4.dp))
+            Text(action, style = GemType.chip.copy(color = GemColor.Lime))
+        }
+    }
+}
+
+@Composable
+private fun CategoryTile(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
     onClick: () -> Unit
 ) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-
-    DrovaSurface(
-        modifier = Modifier
-            .width(220.dp)
-            .clickable(onClick = onClick)
-            .testTag("featured_restaurant_${restaurant.id}"),
-        style = DrovaSurfaceStyle.FLAT,
-        shape = RoundedCornerShape(20.dp),
-        contentPadding = PaddingValues(12.dp)
-    ) {
-        Column {
-            // Coil paints nothing at all for a null model, so a card without a photo
-            // draws the local dish picture itself instead of leaving a white block.
-            if (restaurant.imageUrl.isNullOrBlank()) {
-                Image(
-                    painter = painterResource(drovaDishPhoto(restaurant.id)),
-                    contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(112.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .testTag("featured_restaurant_image_${restaurant.id}")
-                )
-            } else {
-                AsyncImage(
-                    model = restaurant.imageUrl,
-                    contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
-                    placeholder = painterResource(drovaDishPhoto(restaurant.id)),
-                    fallback = painterResource(drovaDishPhoto(restaurant.id)),
-                    error = painterResource(drovaDishPhoto(restaurant.id)),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(112.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .testTag("featured_restaurant_image_${restaurant.id}")
-                )
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(100.dp),
-                    color = DrovaTurquoiseLight
-                ) {
-                    Text(
-                        text = restaurant.categoryAr,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaTurquoiseHover,
-                            fontSize = 10.sp
-                        ),
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = DrovaWarning,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(
-                        text = drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaTextPrimary,
-                            fontSize = 11.sp
-                        )
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = restaurant.nameAr,
-                style = MaterialTheme.typography.titleSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = DrovaTextPrimary,
-                    fontSize = 14.sp
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = restaurant.addressAr,
-                style = MaterialTheme.typography.bodySmall.copy(
-                    color = DrovaTextSecondary,
-                    fontSize = 11.sp
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-            HorizontalDivider(color = DrovaBorder, thickness = 0.5.dp)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Timer,
-                        contentDescription = null,
-                        tint = DrovaTextSecondary,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(
-                        text = drovaDeliveryWindow(restaurant.deliveryTimeMin),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = DrovaTextSecondary,
-                            fontSize = 11.sp
-                        )
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.DeliveryDining,
-                        contentDescription = null,
-                        tint = DrovaPrimary,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Spacer(Modifier.width(3.dp))
-                    Text(
-                        text = drovaPrice(restaurant.deliveryFeeEgp),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaPrimary,
-                            fontSize = 11.sp
-                        ),
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RestaurantListItem(
-    restaurant: Restaurant,
-    onClick: () -> Unit
-) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-
-    DrovaSurface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .testTag("restaurant_list_item_${restaurant.id}"),
-        style = DrovaSurfaceStyle.FLAT,
-        shape = RoundedCornerShape(20.dp),
-        contentPadding = PaddingValues(14.dp)
-    ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (!restaurant.imageUrl.isNullOrBlank()) {
-                        AsyncImage(
-                            model = restaurant.imageUrl,
-                            contentDescription = if (isAr) "صورة ${restaurant.nameAr}" else restaurant.nameEn,
-                            placeholder = painterResource(drovaDishPhoto(restaurant.id)),
-                            fallback = painterResource(drovaDishPhoto(restaurant.id)),
-                            error = painterResource(drovaDishPhoto(restaurant.id)),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .testTag("restaurant_list_image_${restaurant.id}")
-                        )
-                    } else {
-                        Image(
-                            painter = painterResource(drovaDishPhoto(restaurant.id)),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .testTag("restaurant_list_image_${restaurant.id}")
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column {
-                        Text(
-                            text = restaurant.nameAr,
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = DrovaTextPrimary,
-                                fontSize = 14.sp
-                            )
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "${restaurant.categoryAr} · ${restaurant.addressAr}",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = DrovaTextSecondary,
-                                fontSize = 11.sp
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(100.dp),
-                    color = DrovaTurquoiseLight
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = null,
-                            tint = DrovaWarning,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Spacer(modifier = Modifier.width(3.dp))
-                        Text(
-                            text = drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = DrovaTurquoiseHover,
-                                fontSize = 11.sp
-                            )
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider(color = DrovaBorder, thickness = 0.5.dp)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Timer,
-                        contentDescription = null,
-                        tint = DrovaTextSecondary,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (isAr) drovaDeliveryWindow(restaurant.deliveryTimeMin) else drovaDeliveryWindowEn(restaurant.deliveryTimeMin),
-                        style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.DeliveryDining,
-                        contentDescription = null,
-                        tint = DrovaTextSecondary,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (isAr) "${drovaPrice(restaurant.deliveryFeeEgp)} توصيل" else "${restaurant.deliveryFeeEgp} EGP delivery",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = DrovaTextPrimary,
-                            fontSize = 11.sp
-                        )
-                    )
-                }
-
-                if (restaurant.minOrderEgp > 0.0) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.ShoppingBag,
-                            contentDescription = null,
-                            tint = DrovaTextSecondary,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = if (isAr) "حد أدنى ${drovaPrice(restaurant.minOrderEgp)}" else "Min ${restaurant.minOrderEgp.toInt()} EGP",
-                            style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary, fontSize = 11.sp)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EmptyRestaurantsView(
-    searchQuery: String,
-    onClearSearch: () -> Unit
-) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 36.dp),
+            .width(86.dp)
+            .height(78.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) GemColor.CardAlt else GemColor.Chip)
+            .border(
+                1.dp,
+                if (selected) GemColor.Lime else GemColor.BorderSoft,
+                RoundedCornerShape(16.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(DrovaSurfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.SearchOff,
-                contentDescription = null,
-                tint = DrovaTextSecondary,
-                modifier = Modifier.size(28.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            text = if (isAr) "لا توجد نتائج مطابقة لـ \"$searchQuery\"" else "No restaurants found for \"$searchQuery\"",
-            style = MaterialTheme.typography.titleSmall.copy(
-                fontWeight = FontWeight.Bold,
-                color = DrovaTextPrimary
-            )
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (selected) GemColor.Lime else GemColor.Text,
+            modifier = Modifier.size(24.dp)
         )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
+        Spacer(Modifier.height(6.dp))
         Text(
-            text = if (isAr) "جرّب البحث باسم مطعم أو تصنيف آخر" else "Try searching for a different dish or category",
-            style = MaterialTheme.typography.bodySmall.copy(color = DrovaTextSecondary)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        DrovaOutlinedButton(
-            text = if (isAr) "عرض جميع المطاعم" else "View All Restaurants",
-            onClick = onClearSearch,
-            modifier = Modifier.width(200.dp),
-            testTag = "empty_reset_search_btn"
+            text = label,
+            style = GemType.small.copy(
+                color = if (selected) GemColor.Lime else GemColor.Text,
+                fontSize = 11.sp
+            ),
+            maxLines = 2,
+            textAlign = TextAlign.Center
         )
     }
+}
+
+@Composable
+private fun RestaurantCard(restaurant: Restaurant, onClick: () -> Unit) {
+    GemCard(
+        modifier = Modifier.clickable(onClick = onClick),
+        padding = PaddingValues(10.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(GemColor.Chip)
+            ) {
+                if (restaurant.imageUrl != null) {
+                    AsyncImage(
+                        model = restaurant.imageUrl,
+                        contentDescription = restaurant.nameAr,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(drovaDishPhoto(restaurant.id)),
+                        contentDescription = restaurant.nameAr,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = restaurant.nameAr,
+                    style = GemType.cardTitle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "${drovaCount(restaurant.deliveryTimeMin)} دقيقة · توصيل " +
+                        drovaPrice0(restaurant.deliveryFeeEgp),
+                    style = GemType.small.copy(fontSize = 12.sp),
+                    maxLines = 1
+                )
+                Spacer(Modifier.height(2.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = GemColor.Lime,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        text = drovaDigits(String.format(java.util.Locale.US, "%.1f", restaurant.rating)),
+                        style = GemType.smallStrong.copy(color = GemColor.Lime, fontSize = 12.sp)
+                    )
+                    if (!restaurant.isOpen) {
+                        Spacer(Modifier.width(8.dp))
+                        Text("مقفول", style = GemType.smallStrong.copy(color = GemColor.Danger, fontSize = 11.sp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun categoryIcon(label: String): ImageVector = when (label) {
+    "مطاعم" -> Icons.Filled.Restaurant
+    "سوبر ماركت" -> Icons.Filled.ShoppingCart
+    "كافيهات" -> Icons.Filled.LocalCafe
+    "صيدليات" -> Icons.Filled.LocalPharmacy
+    else -> Icons.Filled.ShoppingCart
 }

@@ -16,7 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.designsystem.*
@@ -72,7 +75,6 @@ fun CustomerHomeScreen(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .drovaPageGradient()
             .testTag("customer_root_screen"),
         topBar = {
             if (currentDestination is CustomerDestination.Main) {
@@ -80,8 +82,10 @@ fun CustomerHomeScreen(
                     selectedAddressLabel = selectedAddress.labelAr,
                     selectedAddressDistrict = selectedAddress.districtAr,
                     cartItemCount = cartItemCount,
+                    hasOrderUpdate = activeOrders.isNotEmpty(),
                     onAddressClick = { showAddressSelectorSheet = true },
-                    onCartClick = { customerViewModel.navigateToCart() }
+                    onCartClick = { customerViewModel.navigateToCart() },
+                    onBellClick = { customerViewModel.selectTab(CustomerTab.ORDERS) }
                 )
             }
         },
@@ -90,11 +94,13 @@ fun CustomerHomeScreen(
                 CustomerBottomNavigationBar(
                     currentTab = currentTab,
                     activeOrdersCount = activeOrders.size,
-                    onTabSelected = { customerViewModel.selectTab(it) }
+                    cartItemCount = cartItemCount,
+                    onTabSelected = { customerViewModel.selectTab(it) },
+                    onCartSelected = { customerViewModel.navigateToCart() }
                 )
             }
         },
-        containerColor = Color.Transparent
+        containerColor = GemColor.Page
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -130,72 +136,6 @@ fun CustomerHomeScreen(
                         }
                     }
 
-                    // Floating Cart Pill on Home tab if items exist in cart
-                    if (currentTab == CustomerTab.HOME && cartItemCount > 0) {
-                        Surface(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp)
-                                .testTag("floating_cart_pill"),
-                            shape = RoundedCornerShape(12.dp),
-                            color = DrovaDeep,
-                            shadowElevation = 6.dp
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { customerViewModel.navigateToCart() }
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = DrovaPrimary
-                                    ) {
-                                        Text(
-                                            text = "$cartItemCount",
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                fontWeight = FontWeight.Black,
-                                                color = Color.White,
-                                                fontSize = 12.sp
-                                            ),
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
-                                        Text(
-                                            text = if (isAr) "سلة المشتريات" else "View Basket",
-                                            style = MaterialTheme.typography.titleSmall.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.White,
-                                                fontSize = 13.sp
-                                            )
-                                        )
-                                        Text(
-                                            text = "${cartSubtotal} ج.م",
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                color = Color.White.copy(alpha = 0.8f),
-                                                fontSize = 11.sp
-                                            )
-                                        )
-                                    }
-                                }
-
-                                Text(
-                                    text = if (isAr) "عرض السلة ←" else "View Cart →",
-                                    style = MaterialTheme.typography.labelMedium.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = DrovaCyanAccent,
-                                        fontSize = 13.sp
-                                    )
-                                )
-                            }
-                        }
-                    }
                 }
 
                 is CustomerDestination.RestaurantDetail -> {
@@ -376,121 +316,100 @@ private fun CustomerMainTopBar(
     selectedAddressLabel: String,
     selectedAddressDistrict: String,
     cartItemCount: Int,
+    hasOrderUpdate: Boolean,
     onAddressClick: () -> Unit,
-    onCartClick: () -> Unit
+    onCartClick: () -> Unit,
+    onBellClick: () -> Unit
 ) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-
-    DrovaSurface(
-        modifier = Modifier.fillMaxWidth(),
-        style = DrovaSurfaceStyle.FLAT,
-        shape = RoundedCornerShape(0.dp),
-        border = null,
-        containerColor = Color.Transparent,
-        contentPadding = PaddingValues(0.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(GemColor.Page)
+            .statusBarsPadding()
+            .padding(horizontal = GemSize.screenPad, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        // Address: the pin sits hard against the right edge, the label to its left.
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .weight(1f)
+                .clip(RoundedCornerShape(10.dp))
+                .clickable(onClick = onAddressClick)
+                .testTag("topbar_address_selector")
+                .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Address Selector Trigger
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable(onClick = onAddressClick)
-                    .testTag("topbar_address_selector"),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(DrovaTurquoiseLight),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.LocationOn,
-                        contentDescription = null,
-                        tint = DrovaPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "${if (isAr) "التوصيل إلى:" else "Deliver to:"} $selectedAddressLabel",
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = DrovaDeep,
-                                fontSize = 13.sp
-                            )
-                        )
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = DrovaTextSecondary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+            Icon(
+                imageVector = Icons.Filled.LocationOn,
+                contentDescription = null,
+                tint = GemColor.Lime,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text("التوصيل إلى", style = GemType.small.copy(fontSize = 11.sp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = selectedAddressDistrict,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = DrovaTextSecondary,
-                            fontSize = 11.sp
-                        )
+                        text = if (selectedAddressDistrict.isBlank()) selectedAddressLabel
+                        else "$selectedAddressLabel، $selectedAddressDistrict",
+                        style = GemType.bodyStrong.copy(fontSize = 15.sp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = GemColor.Text,
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
+        }
 
-            // Right Actions: Language Toggle + Cart Icon
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                DrovaLanguageToggle()
-
-                Box {
-                    IconButton(
-                        onClick = onCartClick,
-                        modifier = Modifier
-                            .size(38.dp)
-                            .testTag("topbar_cart_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ShoppingBag,
-                            contentDescription = "السلة",
-                            tint = DrovaDeep,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-
-                    if (cartItemCount > 0) {
-                        Surface(
-                            shape = CircleShape,
-                            color = DrovaPrimary,
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .offset(x = (-2).dp, y = 2.dp)
-                        ) {
-                            Text(
-                                text = "$cartItemCount",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Black,
-                                    color = Color.White,
-                                    fontSize = 10.sp
-                                ),
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
-                            )
-                        }
-                    }
+        Box {
+            IconButton(onClick = onCartClick, modifier = Modifier.testTag("topbar_cart_btn")) {
+                Icon(
+                    imageVector = Icons.Filled.ShoppingCart,
+                    contentDescription = "السلة",
+                    tint = GemColor.Text,
+                    modifier = Modifier.size(23.dp)
+                )
+            }
+            if (cartItemCount > 0) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .size(16.dp)
+                        .clip(CircleShape)
+                        .background(GemColor.Lime),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        drovaDigits("$cartItemCount"),
+                        style = GemType.smallStrong.copy(color = GemColor.OnLime, fontSize = 9.sp)
+                    )
                 }
+            }
+        }
+
+        Box {
+            IconButton(onClick = onBellClick) {
+                Icon(
+                    imageVector = Icons.Outlined.Notifications,
+                    contentDescription = "التنبيهات",
+                    tint = GemColor.Text,
+                    modifier = Modifier.size(23.dp)
+                )
+            }
+            if (hasOrderUpdate) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 8.dp, end = 8.dp)
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(GemColor.Lime)
+                )
             }
         }
     }
@@ -500,106 +419,31 @@ private fun CustomerMainTopBar(
 private fun CustomerBottomNavigationBar(
     currentTab: CustomerTab,
     activeOrdersCount: Int,
-    onTabSelected: (CustomerTab) -> Unit
+    cartItemCount: Int,
+    onTabSelected: (CustomerTab) -> Unit,
+    onCartSelected: () -> Unit
 ) {
-    val isAr = DrovaLanguageManager.currentLanguage == AppLanguage.ARABIC
-
-    NavigationBar(
-        containerColor = Color.Transparent,
-        tonalElevation = 0.dp,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(DrovaSurface)
-            .testTag("customer_bottom_navigation")
-    ) {
-        NavigationBarItem(
-            selected = currentTab == CustomerTab.HOME,
-            onClick = { onTabSelected(CustomerTab.HOME) },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Home,
-                    contentDescription = if (isAr) "الرئيسية" else "Home"
-                )
-            },
-            label = {
-                Text(
-                    text = if (isAr) "الرئيسية" else "Home",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = DrovaPrimary,
-                selectedTextColor = DrovaPrimary,
-                indicatorColor = DrovaTurquoiseLight,
-                unselectedIconColor = DrovaTextSecondary,
-                unselectedTextColor = DrovaTextSecondary
-            ),
-            modifier = Modifier.testTag("tab_home")
-        )
-
-        NavigationBarItem(
-            selected = currentTab == CustomerTab.ORDERS,
-            onClick = { onTabSelected(CustomerTab.ORDERS) },
-            icon = {
-                BadgedBox(
-                    badge = {
-                        if (activeOrdersCount > 0) {
-                            Badge(
-                                containerColor = DrovaPrimary,
-                                contentColor = Color.White
-                            ) {
-                                Text("$activeOrdersCount")
-                            }
-                        }
-                    }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ReceiptLong,
-                        contentDescription = if (isAr) "طلباتي" else "Orders"
-                    )
-                }
-            },
-            label = {
-                Text(
-                    text = if (isAr) "طلباتي" else "Orders",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = DrovaPrimary,
-                selectedTextColor = DrovaPrimary,
-                indicatorColor = DrovaTurquoiseLight,
-                unselectedIconColor = DrovaTextSecondary,
-                unselectedTextColor = DrovaTextSecondary
-            ),
-            modifier = Modifier.testTag("tab_orders")
-        )
-
-        NavigationBarItem(
-            selected = currentTab == CustomerTab.PROFILE,
-            onClick = { onTabSelected(CustomerTab.PROFILE) },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = if (isAr) "حسابي" else "Profile"
-                )
-            },
-            label = {
-                Text(
-                    text = if (isAr) "حسابي" else "Profile",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
-                )
-            },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = DrovaPrimary,
-                selectedTextColor = DrovaPrimary,
-                indicatorColor = DrovaTurquoiseLight,
-                unselectedIconColor = DrovaTextSecondary,
-                unselectedTextColor = DrovaTextSecondary
-            ),
-            modifier = Modifier.testTag("tab_profile")
-        )
+    val items = listOf(
+        GemNavItem("الرئيسية", Icons.Filled.Home),
+        GemNavItem("طلباتي", Icons.Filled.ReceiptLong, activeOrdersCount),
+        GemNavItem("السلة", Icons.Filled.ShoppingCart, cartItemCount),
+        GemNavItem("حسابي", Icons.Outlined.Person)
+    )
+    val selected = when (currentTab) {
+        CustomerTab.HOME -> 0
+        CustomerTab.ORDERS -> 1
+        CustomerTab.PROFILE -> 3
     }
+    GemBottomNav(
+        items = items,
+        selectedIndex = selected,
+        onSelect = { index ->
+            when (index) {
+                0 -> onTabSelected(CustomerTab.HOME)
+                1 -> onTabSelected(CustomerTab.ORDERS)
+                2 -> onCartSelected()
+                3 -> onTabSelected(CustomerTab.PROFILE)
+            }
+        }
+    )
 }

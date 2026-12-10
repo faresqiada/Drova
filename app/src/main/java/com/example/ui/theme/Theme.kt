@@ -82,13 +82,13 @@ val DrovaDarkColors = DrovaCustomColors(
     accent = DrovaAccent,
     deep = DrovaDeep,
     background = DrovaDeep,
-    surface = DrovaCharcoalLight,
-    surfaceVariant = DrovaCharcoalMuted,
-    border = DrovaCharcoalMuted,
+    surface = DrovaSurface,
+    surfaceVariant = DrovaSurfaceVariant,
+    border = DrovaBorder,
     borderFocused = DrovaPrimary,
-    textPrimary = DrovaSurface,
-    textSecondary = DrovaTextMuted,
-    textMuted = DrovaTextSecondary,
+    textPrimary = DrovaTextPrimary,
+    textSecondary = DrovaTextSecondary,
+    textMuted = DrovaTextMuted,
     primaryHover = DrovaTurquoiseHover,
     primaryLight = DrovaCharcoalLight,
     primaryContainer = DrovaDeepTeal,
@@ -188,61 +188,61 @@ object DrovaAppTheme {
 // ============================================================================
 
 val DrovaLightColorScheme = lightColorScheme(
-    primary = DrovaPrimary,                      // #1E9078
-    onPrimary = Color.White,
+    primary = DrovaPrimary,
+    onPrimary = Color(0xFF08240F),
     primaryContainer = DrovaTurquoiseLight,
-    onPrimaryContainer = DrovaTurquoiseHover,
-    secondary = DrovaAccent,                     // #2F9E6E
-    onSecondary = DrovaDeep,
+    onPrimaryContainer = DrovaPrimary,
+    secondary = DrovaAccent,
+    onSecondary = Color.White,
     secondaryContainer = DrovaTurquoiseContainer,
-    onSecondaryContainer = DrovaDeep,
-    tertiary = DrovaDeep,                        // #0F172A
+    onSecondaryContainer = DrovaTextPrimary,
+    tertiary = DrovaDeep,
     onTertiary = Color.White,
     tertiaryContainer = DrovaCharcoalLight,
-    onTertiaryContainer = Color.White,
-    background = DrovaBackground,                // #F6EBD8
-    onBackground = DrovaTextPrimary,             // #0F172A
-    surface = DrovaSurface,                      // #FFFFFF
-    onSurface = DrovaTextPrimary,                // #0F172A
-    surfaceVariant = DrovaSurfaceVariant,        // #F1F5F9
-    onSurfaceVariant = DrovaTextSecondary,       // #64748B
+    onTertiaryContainer = DrovaTextPrimary,
+    background = DrovaBackground,
+    onBackground = DrovaTextPrimary,
+    surface = DrovaSurface,
+    onSurface = DrovaTextPrimary,
+    surfaceVariant = DrovaSurfaceVariant,
+    onSurfaceVariant = DrovaTextSecondary,
     surfaceTint = DrovaPrimary,
-    outline = DrovaBorder,                       // #E2E8F0
+    outline = DrovaBorder,
     outlineVariant = DrovaBorder,
-    error = DrovaError,                          // #EF4444
-    onError = Color.White,
-    errorContainer = DrovaErrorContainer,        // #FEE2E2
-    onErrorContainer = DrovaErrorText,           // #B91C1C
-    scrim = DrovaDeep
+    error = DrovaError,
+    onError = Color(0xFF2C1614),
+    errorContainer = DrovaErrorContainer,
+    onErrorContainer = DrovaErrorText,
+    scrim = Color(0xFF00160F)
 )
 
 val DrovaDarkColorScheme = darkColorScheme(
     primary = DrovaPrimary,
-    onPrimary = DrovaDeep,
-    primaryContainer = DrovaDeepTeal,
-    onPrimaryContainer = DrovaTurquoiseLight,
+    onPrimary = Color(0xFF08240F),
+    primaryContainer = DrovaTurquoiseLight,
+    onPrimaryContainer = DrovaPrimary,
     secondary = DrovaAccent,
-    onSecondary = DrovaDeep,
-    secondaryContainer = DrovaCharcoalLight,
-    onSecondaryContainer = DrovaAccent,
-    tertiary = DrovaDeep,
-    onTertiary = Color.White,
+    onSecondary = Color.White,
+    secondaryContainer = DrovaTurquoiseContainer,
+    onSecondaryContainer = DrovaTextPrimary,
+    tertiary = DrovaCharcoalLight,
+    onTertiary = DrovaTextPrimary,
     tertiaryContainer = DrovaCharcoalMuted,
-    onTertiaryContainer = Color.White,
+    onTertiaryContainer = DrovaTextPrimary,
     background = DrovaDeep,
-    onBackground = DrovaSurface,
-    surface = DrovaCharcoalLight,
-    onSurface = DrovaSurface,
-    surfaceVariant = DrovaCharcoalMuted,
+    onBackground = DrovaTextPrimary,
+    surface = DrovaSurface,
+    onSurface = DrovaTextPrimary,
+    surfaceVariant = DrovaSurfaceVariant,
     onSurfaceVariant = DrovaTextSecondary,
     surfaceTint = DrovaPrimary,
-    outline = DrovaCharcoalMuted,
-    outlineVariant = DrovaCharcoalLight,
+    outline = DrovaBorder,
+    outlineVariant = DrovaBorder,
     error = DrovaError,
-    onError = Color.White,
+    onError = Color(0xFF2C1614),
     errorContainer = DrovaErrorContainer,
     onErrorContainer = DrovaErrorText,
-    scrim = Color.Black
+    scrim = Color(0xFF00160F)
 )
 
 // ============================================================================
@@ -251,8 +251,8 @@ val DrovaDarkColorScheme = darkColorScheme(
 
 @Composable
 fun DrovaTheme(
-    // The approved Flow design is a single light theme; the system dark mode is
-    // not part of it, so the app renders the approved palette in both settings.
+    // The approved screens are one dark ground with a lime accent, so the app renders
+    // that palette whatever the system setting is.
     darkTheme: Boolean = false,
     dynamicColor: Boolean = false, // Keep false to preserve DROVA brand identity
     content: @Composable () -> Unit
@@ -262,11 +262,10 @@ fun DrovaTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DrovaDarkColorScheme
-        else -> DrovaLightColorScheme
+        else -> DrovaDarkColorScheme
     }
 
-    val customColors = if (darkTheme) DrovaDarkColors else DrovaLightColors
+    val customColors = DrovaDarkColors
 
     CompositionLocalProvider(
         LocalDrovaColors provides customColors,
