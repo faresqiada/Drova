@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.core.designsystem.DROVA_PLATFORM_FEE_LABEL
 import com.example.core.designsystem.GemCard
 import com.example.core.designsystem.GemColor
 import com.example.core.designsystem.GemDivider
@@ -64,6 +65,7 @@ import com.example.core.designsystem.GemTopBar
 import com.example.core.designsystem.GemType
 import com.example.core.designsystem.drovaDeliveryWindow
 import com.example.core.designsystem.drovaLocalizeDigits
+import com.example.core.designsystem.drovaDeliveryValue
 import com.example.core.designsystem.drovaPrice
 import com.example.domain.model.PaymentMethod
 import com.example.presentation.customer.CustomerViewModel
@@ -350,16 +352,8 @@ fun CheckoutScreen(
                     Text("ملخص الطلب", style = GemType.cardTitle)
                     Spacer(Modifier.height(6.dp))
                     GemKeyValueRow("المجموع", drovaPrice(subtotal))
-                    GemKeyValueRow(
-                        "التوصيل",
-                        // No address yet means no delivery number at all: a zero would claim delivery is free.
-                        when {
-                            !hasDeliveryAddress -> "يتحدد بعد اختيار العنوان"
-                            deliveryFee > 0.0 -> drovaPrice(deliveryFee)
-                            else -> "يتحدد حسب المنطقة"
-                        }
-                    )
-                    GemKeyValueRow("رسوم المنصة", drovaPrice(platformFee))
+                    GemKeyValueRow("التوصيل", drovaDeliveryValue(hasDeliveryAddress, deliveryFee))
+                    GemKeyValueRow(DROVA_PLATFORM_FEE_LABEL, drovaPrice(platformFee))
                     Spacer(Modifier.height(6.dp))
                     GemDivider()
                     Spacer(Modifier.height(6.dp))

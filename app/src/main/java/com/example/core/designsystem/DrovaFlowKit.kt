@@ -172,6 +172,19 @@ fun drovaRatingLabel(rating: Double): String =
 /** True when a rating carries a real number, so the screens know whether to draw it at all. */
 fun hasRating(rating: Double): Boolean = rating > 0.0
 
+/** The one name the 5 EGP platform fee goes by, on every screen that shows it. */
+const val DROVA_PLATFORM_FEE_LABEL = "رسوم المنصة"
+
+/**
+ * What the delivery row says. No address yet, or a restaurant that set no fee, is a sentence:
+ * a number there would claim delivery is free.
+ */
+fun drovaDeliveryValue(hasAddress: Boolean, fee: Double): String = when {
+    !hasAddress -> "يتحدد بعد اختيار العنوان"
+    fee > 0.0 -> drovaPrice(fee)
+    else -> "يتحدد حسب المنطقة"
+}
+
 /** "3.6 كم" - one decimal, Arabic digits. */
 fun drovaKm(value: Double): String =
     drovaDigits(String.format(Locale.US, "%.1f", value)) + " كم"

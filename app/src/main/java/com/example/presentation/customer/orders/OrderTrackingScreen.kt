@@ -456,7 +456,7 @@ private fun SketchMap(modifier: Modifier = Modifier) {
  * Where the order sits on the four drawn steps: how many are done, and which one it is on.
  * Every order gets its own state, so the bar never claims a step the order has not reached.
  */
-private fun stepperProgress(status: OrderStatus): Pair<Int, Int> = when (status) {
+internal fun stepperProgress(status: OrderStatus): Pair<Int, Int> = when (status) {
     OrderStatus.CANCELLED, OrderStatus.REJECTED -> 0 to -1
     OrderStatus.CREATED -> 0 to 0
     OrderStatus.RESTAURANT_CONFIRMED -> 1 to 1

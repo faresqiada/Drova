@@ -43,6 +43,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.core.designsystem.DROVA_PLATFORM_FEE_LABEL
 import com.example.core.designsystem.GemCard
 import com.example.core.designsystem.GemColor
 import com.example.core.designsystem.GemDivider
@@ -57,6 +58,7 @@ import com.example.core.designsystem.GemType
 import com.example.core.designsystem.drovaCount
 import com.example.core.designsystem.drovaDeliveryWindow
 import com.example.core.designsystem.drovaDishPhoto
+import com.example.core.designsystem.drovaDeliveryValue
 import com.example.core.designsystem.drovaPrice
 import com.example.domain.model.CartItem
 import com.example.domain.model.MenuItem
@@ -227,16 +229,8 @@ fun CartScreen(
                 item {
                     GemCard(padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
                         GemKeyValueRow("المجموع", drovaPrice(subtotal))
-                        GemKeyValueRow(
-                            "التوصيل",
-                            // Same rule as checkout: no address yet, so no delivery number.
-                            when {
-                                !hasDeliveryAddress -> "يتحدد بعد اختيار العنوان"
-                                deliveryFee > 0.0 -> drovaPrice(deliveryFee)
-                                else -> "يتحدد حسب المنطقة"
-                            }
-                        )
-                        GemKeyValueRow("رسوم المنصة", drovaPrice(platformFee))
+                        GemKeyValueRow("التوصيل", drovaDeliveryValue(hasDeliveryAddress, deliveryFee))
+                        GemKeyValueRow(DROVA_PLATFORM_FEE_LABEL, drovaPrice(platformFee))
                         Spacer(Modifier.height(6.dp))
                         GemDivider()
                         Spacer(Modifier.height(6.dp))
