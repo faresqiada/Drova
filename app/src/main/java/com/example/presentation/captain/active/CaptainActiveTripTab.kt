@@ -560,11 +560,11 @@ fun CaptainActiveTripTab(
                             // Open the restaurant's own location on the map, right where he picks up.
                             IconButton(
                                 onClick = {
-                                    val coords = task.restaurantCoordinates
-                                    val uri = if (coords != null) {
+                                    val lat = task.restaurantLatitude
+                                    val lng = task.restaurantLongitude
+                                    val uri = if (lat != null && lng != null) {
                                         Uri.parse(
-                                            "geo:${coords.latitude},${coords.longitude}" +
-                                                "?q=${coords.latitude},${coords.longitude}" +
+                                            "geo:$lat,$lng?q=$lat,$lng" +
                                                 "(${Uri.encode(task.restaurantNameAr)})"
                                         )
                                     } else {

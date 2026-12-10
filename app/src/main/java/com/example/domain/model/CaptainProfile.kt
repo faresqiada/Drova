@@ -93,5 +93,15 @@ data class DeliveryTask(
     val restaurantLatitude: Double? = null,
     val restaurantLongitude: Double? = null,
     val dropoffLatitude: Double? = null,
-    val dropoffLongitude: Double? = null
-)
+    val dropoffLongitude: Double? = null,
+    /** What the order actually is, as written by the restaurant or the call centre. */
+    val orderDetails: String = ""
+) {
+    /** Notes as a person should read them: the restaurant-delivery marker is stripped. */
+    val visibleNotes: String
+        get() = specialInstructions
+            .split("|")
+            .filterNot { it.startsWith("RESTAURANT_DELIVERY") || it.startsWith("zone=") }
+            .joinToString(" ")
+            .trim()
+}

@@ -57,7 +57,8 @@ fun Order.toDeliveryTask(
         restaurantLatitude = restaurantCoordinates?.latitude,
         restaurantLongitude = restaurantCoordinates?.longitude,
         dropoffLatitude = deliveryCoordinates?.latitude,
-        dropoffLongitude = deliveryCoordinates?.longitude
+        dropoffLongitude = deliveryCoordinates?.longitude,
+        orderDetails = orderDetails
     )
 }
 
