@@ -19,7 +19,7 @@ enum class OrderStatus(
     // Stage 1: Placed by Customer
     CREATED(
         stepIndex = 1,
-        titleAr = "تم إنشاء الطلب",
+        titleAr = "جديد",
         titleEn = "Order Created",
         descriptionAr = "في انتظار تأكيد المطعم والبدء",
         descriptionEn = "Waiting for restaurant confirmation",
