@@ -185,6 +185,13 @@ fun drovaDeliveryValue(hasAddress: Boolean, fee: Double): String = when {
     else -> "يتحدد حسب المنطقة"
 }
 
+/**
+ * What the total row calls itself. With no address the number is real but not final, because
+ * delivery is not in it yet, and the label has to say so.
+ */
+fun drovaTotalLabel(hasAddress: Boolean): String =
+    if (hasAddress) "الإجمالي" else "الإجمالي بدون التوصيل"
+
 /** "3.6 كم" - one decimal, Arabic digits. */
 fun drovaKm(value: Double): String =
     drovaDigits(String.format(Locale.US, "%.1f", value)) + " كم"

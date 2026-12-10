@@ -66,6 +66,7 @@ import com.example.core.designsystem.GemType
 import com.example.core.designsystem.drovaDeliveryWindow
 import com.example.core.designsystem.drovaLocalizeDigits
 import com.example.core.designsystem.drovaDeliveryValue
+import com.example.core.designsystem.drovaTotalLabel
 import com.example.core.designsystem.drovaPrice
 import com.example.domain.model.PaymentMethod
 import com.example.presentation.customer.CustomerViewModel
@@ -358,7 +359,7 @@ fun CheckoutScreen(
                     GemDivider()
                     Spacer(Modifier.height(6.dp))
                     GemKeyValueRow(
-                        label = "الإجمالي",
+                        label = drovaTotalLabel(hasDeliveryAddress),
                         value = drovaPrice(total),
                         valueColor = GemColor.Lime,
                         valueWeight = FontWeight.Bold

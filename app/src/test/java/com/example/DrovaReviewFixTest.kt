@@ -8,6 +8,7 @@ import com.example.core.designsystem.DrovaRtlProvider
 import com.example.core.designsystem.drovaDeliveryValue
 import com.example.core.designsystem.drovaPrice
 import com.example.core.designsystem.drovaRatingLabel
+import com.example.core.designsystem.drovaTotalLabel
 import com.example.core.designsystem.hasRating
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.PaymentMethod
@@ -84,6 +85,14 @@ class DrovaReviewFixTest {
     @Test
     fun deliveryWithAnAddressButNoFeeFromTheRestaurantIsAWord() {
         assertEquals("\u064a\u062a\u062d\u062f\u062f \u062d\u0633\u0628 \u0627\u0644\u0645\u0646\u0637\u0642\u0629", drovaDeliveryValue(hasAddress = true, fee = 0.0))
+    }
+
+    @Test
+    fun theTotalIsNeverPresentedAsFinalWithoutAnAddress() {
+        val withoutAddress = drovaTotalLabel(hasAddress = false)
+        assertEquals("\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0628\u062f\u0648\u0646 \u0627\u0644\u062a\u0648\u0635\u064a\u0644", withoutAddress)
+        assertFalse("the total calls itself final with no address", withoutAddress == "\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a")
+        assertEquals("\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a", drovaTotalLabel(hasAddress = true))
     }
 
     // ---- one name for the 5 EGP fee ----

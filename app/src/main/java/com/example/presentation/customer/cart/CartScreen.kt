@@ -59,6 +59,7 @@ import com.example.core.designsystem.drovaCount
 import com.example.core.designsystem.drovaDeliveryWindow
 import com.example.core.designsystem.drovaDishPhoto
 import com.example.core.designsystem.drovaDeliveryValue
+import com.example.core.designsystem.drovaTotalLabel
 import com.example.core.designsystem.drovaPrice
 import com.example.domain.model.CartItem
 import com.example.domain.model.MenuItem
@@ -235,7 +236,7 @@ fun CartScreen(
                         GemDivider()
                         Spacer(Modifier.height(6.dp))
                         GemKeyValueRow(
-                            label = "الإجمالي",
+                            label = drovaTotalLabel(hasDeliveryAddress),
                             value = drovaPrice(total),
                             valueColor = GemColor.Lime,
                             valueWeight = androidx.compose.ui.text.font.FontWeight.Bold
