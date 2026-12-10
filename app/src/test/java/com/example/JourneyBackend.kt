@@ -336,7 +336,11 @@ class JourneyCaptainRepository(
     override suspend fun confirmDelivery(orderId: String, imageFile: File): DeliveryConfirmation {
         val task = activeTask.value ?: return DeliveryConfirmation.Failure("لا توجد رحلة")
         if (task.orderId != orderId) return DeliveryConfirmation.Failure("رحلة مختلفة")
-        if (task.status != OrderStatus.ON_THE_WAY) return DeliveryConfirmation.Failure("الطلب ليس في الطريق")
+        // The card's last field is «سلمت الطلب» from the moment the food is in his hand, so a
+        // delivery closes the trip from PICKED_UP as well as from ON_THE_WAY.
+        if (task.status != OrderStatus.ON_THE_WAY && task.status != OrderStatus.PICKED_UP) {
+            return DeliveryConfirmation.Failure("الطلب ليس مع الكابتن")
+        }
         orders.attachDeliveryProof(orderId, captainId, ByteArray(8))
         closeTrip(orderId)
         return DeliveryConfirmation.Success

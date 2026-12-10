@@ -180,8 +180,11 @@ class CaptainViewModel(
         viewModelScope.launch {
             val success = captainRepository.acceptTask(orderId)
             if (success) {
-                _userFeedbackMessage.value = "تم قبول الطلب بنجاح! انتقل للرحلة الجارية"
-                _selectedTab.value = CaptainMainTab.ACTIVE_TRIP
+                // He stays where the card is: the trip he just took turns into the restaurant
+                // location, its phone and «التوجه للمطعم». Sending him to «رحلتي», which only
+                // holds food already in his hand, used to land him on an empty page right after
+                // he accepted.
+                _userFeedbackMessage.value = "تم قبول الطلب — توجه للمطعم واستلم الأوردر"
                 onSuccess?.invoke()
             } else {
                 _userFeedbackMessage.value = "تعذر قبول الطلب (تأكد من حالة الاتصال وعدم وجود طلب نشط)"

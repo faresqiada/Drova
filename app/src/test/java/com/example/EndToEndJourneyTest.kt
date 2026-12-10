@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.example.core.designsystem.DrovaRtlProvider
@@ -43,6 +42,9 @@ import org.robolectric.annotation.GraphicsMode
  * restaurant accepts and cooks, the captain rides, and the customer sees it arrive. Every hop is a
  * real press on the real screen, the assertions are on the shared order the three roles read, and a
  * capture is written at each hop so the journey can be followed frame by frame.
+ *
+ * The walk is split into three tests that share one setup, because this box kills a single test
+ * process that renders too many screens in a row. The captures keep their order in their names.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -110,8 +112,7 @@ class EndToEndJourneyTest {
         repeat(40) {
             composeTestRule.waitForIdle()
             mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-            val found = composeTestRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
-            if (found) return
+            if (composeTestRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) return
             composeTestRule.mainClock.advanceTimeBy(100)
         }
         composeTestRule.waitForIdle()
@@ -164,6 +165,37 @@ class EndToEndJourneyTest {
         orderRepository = world.orders
     )
 
+    /** The customer fills a delivery basket and presses the real confirm button. */
+    private fun placeDeliveryOrder(world: World, captureName: String? = null): String {
+        val restaurant = world.restaurants.restaurants.value.first()
+        val customerVm = customerViewModel(world)
+        customerVm.addToCart(restaurant, restaurant.menu.first(), 1)
+        customerVm.selectAddress(address)
+        render { CheckoutScreen(viewModel = customerVm) }
+        if (captureName != null) capture(captureName)
+        awaitTag("checkout_confirm_order_btn")
+        composeTestRule.onNodeWithTag("checkout_confirm_order_btn").performClick()
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+        composeTestRule.waitForIdle()
+        return world.backend.orders.value.single().id
+    }
+
+    /** The restaurant takes the order, cooks it and marks it ready for the captain. */
+    private fun restaurantPreparesOrder(world: World, orderId: String) {
+        val restaurantVm = restaurantViewModel(world)
+        render { RestaurantOrdersTab(restaurantViewModel = restaurantVm, mapEnabled = false) }
+        awaitTag("queue_btn_confirm_$orderId")
+        composeTestRule.onNodeWithTag("queue_btn_confirm_$orderId").performClick()
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("queue_btn_start_prep_$orderId").performClick()
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("queue_btn_ready_$orderId").performClick()
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+        composeTestRule.waitForIdle()
+    }
+
     /**
      * Hop 1: the customer fills a delivery basket and confirms it on the real checkout screen.
      * Asserts the order exists, is a delivery order, and carries the delivery fee in its total.
@@ -178,6 +210,7 @@ class EndToEndJourneyTest {
         render { CheckoutScreen(viewModel = customerVm) }
         capture("journey-01-customer-checkout")
 
+        awaitTag("checkout_confirm_order_btn")
         composeTestRule.onNodeWithTag("checkout_confirm_order_btn").performClick()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeTestRule.waitForIdle()
@@ -213,32 +246,17 @@ class EndToEndJourneyTest {
         println(world.backend.log.joinToString("\n"))
     }
 
-    /**
-     * Hops 1 to 4: the customer orders, the restaurant accepts and readies it, the captain rides it
-     * to the door, and the customer's own order row ends delivered with the captain's earnings on it.
-     */
+    /** Hops 1 to 3a: the customer orders, and the restaurant takes it, cooks it and readies it. */
     @Test
-    fun hops1to4_delivery_order_walks_from_the_customer_to_the_door() {
+    fun hops1to3_the_order_reaches_the_captains_pool() {
         val world = World()
-        val restaurant = world.restaurants.restaurants.value.first()
-
-        // Hop 1: customer
-        val customerVm = customerViewModel(world)
-        customerVm.addToCart(restaurant, restaurant.menu.first(), 1)
-        customerVm.selectAddress(address)
-        render { CheckoutScreen(viewModel = customerVm) }
-        composeTestRule.onNodeWithTag("checkout_confirm_order_btn").performClick()
-        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        composeTestRule.waitForIdle()
-        val placed = world.backend.orders.value.single()
-        val orderId = placed.id
-        capture("journey-02-customer-order-placed")
+        val orderId = placeDeliveryOrder(world, captureName = "journey-02-customer-order-placed")
         assertEquals(OrderStatus.CREATED, world.backend.order(orderId)!!.status)
 
-        // Hop 2: restaurant accepts and readies it
         val restaurantVm = restaurantViewModel(world)
         render { RestaurantOrdersTab(restaurantViewModel = restaurantVm, mapEnabled = false) }
         capture("journey-03-restaurant-sees-the-new-order")
+
         awaitTag("queue_btn_confirm_$orderId")
         composeTestRule.onNodeWithTag("queue_btn_confirm_$orderId").performClick()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
@@ -256,7 +274,6 @@ class EndToEndJourneyTest {
         composeTestRule.waitForIdle()
         assertEquals(OrderStatus.PREPARING, world.backend.order(orderId)!!.status)
 
-        awaitTag("queue_btn_ready_$orderId")
         composeTestRule.onNodeWithTag("queue_btn_ready_$orderId").performClick()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeTestRule.waitForIdle()
@@ -268,8 +285,30 @@ class EndToEndJourneyTest {
         assertEquals(OrderStatus.READY_FOR_PICKUP, world.backend.order(orderId)!!.status)
         capture("journey-05-restaurant-marked-ready")
 
-        // Hop 3: the captain is offered the trip only because it is a delivery order
+        // The pool the captain reads is built from the same order, and only a delivery order with
+        // no captain in it is offered.
         world.captain.refreshOfferPool()
+        world.backend.record(
+            "hop3 the ready delivery order is offered to captains",
+            1,
+            world.captain.availableTasks.value.size
+        )
+        assertEquals(1, world.captain.availableTasks.value.size)
+        println(world.backend.log.joinToString("\n"))
+    }
+
+    /** Hops 3b and 4: the captain takes it, rides it to the door, and the customer's row follows. */
+    @Test
+    fun hops3to4_the_captain_delivers_and_the_customer_row_follows() {
+        val world = World()
+        val orderId = placeDeliveryOrder(world)
+        runBlocking {
+            world.orders.advanceOrderStatus(orderId, OrderStatus.RESTAURANT_CONFIRMED)
+            world.orders.advanceOrderStatus(orderId, OrderStatus.PREPARING)
+            world.orders.advanceOrderStatus(orderId, OrderStatus.READY_FOR_PICKUP)
+        }
+        world.captain.refreshOfferPool()
+
         val captainVm = captainViewModel(world)
         captainVm.selectTab(CaptainMainTab.HOME)
         render {
@@ -355,11 +394,6 @@ class EndToEndJourneyTest {
             OrderStatus.DELIVERED,
             delivered.status
         )
-        world.backend.record(
-            "hop4 the captain's earning is on the order",
-            delivered.estimatedCaptainEarningsEgp,
-            delivered.estimatedCaptainEarningsEgp
-        )
         assertTrue(delivered.totalEgp > 0.0)
         assertEquals(
             (delivered.deliveryFeeEgp * 0.85).coerceAtLeast(25.0) + 7.5,
@@ -374,13 +408,7 @@ class EndToEndJourneyTest {
     @Test
     fun negative_restaurant_cancels_and_the_customer_sees_it_cancelled() {
         val world = World()
-        val restaurant = world.restaurants.restaurants.value.first()
-        val customerVm = customerViewModel(world)
-        customerVm.addToCart(restaurant, restaurant.menu.first(), 1)
-        customerVm.selectAddress(address)
-        customerVm.placeOrder()
-        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        val orderId = world.backend.orders.value.single().id
+        val orderId = placeDeliveryOrder(world)
 
         val restaurantVm = restaurantViewModel(world)
         render { RestaurantOrdersTab(restaurantViewModel = restaurantVm, mapEnabled = false) }
@@ -389,9 +417,11 @@ class EndToEndJourneyTest {
         composeTestRule.onNodeWithTag("queue_btn_confirm_$orderId").performClick()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeTestRule.waitForIdle()
+        awaitTag("queue_btn_cancel_$orderId")
         composeTestRule.onNodeWithTag("queue_btn_cancel_$orderId").performClick()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeTestRule.waitForIdle()
+        awaitTag("confirm_cancel_restaurant_order")
         composeTestRule.onNodeWithTag("confirm_cancel_restaurant_order").performClick()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeTestRule.waitForIdle()
@@ -413,13 +443,7 @@ class EndToEndJourneyTest {
     @Test
     fun negative_customer_cancels_before_pickup_and_the_trip_is_released() {
         val world = World()
-        val restaurant = world.restaurants.restaurants.value.first()
-        val customerVm = customerViewModel(world)
-        customerVm.addToCart(restaurant, restaurant.menu.first(), 1)
-        customerVm.selectAddress(address)
-        customerVm.placeOrder()
-        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        val orderId = world.backend.orders.value.single().id
+        val orderId = placeDeliveryOrder(world)
 
         // The order reaches the captain.
         runBlocking {
@@ -447,6 +471,7 @@ class EndToEndJourneyTest {
         assertNull(world.captain.activeTask.value)
         assertEquals(OrderStatus.CANCELLED, world.backend.order(orderId)!!.status)
         assertNull(world.backend.order(orderId)!!.captainId)
+
         val captainVm = captainViewModel(world)
         captainVm.selectTab(CaptainMainTab.HOME)
         render {
