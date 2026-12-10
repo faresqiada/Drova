@@ -177,8 +177,8 @@ class EndToEndJourneyTest {
         customerVm.selectAddress(address)
         render { CheckoutScreen(viewModel = customerVm) }
         if (captureName != null) capture(captureName)
-        awaitTag("checkout_confirm_order_btn")
-        composeTestRule.onNodeWithTag("checkout_confirm_order_btn").performClick()
+        awaitTag("checkout_confirm_btn")
+        composeTestRule.onNodeWithTag("checkout_confirm_btn").performClick()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeTestRule.waitForIdle()
         return world.backend.orders.value.single().id
@@ -214,8 +214,8 @@ class EndToEndJourneyTest {
         render { CheckoutScreen(viewModel = customerVm) }
         capture("journey-01-customer-checkout")
 
-        awaitTag("checkout_confirm_order_btn")
-        composeTestRule.onNodeWithTag("checkout_confirm_order_btn").performClick()
+        awaitTag("checkout_confirm_btn")
+        composeTestRule.onNodeWithTag("checkout_confirm_btn").performClick()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeTestRule.waitForIdle()
 
