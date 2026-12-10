@@ -201,9 +201,14 @@ fun CheckoutScreen(
                             Text("عنوان التوصيل", style = GemType.cardTitle)
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                text = drovaLocalizeDigits(
-                                    "${selectedAddress.detailedAddressAr} — ${selectedAddress.districtAr}"
-                                ),
+                                // No address yet is a sentence, never a bare dash between two empty fields.
+                                text = if (hasDeliveryAddress) {
+                                    drovaLocalizeDigits(
+                                        "${selectedAddress.detailedAddressAr} — ${selectedAddress.districtAr}"
+                                    )
+                                } else {
+                                    "لم يتم إضافة عنوان"
+                                },
                                 style = GemType.small.copy(fontSize = 12.sp),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
